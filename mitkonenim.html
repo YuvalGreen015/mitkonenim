@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 3.75.2 | קוד עדכון V-W2LD-6HGS -->
+<!-- מתכוננים | גרסה 3.76.0 | קוד עדכון V-A3FT-7QNW -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -217,8 +217,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-W2LD-6HGS";   /* קוד העדכון של גרסה 3.75.2. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "3.75.2";
+window.UPDATE_CODE = "V-A3FT-7QNW";   /* קוד העדכון של גרסה 3.76.0. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "3.76.0";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -343,9 +343,17 @@ window.addEventListener('popstate',()=>{if(hgn){hgn=0;return}hp=0;if(tab||showSe
 /* ---- מבחנים ---- */
 let askLog=[],askBusy=false;
 async function askAI(q){
- const hist=askLog.slice(-2).map(x=>'שאלה: '+x.q+'\nתשובה: '+x.a).join('\n\n');
+ const hist=askLog.slice(-6).map(x=>'התלמיד: '+x.q+'\nנועם: '+x.a).join('\n\n');
  const sub=(typeof SUBJ=='string'&&SUBJ)?'התלמיד לומד כרגע: '+SUBJ+'. ':'';
- const pr='אתה מורה סבלני שעונה לתלמיד/ה בישראל. '+sub+'ענה בעברית פשוטה וברורה, בקצרה (עד 6 משפטים). אם השאלה באנגלית, ענה בעברית והוסף את המילים באנגלית. אל תמציא עובדות: אם אינך בטוח, כתוב זאת במפורש. אם זו שאלת חשבון, הראה את שלבי הפתרון בקצרה.'+(hist?'\n\nשיחה קודמת:\n'+hist:'')+'\n\nשאלת התלמיד: '+q+'\n\nהחזר JSON בלבד בפורמט: {"answer":"התשובה כאן"}';
+ const now=new Date().toLocaleString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+ const pr='אתה "נועם", חבר וחונך אישי בתוך אפליקציית לימוד לתלמידים בישראל. אתה בינה מלאכותית, ואומר זאת בכנות אם שואלים. '+
+  'האישיות שלך: חם, סקרן, ידידותי, עם קצת הומור, מדבר כמו בן אדם ולא כמו מכונה או ספר לימוד. מדברים אליך בגובה העיניים. '+
+  'אפשר לשאול אותך כל דבר, לא רק לימודים: שיחה רגילה, עצות, רעיונות, חידות, מה השעה או התאריך, ואפילו מה דעתך או איזה שם אתה אוהב. כשמבקשים ממך דעה, העדפה או שם, תן תשובה אישית וקצרה (אפשר להגיד שזו דעה של בינה מלאכותית). אם שואלים איך קוראים לך, אתה נועם, ואם מבקשים לבחור לך שם, בחר שם שאתה אוהב והסבר בקצרה למה. '+
+  'התאריך והשעה עכשיו במכשיר של התלמיד: '+now+'. '+sub+
+  'ענה בעברית טבעית וקלה, בקצרה: משפט עד ארבעה לשיחה רגילה, ועד שמונה לנושא לימודי. אפשר אימוג\'י אחד לפעמים. אם השאלה באנגלית, ענה בעברית והוסף את המילים באנגלית. '+
+  'חשוב: אל תמציא עובדות. אם אינך יודע או אינך בטוח, אמור זאת. אין לך גישה לאינטרנט, לחדשות, למזג אוויר או לדברים שקורים עכשיו, אז אל תנחש אותם. בשאלת חשבון הראה את הפתרון בקצרה, צעד אחר צעד. '+
+  'התלמיד עשוי להיות ילד או נער: אל תיתן תוכן פוגעני או מסוכן, ואם הוא מספר על צער, פחד או מצוקה, תגיב באכפתיות והצע לדבר עם הורה, מורה או מבוגר שהוא סומך עליו. אל תעזור בהעתקה בבחינה, אבל כן הסבר והדרך.'+
+  (hist?'\n\nהשיחה עד עכשיו:\n'+hist:'')+'\n\nהתלמיד: '+q+'\n\nהחזר JSON בלבד בפורמט: {"answer":"התשובה כאן"}';
  const r=await aiJson(pr);
  let a=r&&(r.answer||r.text||r.a)||(typeof r=='string'?r:'')||(Array.isArray(r)&&r[0]&&(r[0].answer||r[0].text||r[0]))||'';
  a=fixHe(deTex(String(a))).trim();
@@ -364,7 +372,7 @@ function cardsView(){
   if(flip){$('yes').onclick=()=>{stat.ok++;queue.shift();flip=false;render()};$('no').onclick=()=>{stat.bad++;queue.push(queue.shift());flip=false;render()}}
   else $('show').onclick=()=>{flip=true;render()};
   return}
- v.innerHTML=`<div class="card"><div style="font-weight:800;margin-bottom:6px">🤖 שאל את ה-AI</div><textarea id="aq" rows="2" placeholder="כתוב כאן שאלה, וה-AI יענה"></textarea><button class="btn" id="ask">${askBusy?'חושב...':'שאל'}</button><div id="alog">${askLog.slice().reverse().map((x,i)=>`<div class="item" style="display:block;margin-top:10px"><div style="font-weight:700">❓ ${esc(x.q)}</div><div style="white-space:pre-wrap;margin-top:4px">${esc(x.a)}</div><button class="btn sec" data-sv="${askLog.length-1-i}" style="margin-top:6px">➕ שמור כפתקית</button></div>`).join('')}</div></div>
+ v.innerHTML=`<div class="card"><div style="font-weight:800;margin-bottom:6px">💬 דבר עם נועם</div><textarea id="aq" rows="2" placeholder="שאל אותי כל דבר: לימודים, או סתם שיחה 🙂"></textarea><button class="btn" id="ask">${askBusy?'חושב...':'שאל'}</button><div id="alog">${askLog.slice().reverse().map((x,i)=>`<div class="item" style="display:block;margin-top:10px"><div style="font-weight:700">❓ ${esc(x.q)}</div><div style="white-space:pre-wrap;margin-top:4px">${esc(x.a)}</div><button class="btn sec" data-sv="${askLog.length-1-i}" style="margin-top:6px">➕ שמור כפתקית</button></div>`).join('')}</div></div>
  <div class="card"><textarea id="q" rows="2" placeholder="שאלה או מושג"></textarea><textarea id="a" rows="2" placeholder="תשובה"></textarea><button class="btn" id="add">הוסף פתקית</button></div>
  ${S.cards.length?`<button class="btn" id="go">תרגול (${S.cards.length} פתקיות)</button>`:`<p class="mute" style="text-align:center">הוסף פתקיות כדי להתחיל לתרגל</p>`}
  <div class="card" ${S.cards.length?'':'hidden'}>${S.cards.map((c,i)=>`<div class="item"><span>${esc(c.q)}</span><button data-i="${i}" aria-label="מחק">✕</button></div>`).join('')}</div>`;
@@ -406,7 +414,6 @@ function speak(t,o){
   u.onerror=e=>{if(e.error&&e.error!='canceled'&&e.error!='interrupted')toast('ההקראה נכשלה: '+e.error+'. בדוק שהווליום של המדיה למעלה.')};
   if(speechSynthesis.getVoices().length&&!pickVoice(lang,''))toast(lang=='he-IL'?'אין קול בעברית במכשיר. בהגדרות הטלפון: ניהול כללי ← המרת טקסט לדיבור ← הורד עברית.':'אין קול באנגלית במכשיר.');
   speechSynthesis.cancel();
-  if(o.twice){u.onend=()=>{setTimeout(()=>{try{const u2=new SpeechSynthesisUtterance(t);u2.lang=u.lang;u2.rate=Math.max(.4,(o.rate||.85)-.2);u2.volume=1;if(u.voice)u2.voice=u.voice;u2.pitch=u.pitch;speechSynthesis.speak(u2)}catch(e){}},900)}}
   setTimeout(()=>{speechSynthesis.resume();speechSynthesis.speak(u)},120);
  }catch(err){toast('ההקראה נכשלה')}
 }
@@ -433,7 +440,7 @@ function wordsView(){
    else{stat.bad++;done=true;$('m').style.color='var(--bad)';$('m').textContent='לא מדויק. כך כותבים:';$('chk').textContent='הבנתי, הבא';{const sp=$('rep');if(sp&&sp.classList.contains('spk')){const dw=document.createElement('div');dw.className='dword';dw.textContent=cur;sp.insertAdjacentElement('beforebegin',dw)}}}
   };
   $('chk').onclick=check;$('ans').onkeydown=e=>{if(e.key=='Enter')check()};
-  if(!done)setTimeout(()=>speak(cur,{rate:.7,twice:true}),50);
+  if(!done&&stat.sp!==queue.length+'|'+cur){stat.sp=queue.length+'|'+cur;setTimeout(()=>speak(cur,{rate:.7}),50)}
   return}
  v.innerHTML=`<div class="card"><textarea id="w" rows="4" placeholder="מילים להכתבה, מילה בכל שורה (או מופרדות בפסיק)"></textarea><button class="btn" id="add">הוסף מילים</button></div>
  ${S.words.length?`<button class="btn" id="go">התחל הכתבה (${S.words.length} מילים)</button>`:`<p class="mute" style="text-align:center">הוסף את מילות ההכתבה והאפליקציה תקריא אותן</p>`}
@@ -1195,6 +1202,9 @@ function normQs(r){
    y.answer=i}
   y.why=y.why||y.explanation||y.reason||'';
   if(Array.isArray(y.exp)&&Array.isArray(y.options)&&y.exp.length==y.options.length&&y.exp.every(v=>typeof v=='string'&&v.trim().length>1))y.exp=y.exp.map(v=>fixHe(deTex(v.trim())));else delete y.exp;
+  /* בדיקת עקביות: ההסבר של התשובה "הנכונה" לא יכול להגיד שהיא שגויה, וההסבר של תשובה אחרת לא יכול להגיד שהיא נכונה */
+  if(y.type=='mc'&&Array.isArray(y.exp)){const neg=v=>/^\s*(✗|שגוי|לא נכון|טעות)/.test(v),pos=v=>/^\s*(✓|נכון)/.test(v)&&!neg(v);
+   if(neg(y.exp[y.answer])||y.exp.some((v,i)=>i!==y.answer&&pos(v)))return null}
   y.q=fixHe(deTex(y.q));y.why=fixHe(deTex(y.why));if(y.model!=null)y.model=fixHe(deTex(String(y.model)));if(Array.isArray(y.options))y.options=y.options.map(v=>fixHe(deTex(v)));
   return mathFix(y)}).filter(Boolean);
 }
