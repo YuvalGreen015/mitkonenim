@@ -8,7 +8,7 @@ async function remind(){
  var list=await readList(),shown=await self.registration.getNotifications();
  for(var i=0;i<list.length;i++){var e=list[i],n=daysTo(e.date);if(n<0||n>2)continue;
   var tag='exam-'+e.id+'-'+n;if(shown.some(function(x){return x.tag===tag}))continue;
-  await self.registration.showNotification(when(n)+' יש לך '+(e.kind||'מבחן')+' ב'+e.subject,{body:'בהצלחה! כדאי להתכונן היום באפליקציה 💪',tag:tag,lang:'he',dir:'rtl',icon:'icon-192.png'})}
+  await self.registration.showNotification('מתכוננים',{body:when(n)+' יש לך '+(e.kind||'מבחן')+' ב'+e.subject+'. בהצלחה! כדאי להתכונן היום 💪',tag:tag,lang:'he',dir:'rtl'})}
 }
 self.addEventListener('periodicsync',function(e){if(e.tag==='exam-remind')e.waitUntil(remind())});
 self.addEventListener('message',function(e){if(e.data==='remind')e.waitUntil(remind())});
