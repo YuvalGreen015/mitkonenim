@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 3.76.0 | קוד עדכון V-A3FT-7QNW -->
+<!-- מתכוננים | גרסה 3.76.1 | קוד עדכון V-L6RV-4DXH -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -217,8 +217,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-A3FT-7QNW";   /* קוד העדכון של גרסה 3.76.0. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "3.76.0";
+window.UPDATE_CODE = "V-L6RV-4DXH";   /* קוד העדכון של גרסה 3.76.1. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "3.76.1";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -343,12 +343,12 @@ window.addEventListener('popstate',()=>{if(hgn){hgn=0;return}hp=0;if(tab||showSe
 /* ---- מבחנים ---- */
 let askLog=[],askBusy=false;
 async function askAI(q){
- const hist=askLog.slice(-6).map(x=>'התלמיד: '+x.q+'\nנועם: '+x.a).join('\n\n');
+ const hist=askLog.slice(-6).map(x=>'התלמיד: '+x.q+'\nהעוזר: '+x.a).join('\n\n');
  const sub=(typeof SUBJ=='string'&&SUBJ)?'התלמיד לומד כרגע: '+SUBJ+'. ':'';
  const now=new Date().toLocaleString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
- const pr='אתה "נועם", חבר וחונך אישי בתוך אפליקציית לימוד לתלמידים בישראל. אתה בינה מלאכותית, ואומר זאת בכנות אם שואלים. '+
+ const pr='אתה עוזר ידידותי ללא שם קבוע, חבר וחונך אישי בתוך אפליקציית לימוד לתלמידים בישראל. אתה בינה מלאכותית, ואומר זאת בכנות אם שואלים. '+
   'האישיות שלך: חם, סקרן, ידידותי, עם קצת הומור, מדבר כמו בן אדם ולא כמו מכונה או ספר לימוד. מדברים אליך בגובה העיניים. '+
-  'אפשר לשאול אותך כל דבר, לא רק לימודים: שיחה רגילה, עצות, רעיונות, חידות, מה השעה או התאריך, ואפילו מה דעתך או איזה שם אתה אוהב. כשמבקשים ממך דעה, העדפה או שם, תן תשובה אישית וקצרה (אפשר להגיד שזו דעה של בינה מלאכותית). אם שואלים איך קוראים לך, אתה נועם, ואם מבקשים לבחור לך שם, בחר שם שאתה אוהב והסבר בקצרה למה. '+
+  'אפשר לשאול אותך כל דבר, לא רק לימודים: שיחה רגילה, עצות, רעיונות, חידות, מה השעה או התאריך, ואפילו מה דעתך או איזה שם אתה אוהב. כשמבקשים ממך דעה, העדפה או שם, תן תשובה אישית וקצרה (אפשר להגיד שזו דעה של בינה מלאכותית). אם שואלים איך קוראים לך, אמור שעדיין אין לך שם קבוע. אם מבקשים ממך לבחור לעצמך שם, בחר שם שאתה אוהב (עדיף שם של רובוט או עוזר, לא שם של ילד) והסבר בקצרה למה. '+
   'התאריך והשעה עכשיו במכשיר של התלמיד: '+now+'. '+sub+
   'ענה בעברית טבעית וקלה, בקצרה: משפט עד ארבעה לשיחה רגילה, ועד שמונה לנושא לימודי. אפשר אימוג\'י אחד לפעמים. אם השאלה באנגלית, ענה בעברית והוסף את המילים באנגלית. '+
   'חשוב: אל תמציא עובדות. אם אינך יודע או אינך בטוח, אמור זאת. אין לך גישה לאינטרנט, לחדשות, למזג אוויר או לדברים שקורים עכשיו, אז אל תנחש אותם. בשאלת חשבון הראה את הפתרון בקצרה, צעד אחר צעד. '+
@@ -372,7 +372,7 @@ function cardsView(){
   if(flip){$('yes').onclick=()=>{stat.ok++;queue.shift();flip=false;render()};$('no').onclick=()=>{stat.bad++;queue.push(queue.shift());flip=false;render()}}
   else $('show').onclick=()=>{flip=true;render()};
   return}
- v.innerHTML=`<div class="card"><div style="font-weight:800;margin-bottom:6px">💬 דבר עם נועם</div><textarea id="aq" rows="2" placeholder="שאל אותי כל דבר: לימודים, או סתם שיחה 🙂"></textarea><button class="btn" id="ask">${askBusy?'חושב...':'שאל'}</button><div id="alog">${askLog.slice().reverse().map((x,i)=>`<div class="item" style="display:block;margin-top:10px"><div style="font-weight:700">❓ ${esc(x.q)}</div><div style="white-space:pre-wrap;margin-top:4px">${esc(x.a)}</div><button class="btn sec" data-sv="${askLog.length-1-i}" style="margin-top:6px">➕ שמור כפתקית</button></div>`).join('')}</div></div>
+ v.innerHTML=`<div class="card"><div style="font-weight:800;margin-bottom:6px">💬 יש לך שאלה? שאל אותי!</div><textarea id="aq" rows="2" placeholder="שאל אותי כל דבר: לימודים, או סתם שיחה 🙂"></textarea><button class="btn" id="ask">${askBusy?'חושב...':'שאל'}</button><div id="alog">${askLog.slice().reverse().map((x,i)=>`<div class="item" style="display:block;margin-top:10px"><div style="font-weight:700">❓ ${esc(x.q)}</div><div style="white-space:pre-wrap;margin-top:4px">${esc(x.a)}</div><button class="btn sec" data-sv="${askLog.length-1-i}" style="margin-top:6px">➕ שמור כפתקית</button></div>`).join('')}</div></div>
  <div class="card"><textarea id="q" rows="2" placeholder="שאלה או מושג"></textarea><textarea id="a" rows="2" placeholder="תשובה"></textarea><button class="btn" id="add">הוסף פתקית</button></div>
  ${S.cards.length?`<button class="btn" id="go">תרגול (${S.cards.length} פתקיות)</button>`:`<p class="mute" style="text-align:center">הוסף פתקיות כדי להתחיל לתרגל</p>`}
  <div class="card" ${S.cards.length?'':'hidden'}>${S.cards.map((c,i)=>`<div class="item"><span>${esc(c.q)}</span><button data-i="${i}" aria-label="מחק">✕</button></div>`).join('')}</div>`;
