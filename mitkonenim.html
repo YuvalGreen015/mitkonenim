@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 3.76.4 | קוד עדכון V-G8NU-5ECX -->
+<!-- מתכוננים | גרסה 3.77.0 | קוד עדכון V-R4ZE-6UJM -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -217,8 +217,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-G8NU-5ECX";   /* קוד העדכון של גרסה 3.76.4. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "3.76.4";
+window.UPDATE_CODE = "V-R4ZE-6UJM";   /* קוד העדכון של גרסה 3.77.0. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "3.77.0";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1250,8 +1250,8 @@ async function genCurr(topic){
  try{await gen()}finally{window._cG='';window._cH='';S.mats[SUBJ]='';save()}
 }
 /* יצירת מבחן בקבוצות קטנות (עד 10 שאלות בבקשה) עד 100 שאלות, עם הסרת כפילויות ובדיקת תשובות לכל קבוצה */
-async function genBatches(text,n,no,topics,first){
- const total=n+no;let a=[],fails=0,rounds=0,lastErr=null,useH=true,hfail=0;const H=hist();
+async function genBatches(text,n,no,topics,first,seed){
+ const total=n+no;let a=(seed||[]).slice(),fails=0,rounds=0,lastErr=null,useH=true,hfail=0;const H=hist();
  const maxRounds=Math.ceil(total/BATCH)*2+5;
  while(a.length<total&&rounds<maxRounds&&fails<4){
   if(window._genSubj&&SUBJ!==window._genSubj)throw new Error('cancel');/* עברת למקצוע אחר באמצע: לא ממשיכים, אחרת השאלות יהיו על המקצוע השני */
@@ -1300,9 +1300,10 @@ async function gen(){
  if(n+no<1){T.err='בחר לפחות שאלה אחת.';render();return}
  if(n+no>MAXQ){T.err='המקסימום הוא '+MAXQ+' שאלות בסך הכל (אמריקאיות + פתוחות). כרגע בחרת '+(n+no)+'. הקטן את המספר.';render();return}
  T.loading=true;T.err='';render();window._genSubj=SUBJ;
- try{if('Notification' in window&&Notification.permission==='default'){Notification.requestPermission().then(p=>{if(p==='granted')toast('אפשר לצאת מהאפליקציה, אשלח התראה כשהמבחן מוכן')}).catch(()=>{})}}catch(e){}
+ try{if(window.ZEXA_URL&&'Notification' in window&&Notification.permission==='default'){await Notification.requestPermission()}}catch(e){}
  keepOn();
  const total=n+no;
+ if(zxOn()){try{if(await zxStart(text,n,no))return}catch(e){bugAdd('שרת ZEXA: '+((e&&e.message)||e))}}
  if(appOn()){await genViaApp(text,n,no);return}
  try{
   const shortMat=(text.length<2500||window._stG)&&total<=25;
@@ -1323,6 +1324,68 @@ async function gen(){
  }
  T.prog='';
  T.loading=false;render();testPing();
+}
+/* ===== שרת ZEXA: יוצר את המבחן גם כשהאפליקציה סגורה, ושולח התראה ===== */
+const zxOn=()=>{try{return !!(window.ZEXA_URL&&window.ZEXA_VAPID&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&Notification.permission==='granted')}catch(e){return false}};
+async function zxSub(){
+ const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(new Error('אין שירות התראות')),5000))]);
+ let sub=await reg.pushManager.getSubscription();
+ if(!sub){const k=String(window.ZEXA_VAPID).replace(/-/g,'+').replace(/_/g,'/'),raw=atob(k+'='.repeat((4-k.length%4)%4));
+  sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(raw,c=>c.charCodeAt(0))})}
+ return sub.toJSON();
+}
+function zxSplit(text,k){
+ if(k<2||text.length<1800)return Array.from({length:k},()=>text);
+ const parts=text.split(/(?<=[.!?\n])\s+/),tot=text.length,out=[];let cur='';
+ for(const p of parts){cur+=(cur?' ':'')+p;if(cur.length>=tot/k&&out.length<k-1){out.push(cur);cur=''}}
+ if(cur)out.push(cur);return out.length?out:[text];
+}
+async function zxStart(text,n,no){
+ const total=n+no,k=Math.max(1,Math.min(6,Math.ceil(total/BATCH))),chunks=zxSplit(text,k),kk=chunks.length;
+ const dist=x=>Array.from({length:kk},(_,i)=>Math.floor(x/kk)+(i<x%kk?1:0)),dm=dist(n),dop=dist(no);
+ const same=chunks.every(c=>c===chunks[0]);
+ const prompts=chunks.map((c,i)=>(dm[i]||dop[i])?ONEPROMPT(c,dm[i],dop[i])+(same&&kk>1?'\nהתמקד בחלק '+(i+1)+' מתוך '+kk+' של החומר.':'')+(window._stG?'':NOREF):null).filter(Boolean);
+ const sub=await zxSub();
+ const r=await fetchT(window.ZEXA_URL+'/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompts,sub})},20000);
+ if(!r.ok)throw new Error('שרת '+r.status);
+ const j=await r.json();if(!j.id)throw new Error('אין מזהה');
+ S.job={id:j.id,subj:SUBJ,n,no,text,t:Date.now()};save();zxIdb(S.job);
+ T.loading=true;T.err='';T.prog='';render();zxPoll();return true;
+}
+async function zxIdb(j){try{const db=await exDB();db.transaction('rem','readwrite').objectStore('rem').put(j?{id:j.id,base:window.ZEXA_URL}:null,'job')}catch(e){}}
+let _zxT=0;
+function zxPoll(){
+ clearTimeout(_zxT);if(!S.job||!window.ZEXA_URL)return;
+ const bad=m=>{S.job=null;save();zxIdb(null);T.loading=false;T.err=m;render()};
+ const tick=async()=>{
+  const j=S.job;if(!j)return;
+  try{const r=await fetchT(window.ZEXA_URL+'/job/'+j.id,{},15000);
+   if(r.status==404)return bad('המבחן לא נמצא בשרת. לחץ שוב על צור מבחן.');
+   const v=await r.json();
+   if(v.s=='done'||v.s=='error'){await zxFinish(v);return}
+  }catch(e){}
+  if(Date.now()-j.t>12*60000)return bad('השרת לא ענה. לחץ שוב על צור מבחן.');
+  _zxT=setTimeout(tick,4000);
+ };
+ tick();
+}
+function zxResume(){if(S.job&&!T.loading){T.loading=true;render()}if(S.job)zxPoll()}
+async function zxFinish(v){
+ const j=S.job;if(!j)return;S.job=null;save();zxIdb(null);
+ SUBJ=j.subj;T.n=j.n;T.no=j.no;tab=3;T.loading=true;T.err='';T.prog='מסיים את המבחן…';render();
+ const text=j.text,n=j.n,no=j.no,total=n+no,H=hist();let a=[];
+ try{
+  for(const t of (v.texts||[])){
+   let r;try{r=jparse(t)}catch(e){continue}
+   let nq=cleanQs(normQs(r).filter(okQ),a.concat(H));
+   try{nq=await verifyQs(nq,text)}catch(e){}
+   nq=cleanQs(nq,a.concat(H));a=a.concat(nq);
+  }
+  a=await genBatches(text,n,no,null,0,a);
+  T.qs=shuffle(finalQs(a));saveTest(T.qs,'ai');T.i=0;T.score=0;T.pick=null;T.ans='';T.way='';T.skipped=0;T.fb=null;T.err='';T.prog='';
+  if(a.length<total)toast('נוצרו '+a.length+' שאלות מתוך '+total+'. אפשר ללחוץ שוב על צור מבחן.');
+ }catch(e){T.prog='';useLocal(text,n,no,e);return}
+ T.loading=false;render();
 }
 /* משאיר את האפליקציה "חיה" ברקע בזמן יצירת מבחן: שמע שקט + הודעת מדיה */
 let _kA=null,_kI=null;
@@ -1441,7 +1504,7 @@ function testView(){
  const v=$('v');document.body.classList.add('tbg');
  if(T.qs.length&&T.tq!==T.qs){T.tq=T.qs;T.t0=Date.now();T.dur=0}
  if(T.fixing){v.innerHTML='<div class="card"><div class="big">🛠 מתקן את השאלה…</div><div class="mute" style="text-align:center">זה לוקח כמה שניות</div></div>';return}
- if(T.loading){v.innerHTML='<div class="card"><div class="big">יוצר מבחן מהחומר…</div><div class="mute" style="text-align:center">'+(T.prog?esc(T.prog):'בדרך כלל 10–30 שניות')+'</div><div class="mute" style="text-align:center;margin-top:6px">מבחן גדול נוצר בקבוצות ולוקח כמה דקות</div><div class="mute" style="text-align:center;margin-top:6px">השאר את האפליקציה פתוחה על המסך. בחלון צף או ברקע (למשל ליד YouTube) הטלפון עוצר אותה והמבחן נתקע.</div></div>';return}
+ if(T.loading){v.innerHTML='<div class="card"><div class="big">יוצר מבחן מהחומר…</div><div class="mute" style="text-align:center">'+(T.prog?esc(T.prog):'בדרך כלל 10–30 שניות')+'</div><div class="mute" style="text-align:center;margin-top:6px">מבחן גדול נוצר בקבוצות ולוקח כמה דקות</div>'+(S.job?'<div class="mute" style="text-align:center;margin-top:6px">☁️ השרת יוצר את המבחן. אפשר לצאת מהאפליקציה, תקבל התראה כשהוא מוכן.</div>':'<div class="mute" style="text-align:center;margin-top:6px">השאר את האפליקציה פתוחה על המסך. בחלון צף או ברקע (למשל ליד YouTube) הטלפון עוצר אותה והמבחן נתקע.</div>')+'</div>';return}
  if(T.reading&&T.story&&T.qs.length){document.body.classList.add('tbg');v.innerHTML=`<div class="card"><div class="big">📖 קראו את הקטע</div><div class="mute" style="text-align:center">אחרי הקריאה יש ${T.qs.length} שאלות עליו</div><div class="tstory" style="margin:12px 0"><div style="margin:0;font-size:16px">${esc(T.story)}</div></div><button class="btn" id="rd">${T.started?'חזרה לשאלה ›':'התחל שאלות ›'}</button></div>`;$('rd').onclick=()=>{T.reading=false;T.started=true;render();window.scrollTo(0,0)};return}
  if(T.qs.length){document.body.classList.add('tbg');
   const sk=T.skipped||0,tot=Math.max(0,T.qs.length-sk);
@@ -1759,7 +1822,7 @@ function exNotify(){
 setInterval(()=>{exNotify();if(!tab&&!showSet)try{render()}catch(e){}},3600000);
 const _resume=()=>{if((T.loading||(typeof P!=='undefined'&&P.loading))&&Date.now()-(window._tick||0)>20000){window._acs.forEach(a=>{try{a.abort()}catch(e){}});window._acs.clear()}};
 window.addEventListener('focus',_resume);window.addEventListener('pageshow',_resume);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){_resume();exNotify();if(window._podPaused&&tab==6&&!P.loading&&!P.cur&&$('pm'))setTimeout(()=>{if(window._podPaused&&!P.loading){window._podAutoCall=true;P.auto=0;podGen()}},400);if(!tab&&!showSet)try{render()}catch(e){}}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){_resume();zxResume();exNotify();if(window._podPaused&&tab==6&&!P.loading&&!P.cur&&$('pm'))setTimeout(()=>{if(window._podPaused&&!P.loading){window._podAutoCall=true;P.auto=0;podGen()}},400);if(!tab&&!showSet)try{render()}catch(e){}}});
 const X={kind:'מבחן',photo:'',subject:'',date:'',note:'',busy:false,msg:'',found:[],used:{},manual:false};
 const xNorm=t=>String(t||'').replace(/["'׳״\s]/g,'').toLowerCase();
 /* קריאת תמונה בלי AI (OCR בדפדפן) */
@@ -2396,7 +2459,7 @@ function gradesView(){
  $('ga').onclick=()=>{const x=parseFloat($('gi').value);if(isNaN(x)||x<0||x>110)return;S.grades[n]=(S.grades[n]||[]).concat(x);save();render()};
  v.querySelectorAll('[data-gd]').forEach(b=>b.onclick=()=>{S.grades[n].splice(+b.dataset.gd,1);save();render()});
 }
-render();exNotify();exSync();exPeriodic();aiProbe();addEventListener('online',()=>{if(AIST==='app')aiProbe(true)});
+render();exNotify();exSync();exPeriodic();zxResume();aiProbe();addEventListener('online',()=>{if(AIST==='app')aiProbe(true)});
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('02_sw.js').catch(()=>{})}catch(e){}
 </script>
 </body>
