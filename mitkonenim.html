@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 3.77.1 | קוד עדכון V-T8BQ-3NLF -->
+<!-- מתכוננים | גרסה 3.77.3 | קוד עדכון V-M2WH-5TAE -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -217,8 +217,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-T8BQ-3NLF";   /* קוד העדכון של גרסה 3.77.1. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "3.77.1";
+window.UPDATE_CODE = "V-M2WH-5TAE";   /* קוד העדכון של גרסה 3.77.3. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "3.77.3";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1334,7 +1334,7 @@ async function zxStatus(id){
   if(!('serviceWorker' in navigator)||!('PushManager' in window))return w('הדפדפן לא תומך בהתראות מהשרת');
   if(Notification.permission!=='granted')return w(Notification.permission==='denied'?'התראות חסומות. אשר אותן בהגדרות האתר':'התראות עוד לא אושרו (יתבקש אישור כשתלחץ צור מבחן)');
   const reg=await navigator.serviceWorker.getRegistration();
-  if(!reg||!reg.active)return w('שירות ההתראות (02_sw.js) לא פעיל. בדוק שהקובץ הועלה');
+  if(!reg||!reg.active)return w('שירות ההתראות (zexa-sw.js) לא פעיל. '+(window._swErr?'סיבה: '+window._swErr:'ייתכן שהקובץ לא הועלה בשם המדויק zexa-sw.js'));
   const r=await fetchT(window.ZEXA_URL+'/job/00000000-0000-0000-0000-000000000000',{},8000);
   w(r.status==404?'מחובר ומוכן ✓':'השרת ענה '+r.status+(r.status==403?' (כתובת האתר לא מאושרת בשרת)':''));
  }catch(e){w('השרת לא נגיש ('+((e&&e.message)||e)+')')}
@@ -2473,7 +2473,7 @@ function gradesView(){
  v.querySelectorAll('[data-gd]').forEach(b=>b.onclick=()=>{S.grades[n].splice(+b.dataset.gd,1);save();render()});
 }
 render();exNotify();exSync();exPeriodic();zxResume();aiProbe();addEventListener('online',()=>{if(AIST==='app')aiProbe(true)});
-try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('02_sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('zexa-sw.js').catch(()=>navigator.serviceWorker.register('02_sw.js')).catch(e=>{window._swErr=String((e&&e.message)||e);bugAdd('zexa-sw.js לא נטען: '+window._swErr)})}catch(e){}
 </script>
 </body>
 </html>
