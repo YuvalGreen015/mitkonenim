@@ -18,7 +18,7 @@ self.addEventListener('notificationclick',function(e){e.notification.close();
 
 /* התראה מהשרת (ZEXA): המבחן מוכן */
 self.addEventListener('push',function(e){e.waitUntil((async function(){
- var body='המבחן שלך מוכן ✅ לחץ כדי להתחיל.';
+ var body='השאלות מוכנות ⏳ לחץ כדי לסיים את המבחן ולהתחיל (כמה שניות).';
  try{var jb=await readKey('job',null);if(jb&&jb.base&&jb.id){var r=await fetch(jb.base+'/job/'+jb.id);var v=await r.json();if(v.s==='error')body='לא הצלחתי ליצור את המבחן. חזור לאפליקציה ונסה שוב.'}}catch(x){}
  await self.registration.showNotification('מתכוננים',{body:body,tag:'test-ready',lang:'he',dir:'rtl'});
 })())});
