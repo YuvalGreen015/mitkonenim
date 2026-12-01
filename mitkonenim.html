@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 3.77.0 | קוד עדכון V-R4ZE-6UJM -->
+<!-- מתכוננים | גרסה 3.77.1 | קוד עדכון V-T8BQ-3NLF -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -217,8 +217,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-R4ZE-6UJM";   /* קוד העדכון של גרסה 3.77.0. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "3.77.0";
+window.UPDATE_CODE = "V-T8BQ-3NLF";   /* קוד העדכון של גרסה 3.77.1. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "3.77.1";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1303,7 +1303,7 @@ async function gen(){
  try{if(window.ZEXA_URL&&'Notification' in window&&Notification.permission==='default'){await Notification.requestPermission()}}catch(e){}
  keepOn();
  const total=n+no;
- if(zxOn()){try{if(await zxStart(text,n,no))return}catch(e){bugAdd('שרת ZEXA: '+((e&&e.message)||e))}}
+ if(zxOn()){try{if(await zxStart(text,n,no))return}catch(e){window._zxErr=String((e&&e.message)||e);bugAdd('שרת ZEXA: '+window._zxErr)}}
  if(appOn()){await genViaApp(text,n,no);return}
  try{
   const shortMat=(text.length<2500||window._stG)&&total<=25;
@@ -1326,6 +1326,19 @@ async function gen(){
  T.loading=false;render();testPing();
 }
 /* ===== שרת ZEXA: יוצר את המבחן גם כשהאפליקציה סגורה, ושולח התראה ===== */
+async function zxStatus(id){
+ const w=m=>{const x=$(id);if(x)x.textContent='☁️ שרת: '+m};
+ try{
+  if(!window.ZEXA_URL)return w('לא מחובר (הקובץ ai.js ישן או חסר את הכתובת)');
+  if(!window.ZEXA_VAPID)return w('לא מחובר (חסר מפתח התראות ב-ai.js)');
+  if(!('serviceWorker' in navigator)||!('PushManager' in window))return w('הדפדפן לא תומך בהתראות מהשרת');
+  if(Notification.permission!=='granted')return w(Notification.permission==='denied'?'התראות חסומות. אשר אותן בהגדרות האתר':'התראות עוד לא אושרו (יתבקש אישור כשתלחץ צור מבחן)');
+  const reg=await navigator.serviceWorker.getRegistration();
+  if(!reg||!reg.active)return w('שירות ההתראות (02_sw.js) לא פעיל. בדוק שהקובץ הועלה');
+  const r=await fetchT(window.ZEXA_URL+'/job/00000000-0000-0000-0000-000000000000',{},8000);
+  w(r.status==404?'מחובר ומוכן ✓':'השרת ענה '+r.status+(r.status==403?' (כתובת האתר לא מאושרת בשרת)':''));
+ }catch(e){w('השרת לא נגיש ('+((e&&e.message)||e)+')')}
+}
 const zxOn=()=>{try{return !!(window.ZEXA_URL&&window.ZEXA_VAPID&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&Notification.permission==='granted')}catch(e){return false}};
 async function zxSub(){
  const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(new Error('אין שירות התראות')),5000))]);
@@ -1504,7 +1517,7 @@ function testView(){
  const v=$('v');document.body.classList.add('tbg');
  if(T.qs.length&&T.tq!==T.qs){T.tq=T.qs;T.t0=Date.now();T.dur=0}
  if(T.fixing){v.innerHTML='<div class="card"><div class="big">🛠 מתקן את השאלה…</div><div class="mute" style="text-align:center">זה לוקח כמה שניות</div></div>';return}
- if(T.loading){v.innerHTML='<div class="card"><div class="big">יוצר מבחן מהחומר…</div><div class="mute" style="text-align:center">'+(T.prog?esc(T.prog):'בדרך כלל 10–30 שניות')+'</div><div class="mute" style="text-align:center;margin-top:6px">מבחן גדול נוצר בקבוצות ולוקח כמה דקות</div>'+(S.job?'<div class="mute" style="text-align:center;margin-top:6px">☁️ השרת יוצר את המבחן. אפשר לצאת מהאפליקציה, תקבל התראה כשהוא מוכן.</div>':'<div class="mute" style="text-align:center;margin-top:6px">השאר את האפליקציה פתוחה על המסך. בחלון צף או ברקע (למשל ליד YouTube) הטלפון עוצר אותה והמבחן נתקע.</div>')+'</div>';return}
+ if(T.loading){v.innerHTML='<div class="card"><div class="big">יוצר מבחן מהחומר…</div><div class="mute" style="text-align:center">'+(T.prog?esc(T.prog):'בדרך כלל 10–30 שניות')+'</div><div class="mute" style="text-align:center;margin-top:6px">מבחן גדול נוצר בקבוצות ולוקח כמה דקות</div>'+(S.job?'<div class="mute" style="text-align:center;margin-top:6px">☁️ השרת יוצר את המבחן. אפשר לצאת מהאפליקציה, תקבל התראה כשהוא מוכן.</div>':'<div class="mute" style="text-align:center;margin-top:6px">השאר את האפליקציה פתוחה על המסך. בחלון צף או ברקע (למשל ליד YouTube) הטלפון עוצר אותה והמבחן נתקע.</div><div class="mute" id="zxst2" style="text-align:center;margin-top:8px;font-size:13px"></div>')+'</div>';setTimeout(()=>{zxStatus('zxst2');if(window._zxErr){const x=$('zxst2');if(x)setTimeout(()=>{x.textContent+=' | שגיאה: '+window._zxErr},900)}},0);return}
  if(T.reading&&T.story&&T.qs.length){document.body.classList.add('tbg');v.innerHTML=`<div class="card"><div class="big">📖 קראו את הקטע</div><div class="mute" style="text-align:center">אחרי הקריאה יש ${T.qs.length} שאלות עליו</div><div class="tstory" style="margin:12px 0"><div style="margin:0;font-size:16px">${esc(T.story)}</div></div><button class="btn" id="rd">${T.started?'חזרה לשאלה ›':'התחל שאלות ›'}</button></div>`;$('rd').onclick=()=>{T.reading=false;T.started=true;render();window.scrollTo(0,0)};return}
  if(T.qs.length){document.body.classList.add('tbg');
   const sk=T.skipped||0,tot=Math.max(0,T.qs.length-sk);
@@ -1552,8 +1565,8 @@ function testView(){
  <div id="mbox" style="display:none"><div style="display:flex;gap:10px"><label style="flex:1;font-weight:700;font-size:14px">אמריקאיות<input class="nin" id="n" type="number" min="0" max="100" inputmode="numeric" value="${T.n}"></label><label style="flex:1;font-weight:700;font-size:14px">פתוחות<input class="nin" id="no" type="number" min="0" max="100" inputmode="numeric" value="${T.no}"></label></div></div>
  <div class="mute" id="lim" style="margin:4px 0 0;text-align:center"></div>
  ${(!hasAI()&&AIST==='app')?'<div class="card" style="background:color-mix(in srgb,#10b981 14%,transparent);margin:8px 0"><b>🤝 משתמש באפליקציית AI שבטלפון</b><p class="mute" style="margin:4px 0 8px">בלחיצה על "צור מבחן" תפתח את Gemini / ChatGPT (אם אין לך, תתבקש להתקין). רוצה בלי זה? הדבק מפתח חינמי פעם אחת.</p><button class="btn sec" id="gokey">הגדר מפתח AI</button></div>':''}
- <div class="mute" id="hint" style="margin:4px 0 0"></div><div class="msg" style="color:var(--bad);overflow-wrap:anywhere;word-break:break-word;max-width:100%;font-size:14px;direction:rtl;text-align:right">${esc(T.err)}</div><button class="btn" id="mk">צור מבחן</button>${(SUBJ=='עברית'||SUBJ=='אנגלית')?`<div style="margin-top:16px;padding-top:14px;border-top:1px dashed #cfd6e6"><label style="font-weight:800">📖 קטע קריאה ומבחן עליו${SUBJ=='אנגלית'?' (באנגלית)':''}</label><select id="tlen" style="width:100%;margin-top:8px;padding:12px;border-radius:14px;border:2px solid #dfe4f1;font:inherit;background:#f3f6fd;color:#14213d"><option value="s">קטע קצר</option><option value="m">קטע בינוני</option><option value="l">קטע ארוך</option></select><label class="mute" style="display:block;margin-top:10px">מספר שאלות על הקטע (עד 20)</label>${wheelHTML('whq',20)}<input id="qn" type="hidden" value="8"><button class="btn" id="mkst" style="margin-top:10px;background:linear-gradient(135deg,#7c3aed,#a855f7)">📖 תן לי קטע קריאה ומבחן</button></div>`:''}</div>${savedCard()}`;
- $('mat').value=S.mats[SUBJ]||'';$('mk').onclick=gen;if($('mkst'))$('mkst').onclick=genStory;try{$('grade').value=S.grade||'ה';if($('tlen'))$('tlen').value=S.tlen||'m';if($('qn'))$('qn').value=S.qn||8}catch(e){}$('grade').onchange=()=>{S.grade=$('grade').value;save()};
+ <div class="mute" id="hint" style="margin:4px 0 0"></div><div class="msg" style="color:var(--bad);overflow-wrap:anywhere;word-break:break-word;max-width:100%;font-size:14px;direction:rtl;text-align:right">${esc(T.err)}</div><button class="btn" id="mk">צור מבחן</button><p class="mute" id="zxst" style="text-align:center;margin:6px 0 0;font-size:13px"></p>${(SUBJ=='עברית'||SUBJ=='אנגלית')?`<div style="margin-top:16px;padding-top:14px;border-top:1px dashed #cfd6e6"><label style="font-weight:800">📖 קטע קריאה ומבחן עליו${SUBJ=='אנגלית'?' (באנגלית)':''}</label><select id="tlen" style="width:100%;margin-top:8px;padding:12px;border-radius:14px;border:2px solid #dfe4f1;font:inherit;background:#f3f6fd;color:#14213d"><option value="s">קטע קצר</option><option value="m">קטע בינוני</option><option value="l">קטע ארוך</option></select><label class="mute" style="display:block;margin-top:10px">מספר שאלות על הקטע (עד 20)</label>${wheelHTML('whq',20)}<input id="qn" type="hidden" value="8"><button class="btn" id="mkst" style="margin-top:10px;background:linear-gradient(135deg,#7c3aed,#a855f7)">📖 תן לי קטע קריאה ומבחן</button></div>`:''}</div>${savedCard()}`;
+ $('mat').value=S.mats[SUBJ]||'';zxStatus('zxst');$('mk').onclick=gen;if($('mkst'))$('mkst').onclick=genStory;try{$('grade').value=S.grade||'ה';if($('tlen'))$('tlen').value=S.tlen||'m';if($('qn'))$('qn').value=S.qn||8}catch(e){}$('grade').onchange=()=>{S.grade=$('grade').value;save()};
  const hint=()=>{const t=$('mat').value.trim(),h=$('hint');if(!h)return;if(t.length<8){h.textContent='אפשר להשאיר ריק (שאלות לפי תוכנית הכיתה), או לכתוב רק נושא קצר, למשל "בראשית פרק א", והאפליקציה תכין שאלות עליו.';h.style.color='var(--mute)';return}
   if(isTopic(t)){h.textContent='נושא קצר: ה-AI יכין שאלות לפי מה שהוא יודע על הנושא (ייתכנו טעויות). לחומר מדויק של הספר, הדביקו את הטקסט.';h.style.color='var(--mute)';return}const m=minNeeded(t),tot=(+$('n').value||0)+(+$('no').value||0);
   h.textContent='האפליקציה תמנה את נושאי החומר ותחלק את השאלות ביניהם שווה בשווה.';h.style.color='var(--mute)'};
