@@ -17,8 +17,21 @@ self.addEventListener('notificationclick',function(e){e.notification.close();
  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(cs){for(var i=0;i<cs.length;i++){if('focus' in cs[i])return cs[i].focus()}return self.clients.openWindow('./mitkonenim.html')}))});
 
 /* התראה מהשרת (ZEXA): המבחן מוכן */
+function countQs(t){
+ t=String(t||'').replace(/```[a-zA-Z]*/g,'').trim();var c=0;
+ try{var v=JSON.parse(t);var arr=Array.isArray(v)?v:(v&&typeof v=='object'?(v.questions||v.test||v.items||v.quiz||v.data||Object.keys(v).map(function(k){return v[k]}).filter(Array.isArray)[0]):null);
+  if(Array.isArray(arr)){return arr.filter(function(x){return x&&typeof x=='object'&&(x.q||x.question)}).length}}catch(e){}
+ var st=t.indexOf('[');if(st<0)return 0;var d=0,q=false,es=false,b=-1;
+ for(var k=st;k<t.length;k++){var ch=t[k];
+  if(q){if(es)es=false;else if(ch=='\\')es=true;else if(ch=='"')q=false;continue}
+  if(ch=='"'){q=true;continue}
+  if(ch=='{'){if(d==1)b=k;d++}else if(ch=='}'){d--;if(d==1&&b>=0){try{var o=JSON.parse(t.slice(b,k+1));if(o&&(o.q||o.question))c++}catch(e){}b=-1}}else if(ch=='['){d++}else if(ch==']'){d--;if(d<=0)break}}
+ return c}
 self.addEventListener('push',function(e){e.waitUntil((async function(){
- var body='השאלות מוכנות ⏳ לחץ כדי לסיים את המבחן ולהתחיל (כמה שניות).';
- try{var jb=await readKey('job',null);if(jb&&jb.base&&jb.id){var r=await fetch(jb.base+'/job/'+jb.id);var v=await r.json();if(v.s==='error')body='לא הצלחתי ליצור את המבחן. חזור לאפליקציה ונסה שוב.'}}catch(x){}
+ var body='המבחן שלך מוכן ✅ לחץ כדי להתחיל.';
+ try{var jb=await readKey('job',null);if(jb&&jb.base&&jb.id){var r=await fetch(jb.base+'/job/'+jb.id);var v=await r.json();
+  var c=0;(v.texts||[]).forEach(function(t){c+=countQs(t)});
+  if(v.s==='error'||!c)body='לא הצלחתי ליצור את המבחן. חזור לאפליקציה ונסה שוב.';
+  else if(jb.need&&c<Math.ceil(jb.need*0.8))body='רוב השאלות מוכנות ⏳ לחץ כדי להשלים את המבחן (כמה שניות).'}}catch(x){}
  await self.registration.showNotification('מתכוננים',{body:body,tag:'test-ready',lang:'he',dir:'rtl'});
 })())});
