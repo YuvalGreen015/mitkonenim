@@ -41,7 +41,7 @@ async function run(id,prompts,sub,env){
  let texts=[];
  try{texts=(await Promise.all(prompts.map((p,i)=>sleep(i*600).then(()=>ask(p,deadline,info))))).filter(Boolean)}catch(e){info.why='crash '+String(e&&e.message||e).slice(0,80)}
  await env.KV.put('j:'+id,JSON.stringify({s:texts.length?'done':'error',texts,why:texts.length?'':info.why}),{expirationTtl:86400});
- if(sub){try{await push(sub)}catch(e){}}
+ if(sub&&texts.length){try{await push(sub)}catch(e){}}
 }
 async function ask(prompt,deadline,info){info=info||{};
  const text=prompt.length>12000?prompt.slice(0,9000)+'\n(החומר נחתך)':prompt;
