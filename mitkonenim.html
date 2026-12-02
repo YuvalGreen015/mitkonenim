@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 3.77.10 | קוד עדכון V-F2RY-8DHL -->
+<!-- מתכוננים | גרסה 3.78.0 | קוד עדכון V-K7ZD-5MBQ -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -217,8 +217,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-F2RY-8DHL";   /* קוד העדכון של גרסה 3.77.10. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "3.77.10";
+window.UPDATE_CODE = "V-K7ZD-5MBQ";   /* קוד העדכון של גרסה 3.78.0. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "3.78.0";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1359,7 +1359,7 @@ async function zxStart(text,n,no){
  const same=chunks.every(c=>c===chunks[0]);
  const prompts=chunks.map((c,i)=>(dm[i]||dop[i])?ONEPROMPT(c,dm[i],dop[i])+(same&&kk>1?'\nהתמקד בחלק '+(i+1)+' מתוך '+kk+' של החומר.':'')+(window._stG?'':NOREF):null).filter(Boolean);
  const sub=await zxSub();
- const r=await fetchT(window.ZEXA_URL+'/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompts,sub})},20000);
+ const r=await fetchT(window.ZEXA_URL+'/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompts,sub,subj:SUBJ,n,no})},20000);
  if(!r.ok)throw new Error('שרת '+r.status);
  const j=await r.json();if(!j.id)throw new Error('אין מזהה');
  S.job={id:j.id,subj:SUBJ,n,no,text,t:Date.now()};save();zxIdb(S.job);
@@ -1385,20 +1385,12 @@ function zxPoll(){
 function zxResume(){if(S.job&&!T.loading){T.loading=true;render()}if(S.job)zxPoll()}
 async function zxFinish(v){
  const j=S.job;if(!j)return;S.job=null;save();zxIdb(null);
- if(v.s=='error'||!(v.texts&&v.texts.length)){try{bugAdd('שרת ZEXA לא החזיר שאלות: '+(v.why||'סיבה לא ידועה'))}catch(e){}window._zxErr='שרת AI: '+(v.why||'?')}
+ const srv=Array.isArray(v.qs)&&v.qs.length;
+ if(!srv){try{bugAdd('שרת ZEXA לא החזיר מבחן מוכן: '+(v.why||'סיבה לא ידועה'))}catch(e){}window._zxErr='שרת AI: '+(v.why||'?')}
  SUBJ=j.subj;T.n=j.n;T.no=j.no;tab=3;T.loading=true;T.err='';T.prog='מסיים את המבחן…';render();
  const text=j.text,n=j.n,no=j.no,total=n+no,H=hist();let a=[];
  try{
-  let pre=[];
-  for(const t of (v.texts||[])){
-   let r;try{r=jparse(t)}catch(e){continue}
-   pre=pre.concat(cleanQs(normQs(r).filter(okQ),pre.concat(H)));
-  }
-  if(pre.length>=Math.ceil(total*0.8)){
-   const mc=pre.filter(x=>x.type!='open'),op=pre.filter(x=>x.type=='open');
-   a=mc.slice(0,n).concat(op.slice(0,no));
-   const used=new Set(a);pre.forEach(x=>{if(a.length<total&&!used.has(x)){a.push(x);used.add(x)}});
-  }
+  if(srv){a=cleanQs(v.qs,H);if(!a.length)a=v.qs.slice()}
   else{
   for(const t of (v.texts||[])){
    let r;try{r=jparse(t)}catch(e){continue}
