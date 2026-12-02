@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 3.78.0 | קוד עדכון V-K7ZD-5MBQ -->
+<!-- מתכוננים | גרסה 3.78.1 | קוד עדכון V-P9WE-2CJN -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -217,8 +217,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-K7ZD-5MBQ";   /* קוד העדכון של גרסה 3.78.0. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "3.78.0";
+window.UPDATE_CODE = "V-P9WE-2CJN";   /* קוד העדכון של גרסה 3.78.1. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "3.78.1";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1336,7 +1336,7 @@ async function zxStatus(id){
   const reg=await navigator.serviceWorker.getRegistration();
   if(!reg||!reg.active)return w('שירות ההתראות (zexa-sw.js) לא פעיל. '+(window._swErr?'סיבה: '+window._swErr:'ייתכן שהקובץ לא הועלה בשם המדויק zexa-sw.js'));
   let r;try{r=await fetchT(window.ZEXA_URL+'/job/00000000-0000-0000-0000-000000000000',{},10000)}catch(e1){w('בודק שוב… (הקליטה איטית?)');r=await fetchT(window.ZEXA_URL+'/job/00000000-0000-0000-0000-000000000000',{},20000)}
-  w(r.status==404?'מחובר ומוכן ✓':'השרת ענה '+r.status+(r.status==403?' (כתובת האתר לא מאושרת בשרת)':''));
+  w((r.status==404?'מחובר ומוכן ✓':'השרת ענה '+r.status+(r.status==403?' (כתובת האתר לא מאושרת בשרת)':''))+(S.zxWhy?' | ניסיון אחרון נכשל בשרת: '+S.zxWhy:''));
  }catch(e){const m=String((e&&e.message)||e);w(/abort/i.test(m)?'השרת לא ענה בזמן. כנראה קליטה חלשה, נסה שוב או עבור ל-Wi-Fi':'השרת לא נגיש ('+m+')')}
 }
 const zxOn=()=>{try{return !!(window.ZEXA_URL&&window.ZEXA_VAPID&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&Notification.permission==='granted')}catch(e){return false}};
@@ -1386,7 +1386,7 @@ function zxResume(){if(S.job&&!T.loading){T.loading=true;render()}if(S.job)zxPol
 async function zxFinish(v){
  const j=S.job;if(!j)return;S.job=null;save();zxIdb(null);
  const srv=Array.isArray(v.qs)&&v.qs.length;
- if(!srv){try{bugAdd('שרת ZEXA לא החזיר מבחן מוכן: '+(v.why||'סיבה לא ידועה'))}catch(e){}window._zxErr='שרת AI: '+(v.why||'?')}
+ if(!srv){try{bugAdd('שרת ZEXA לא החזיר מבחן מוכן: '+(v.why||'סיבה לא ידועה'))}catch(e){}window._zxErr='שרת AI: '+(v.why||'?');try{S.zxWhy=new Date().toLocaleTimeString('he-IL')+' '+String(v.why||'סיבה לא ידועה').slice(0,160);save()}catch(e){}}else if(S.zxWhy){S.zxWhy='';save()}
  SUBJ=j.subj;T.n=j.n;T.no=j.no;tab=3;T.loading=true;T.err='';T.prog='מסיים את המבחן…';render();
  const text=j.text,n=j.n,no=j.no,total=n+no,H=hist();let a=[];
  try{

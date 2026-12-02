@@ -21,6 +21,6 @@ self.addEventListener('push',function(e){e.waitUntil((async function(){
  var body='יש עדכון על המבחן שלך. לחץ כדי לפתוח.';
  try{var jb=await readKey('job',null);if(jb&&jb.base&&jb.id){var r=await fetch(jb.base+'/job/'+jb.id);var v=await r.json();
   if(v.s==='done'&&v.qs&&v.qs.length)body='המבחן שלך מוכן ✅ ('+v.qs.length+' שאלות). לחץ כדי להתחיל.';
-  else if(v.s==='error')body='לא הצלחתי ליצור את המבחן. פתח את האפליקציה ונסה שוב.'}}catch(x){}
+  else if(v.s==='error')body='לא הצלחתי ליצור את המבחן ('+String(v.why||'סיבה לא ידועה').slice(0,110)+'). פתח את האפליקציה, היא תיצור אותו.'}}catch(x){}
  await self.registration.showNotification('מתכוננים',{body:body,tag:'test-ready',lang:'he',dir:'rtl'});
 })())});
