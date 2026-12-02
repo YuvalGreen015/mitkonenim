@@ -180,10 +180,10 @@ SUBJ=subj||'';var a=[];
 for(var k=0;k<texts.length;k++){var r;try{r=jparse(texts[k])}catch(e){continue}a=a.concat(cleanQs(normQs(r).filter(okQ),a))}
 return a.length}
 self.addEventListener('push',function(e){e.waitUntil((async function(){
- var body='המבחן שלך מוכן ✅ לחץ כדי להתחיל.';
+ var body='יש עדכון על המבחן שלך. לחץ כדי לפתוח.';
  try{var jb=await readKey('job',null);if(jb&&jb.base&&jb.id){var r=await fetch(jb.base+'/job/'+jb.id);var v=await r.json();
   var c=0;try{c=analyze(v.texts||[],jb.subj)}catch(x2){(v.texts||[]).forEach(function(t){c+=countQsRaw(t)})}
   if(v.s==='error'||!c)body='לא הצלחתי ליצור את המבחן. חזור לאפליקציה ונסה שוב.';
-  else if(jb.need&&c<Math.ceil(jb.need*0.8))body='רוב השאלות מוכנות ⏳ לחץ כדי להשלים את המבחן (כמה שניות).'}}catch(x){}
+  else if(jb.need&&c<Math.ceil(jb.need*0.8))body='רוב השאלות מוכנות ⏳ לחץ כדי להשלים את המבחן (כמה שניות).';else body='המבחן שלך מוכן ✅ לחץ כדי להתחיל.'}}catch(x){}
  await self.registration.showNotification('מתכוננים',{body:body,tag:'test-ready',lang:'he',dir:'rtl'});
 })())});
