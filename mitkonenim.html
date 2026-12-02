@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 3.77.5 | קוד עדכון V-H3KB-9XQW -->
+<!-- מתכוננים | גרסה 3.77.6 | קוד עדכון V-S5PD-2YLR -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -217,8 +217,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-H3KB-9XQW";   /* קוד העדכון של גרסה 3.77.5. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "3.77.5";
+window.UPDATE_CODE = "V-S5PD-2YLR";   /* קוד העדכון של גרסה 3.77.6. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "3.77.6";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1355,7 +1355,7 @@ function zxSplit(text,k){
 }
 async function zxStart(text,n,no){
  const total=n+no,k=Math.max(1,Math.min(6,Math.ceil(total/BATCH))),chunks=zxSplit(text,k),kk=chunks.length;
- const dist=x=>Array.from({length:kk},(_,i)=>Math.floor(x/kk)+(i<x%kk?1:0)),dm=dist(n),dop=dist(no);
+ const dist=x=>Array.from({length:kk},(_,i)=>Math.floor(x/kk)+(i<x%kk?1:0)),dm=dist(n?Math.ceil(n*1.3):0),dop=dist(no?Math.ceil(no*1.3):0);
  const same=chunks.every(c=>c===chunks[0]);
  const prompts=chunks.map((c,i)=>(dm[i]||dop[i])?ONEPROMPT(c,dm[i],dop[i])+(same&&kk>1?'\nהתמקד בחלק '+(i+1)+' מתוך '+kk+' של החומר.':'')+(window._stG?'':NOREF):null).filter(Boolean);
  const sub=await zxSub();
@@ -1365,7 +1365,7 @@ async function zxStart(text,n,no){
  S.job={id:j.id,subj:SUBJ,n,no,text,t:Date.now()};save();zxIdb(S.job);
  T.loading=true;T.err='';T.prog='';render();zxPoll();return true;
 }
-async function zxIdb(j){try{const db=await exDB();db.transaction('rem','readwrite').objectStore('rem').put(j?{id:j.id,base:window.ZEXA_URL,need:(j.n||0)+(j.no||0)}:null,'job')}catch(e){}}
+async function zxIdb(j){try{const db=await exDB();db.transaction('rem','readwrite').objectStore('rem').put(j?{id:j.id,base:window.ZEXA_URL,need:(j.n||0)+(j.no||0),subj:j.subj||''}:null,'job')}catch(e){}}
 let _zxT=0;
 function zxPoll(){
  clearTimeout(_zxT);if(!S.job||!window.ZEXA_URL)return;
@@ -1393,7 +1393,11 @@ async function zxFinish(v){
    let r;try{r=jparse(t)}catch(e){continue}
    pre=pre.concat(cleanQs(normQs(r).filter(okQ),pre.concat(H)));
   }
-  if(pre.length>=Math.ceil(total*0.8))a=pre;
+  if(pre.length>=Math.ceil(total*0.8)){
+   const mc=pre.filter(x=>x.type!='open'),op=pre.filter(x=>x.type=='open');
+   a=mc.slice(0,n).concat(op.slice(0,no));
+   const used=new Set(a);pre.forEach(x=>{if(a.length<total&&!used.has(x)){a.push(x);used.add(x)}});
+  }
   else{
   for(const t of (v.texts||[])){
    let r;try{r=jparse(t)}catch(e){continue}
