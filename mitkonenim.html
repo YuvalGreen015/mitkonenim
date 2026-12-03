@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 3.78.1 | קוד עדכון V-P9WE-2CJN -->
+<!-- מתכוננים | גרסה 3.79.1 | קוד עדכון V-D5HQ-6WNA -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -217,8 +217,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-P9WE-2CJN";   /* קוד העדכון של גרסה 3.78.1. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "3.78.1";
+window.UPDATE_CODE = "V-D5HQ-6WNA";   /* קוד העדכון של גרסה 3.79.1. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "3.79.1";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1795,7 +1795,7 @@ const VER=window.APP_VER||'?';window.VER=VER;function navDraw(){
 /* ---- לוח מבחנים ---- */
 S.exams=S.exams||[];
 const EX_MSG='יש לך מבחן חשוב להתכונן אליו';
-const exWhen=n=>n<=0?'היום':n==1?'מחר':'בעוד '+n+' ימים';
+const exWhen=n=>n<=0?'היום':n==1?'מחר':n==7?'בעוד שבוע':'בעוד '+n+' ימים';
 const exTitle=(e,n)=>exWhen(n)+' יש לך '+(e.kind||'מבחן')+' ב'+e.subject;
 const exTag=e=>e.kind&&e.kind!='מבחן'?esc(e.kind)+' · ':'';
 let exST=0;
@@ -1831,10 +1831,10 @@ async function showNote(t,o){
 }
 function exNotify(){
  try{
-  const due=exDue();if(!due.length||!('Notification' in window)||Notification.permission!=='granted')return;
+  const due=exDue().concat(S.exams.filter(e=>exDays(e.date)==7));if(!due.length||!('Notification' in window)||Notification.permission!=='granted')return;
   const today=hwToday();S.exNotified=S.exNotified||{};
   due.forEach(e=>{const k=e.id+'|'+today;if(S.exNotified[k]||NB[k])return;NB[k]=1;
-   showNote('מתכוננים',{body:exTitle(e,exDays(e.date))+'. בהצלחה! כדאי לתרגל היום 💪',icon:IMG['icon-192.png'],tag:'exam-'+e.id,lang:'he',dir:'rtl'}).then(()=>{S.exNotified[k]=1;Object.keys(S.exNotified).forEach(x=>{if(x.split('|')[1]!==today)delete S.exNotified[x]});save()}).catch(()=>{}).then(()=>{delete NB[k]})});
+   showNote('מתכוננים',{body:exTitle(e,exDays(e.date))+(exDays(e.date)==7?'. כדאי להתחיל להתכונן 📚':'. בהצלחה! כדאי לתרגל היום 💪'),icon:IMG['icon-192.png'],tag:'exam-'+e.id,lang:'he',dir:'rtl'}).then(()=>{S.exNotified[k]=1;Object.keys(S.exNotified).forEach(x=>{if(x.split('|')[1]!==today)delete S.exNotified[x]});save()}).catch(()=>{}).then(()=>{delete NB[k]})});
  }catch(e){}
 }
 setInterval(()=>{exNotify();if(!tab&&!showSet)try{render()}catch(e){}},3600000);
@@ -1914,7 +1914,7 @@ function exBoard(){
  const hot=due.length>0;
  const line=e=>{const n=exDays(e.date),h=n<=2;return `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.28)"><b>${exTag(e)}${esc(e.subject)}</b><span>${exDate(e.date).replace(/^יום /,'')} · <b>${exLabel(n)}</b></span></div>`};
  return `<button class="tile" data-go="7" style="display:block;background:${hot?'linear-gradient(135deg,#dc2626,#f97316)':'linear-gradient(135deg,#0ea5e9,#6366f1)'};margin-bottom:14px;color:#fff">
-  <div style="display:flex;align-items:center;gap:12px"><div class="ti e">${hot?'🔔':'📅'}</div><div class="tt"><b>לוח מבחנים</b><small>${hot?EX_MSG:(up.length?'המבחנים הקרובים שלך':'עוד לא הוספת מבחנים · לחץ כדי להוסיף')}</small></div><span class="tm">${up.length} קרובים</span></div>
+  <div style="display:flex;align-items:center;gap:12px"><div class="ti e">${hot?'🔔':'📅'}</div><div class="tt"><b>לוח מבחנים</b><small>${hot?EX_MSG:(up.length?'המבחנים הקרובים שלך':'אינך רשמת תאריכים של מבחנים? נא לרשום.')}</small></div>${up.length?`<span class="tm">${up.length} קרובים</span>`:''}</div>
   ${up.length?`<div style="margin-top:10px;font-size:15px">${up.slice(0,3).map(line).join('')}${up.length>3?`<div style="padding-top:6px;opacity:.9">ועוד ${up.length-3}...</div>`:''}</div>`:''}
  </button>`;
 }
@@ -2423,12 +2423,12 @@ async function upRun(id,files){
 function homeView(){
  const EMO={4:'📝',1:'🗂️',2:'🎧',5:'🏆',6:'🎙️'};
  const tile=(k,ic,t,sub,cnt,grad)=>/^data:|^images\//.test(ic||'')&&/^data:/.test(ic)?`<button class="tile ex" aria-label="${t}" data-go="${k}" style="background-image:url(${ic})"></button>`:`<button class="tile" aria-label="${t}" data-go="${k}" style="background:${grad||'linear-gradient(135deg,#2a6df4,#6b9bff)'}"><div class="ti e">${EMO[k]||'📚'}</div><div class="tt"><b>${t}</b><small>${sub||''}</small></div></button>`;
- $('v').innerHTML=`<p class="mute" style="margin:0 0 12px;font-size:16px">במה נתאמן היום? 🎯</p>`+(S.exams.some(e=>exDays(e.date)>=0)?exBoard():'')
+ $('v').innerHTML=`<p class="mute" style="margin:0 0 12px;font-size:16px">במה נתאמן היום? 🎯</p>`+exBoard()
  +tile(4,IMG['tile-4.jpg'],'מבחנים','בחר מקצוע ותתאמן',S.subjects.length+' מקצועות','linear-gradient(135deg,#2a6df4,#5b8cff)')
  +tile(1,IMG['tile-1.jpg'],'פתקיות','שאלה בצד אחד, תשובה בצד השני',S.cards.length+' פתקיות','linear-gradient(135deg,#8b5cf6,#b794f6)')
  +tile(2,IMG['tile-2.jpg'],'הכתבות','שמע, כתוב ותרגם',S.words.length+' מילים','linear-gradient(135deg,#10a37f,#34d399)')
  +tile(5,IMG['tile-5.jpg'],'ציונים','ההתקדמות שלך','הציונים שלי','linear-gradient(135deg,#f59e0b,#fbbf24)');
- $('v').insertAdjacentHTML('beforeend',IMG['tile-exams.jpg']?`<button class="tile ex" data-go="7" aria-label="לוח מבחנים" style="background-image:url(${IMG['tile-exams.jpg']});position:relative"><span class="exc">${S.exams.filter(e=>exDays(e.date)>=0).length} קרובים</span></button>`:`<button class="tile" data-go="7" style="background:linear-gradient(135deg,#0ea5e9,#6366f1)"><div class="ti e">📅</div><div class="tt"><b>לוח מבחנים</b><small>הוסף מבחן וקבל תזכורת</small></div></button>`);
+ if(S.exams.some(e=>exDays(e.date)>=0))$('v').insertAdjacentHTML('beforeend',IMG['tile-exams.jpg']?`<button class="tile ex" data-go="7" aria-label="לוח מבחנים" style="background-image:url(${IMG['tile-exams.jpg']});position:relative"><span class="exc">${S.exams.filter(e=>exDays(e.date)>=0).length} קרובים</span></button>`:`<button class="tile" data-go="7" style="background:linear-gradient(135deg,#0ea5e9,#6366f1)"><div class="ti e">📅</div><div class="tt"><b>לוח מבחנים</b><small>הוסף מבחן וקבל תזכורת</small></div></button>`);
  $('v').insertAdjacentHTML('beforeend',`<p class="mute" style="text-align:center;margin:8px 0 0">גרסה ${VER} · תמונות ${window.IMG_VER||'לא נטענו'}</p>`+(/^data:/.test(IMG['tile-1.jpg']||'')?'':'<button class="btn sec" id="imgchk" style="margin-top:8px">התמונות לא נטענו. לחץ לבדיקה</button>'));
  if($('imgchk'))$('imgchk').onclick=async()=>{$('imgchk').textContent='בודק…';alert(await imgDiag())};
  $('v').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tab=+b.dataset.go;mode='list';GS='';render()});
