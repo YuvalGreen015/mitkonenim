@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 3.79.1 | קוד עדכון V-D5HQ-6WNA -->
+<!-- מתכוננים | גרסה 3.80.1 | קוד עדכון V-L9QA-4TDZ -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -217,8 +217,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-D5HQ-6WNA";   /* קוד העדכון של גרסה 3.79.1. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "3.79.1";
+window.UPDATE_CODE = "V-L9QA-4TDZ";   /* קוד העדכון של גרסה 3.80.1. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "3.80.1";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -316,7 +316,10 @@ try{(function(){
 const I192=new URL(IMG['icon-192.png'],location.href).href,I512=new URL(IMG['icon-512.png'],location.href).href;
 const m={name:'מתכוננים',short_name:'מתכוננים',lang:'he',dir:'rtl',start_url:location.href.split('#')[0],scope:location.href.split('#')[0].replace(/[^\/]*$/,''),display:'standalone',background_color:'#052149',theme_color:'#052149',
 icons:[{src:I192,sizes:'192x192',type:'image/png'},{src:I512,sizes:'512x512',type:'image/png'},{src:I512,sizes:'512x512',type:'image/png',purpose:'maskable'}]};
-const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));document.head.appendChild(l);
+const addM=u=>{const l=document.createElement('link');l.rel='manifest';l.href=u;document.head.appendChild(l)};
+const fb=()=>addM(URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'})));
+try{fetch('manifest.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(j&&j.icons&&j.icons.length&&j.name)addM('manifest.json');else fb()}).catch(fb)}catch(e){fb()}
+const ai=document.createElement('link');ai.rel='apple-touch-icon';ai.href='icon-192.png';document.head.appendChild(ai);
 const t=document.createElement('meta');t.name='theme-color';t.content='#052149';document.head.appendChild(t);
 })()}catch(e){}
 
@@ -1909,6 +1912,33 @@ async function exAddAll(L,how,why){
  exNotify()}
 function xMatch(sub){const q=xNorm(sub);if(!q||!X.found.length)return -1;const ok=X.found.map((t,i)=>[t,i]).filter(([t])=>{const n=xNorm(t.subject);return n&&(n.includes(q)||q.includes(n))});const free=ok.find(([t,i])=>!X.used[i]);return free?free[1]:(ok.length?ok[0][1]:-1)}
 function xFill(i){const t=X.found[i];if(!t)return;X.subject=t.subject;X.date=t.date;X.note=X.note||(t.time?'שעה '+t.time:'');X.cur=i}
+/* הצעה להתקין את האפליקציה בטלפון (PWA) */
+let _bip=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_bip=e;try{if(!tab&&!showSet)render()}catch(x){}});
+window.addEventListener('appinstalled',()=>{_bip=null;try{S.instDone=1;save();render()}catch(x){}});
+const instStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+function instBanner(){
+ try{
+  if(instStandalone()||S.instDone)return '';
+  if(S.instHide&&Date.now()-S.instHide<3*864e5)return '';
+  const ua=navigator.userAgent||'',ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/android/i.test(ua);
+  let msg='',btn='';
+  if(ios){
+   const safari=!/CriOS|FxiOS|EdgiOS|OPiOS|GSA/i.test(ua);
+   msg=safari?'להתקנה באייפון: לחץ על כפתור השיתוף ⬆️ ואז "הוסף למסך הבית". רק כך יגיעו התראות.':'באייפון צריך לפתוח את האתר ב-Safari: שיתוף ⬆️ ואז "הוסף למסך הבית". רק כך יגיעו התראות.';
+  }else if(_bip){return ''}
+  else if(and){msg='להתקנה: בתפריט הדפדפן (⋮) לחץ על "התקן אפליקציה" או "הוסף למסך הבית". כך יגיעו התראות גם כשהיא סגורה.'}
+  else return '';
+  return `<div style="position:relative;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;border-radius:16px;padding:12px 40px 12px 14px;margin-bottom:12px;font-size:15px;line-height:1.5"><b>📲 התקן את מתכוננים</b><br>${msg}<br>${btn}<button id="instX" aria-label="סגור" style="position:absolute;top:6px;left:8px;border:0;background:rgba(255,255,255,.25);color:#fff;border-radius:50%;width:28px;height:28px;font-size:16px;cursor:pointer">✕</button></div>`;
+ }catch(e){return ''}
+}
+let _instAsked=false;
+document.addEventListener('click',async e=>{
+ if(!_instAsked&&_bip&&!instStandalone()&&!S.instDone&&!(S.instHide&&Date.now()-S.instHide<3*864e5)){_instAsked=true;S.instHide=Date.now();save();try{_bip.prompt();const c=await _bip.userChoice;if(c&&c.outcome==='accepted'){S.instDone=1;save()}}catch(x){}_bip=null;return}
+ const t=e.target&&e.target.closest?e.target.closest('#instGo,#instX'):null;if(!t)return;
+ if(t.id==='instX'){S.instHide=Date.now();save();try{render()}catch(x){}return}
+ if(_bip){try{_bip.prompt();const c=await _bip.userChoice;if(c&&c.outcome==='accepted'){S.instDone=1;save()}}catch(x){}_bip=null;try{render()}catch(x){}}
+});
 function exBoard(){
  const up=S.exams.filter(e=>exDays(e.date)>=0).sort((a,b)=>a.date.localeCompare(b.date)),due=exDue();
  const hot=due.length>0;
@@ -2423,7 +2453,7 @@ async function upRun(id,files){
 function homeView(){
  const EMO={4:'📝',1:'🗂️',2:'🎧',5:'🏆',6:'🎙️'};
  const tile=(k,ic,t,sub,cnt,grad)=>/^data:|^images\//.test(ic||'')&&/^data:/.test(ic)?`<button class="tile ex" aria-label="${t}" data-go="${k}" style="background-image:url(${ic})"></button>`:`<button class="tile" aria-label="${t}" data-go="${k}" style="background:${grad||'linear-gradient(135deg,#2a6df4,#6b9bff)'}"><div class="ti e">${EMO[k]||'📚'}</div><div class="tt"><b>${t}</b><small>${sub||''}</small></div></button>`;
- $('v').innerHTML=`<p class="mute" style="margin:0 0 12px;font-size:16px">במה נתאמן היום? 🎯</p>`+exBoard()
+ $('v').innerHTML=instBanner()+`<p class="mute" style="margin:0 0 12px;font-size:16px">במה נתאמן היום? 🎯</p>`+exBoard()
  +tile(4,IMG['tile-4.jpg'],'מבחנים','בחר מקצוע ותתאמן',S.subjects.length+' מקצועות','linear-gradient(135deg,#2a6df4,#5b8cff)')
  +tile(1,IMG['tile-1.jpg'],'פתקיות','שאלה בצד אחד, תשובה בצד השני',S.cards.length+' פתקיות','linear-gradient(135deg,#8b5cf6,#b794f6)')
  +tile(2,IMG['tile-2.jpg'],'הכתבות','שמע, כתוב ותרגם',S.words.length+' מילים','linear-gradient(135deg,#10a37f,#34d399)')
