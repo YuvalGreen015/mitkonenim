@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 3.80.1 | קוד עדכון V-L9QA-4TDZ -->
+<!-- מתכוננים | גרסה 3.80.8 | קוד עדכון V-J5RN-2KXD -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -217,8 +217,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-L9QA-4TDZ";   /* קוד העדכון של גרסה 3.80.1. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "3.80.1";
+window.UPDATE_CODE = "V-J5RN-2KXD";   /* קוד העדכון של גרסה 3.80.8. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "3.80.8";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1913,14 +1913,15 @@ async function exAddAll(L,how,why){
 function xMatch(sub){const q=xNorm(sub);if(!q||!X.found.length)return -1;const ok=X.found.map((t,i)=>[t,i]).filter(([t])=>{const n=xNorm(t.subject);return n&&(n.includes(q)||q.includes(n))});const free=ok.find(([t,i])=>!X.used[i]);return free?free[1]:(ok.length?ok[0][1]:-1)}
 function xFill(i){const t=X.found[i];if(!t)return;X.subject=t.subject;X.date=t.date;X.note=X.note||(t.time?'שעה '+t.time:'');X.cur=i}
 /* הצעה להתקין את האפליקציה בטלפון (PWA) */
-let _bip=null;
+let _bip=null,_instClosed=false;
+const _instMy=(()=>{try{const n=(parseInt(localStorage.getItem('zxVisits')||'0',10)||0)+1;localStorage.setItem('zxVisits',String(n));return (n-1)%4===0}catch(e){return true}})(); /* כניסה 1, 5, 9... מציעה התקנה (1 מכל 4) */
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_bip=e;try{if(!tab&&!showSet)render()}catch(x){}});
 window.addEventListener('appinstalled',()=>{_bip=null;try{S.instDone=1;save();render()}catch(x){}});
 const instStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 function instBanner(){
  try{
-  if(instStandalone()||S.instDone)return '';
-  if(S.instHide&&Date.now()-S.instHide<3*864e5)return '';
+  if(instStandalone())return '';
+  if(_instClosed||!_instMy)return '';
   const ua=navigator.userAgent||'',ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/android/i.test(ua);
   let msg='',btn='';
   if(ios){
@@ -1929,14 +1930,14 @@ function instBanner(){
   }else if(_bip){return ''}
   else if(and){msg='להתקנה: בתפריט הדפדפן (⋮) לחץ על "התקן אפליקציה" או "הוסף למסך הבית". כך יגיעו התראות גם כשהיא סגורה.'}
   else return '';
-  return `<div style="position:relative;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;border-radius:16px;padding:12px 40px 12px 14px;margin-bottom:12px;font-size:15px;line-height:1.5"><b>📲 התקן את מתכוננים</b><br>${msg}<br>${btn}<button id="instX" aria-label="סגור" style="position:absolute;top:6px;left:8px;border:0;background:rgba(255,255,255,.25);color:#fff;border-radius:50%;width:28px;height:28px;font-size:16px;cursor:pointer">✕</button></div>`;
+  return `<div style="position:relative;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;border-radius:16px;padding:12px 40px 12px 14px;margin-bottom:12px;font-size:15px;line-height:1.5"><b>📲 אתה רוצה להתקין את מתכוננים על הטלפון? זה מה שתעשה:</b><br>${msg}<br>${btn}<button id="instX" aria-label="סגור" style="position:absolute;top:6px;left:8px;border:0;background:rgba(255,255,255,.25);color:#fff;border-radius:50%;width:28px;height:28px;font-size:16px;cursor:pointer">✕</button></div>`;
  }catch(e){return ''}
 }
 let _instAsked=false;
 document.addEventListener('click',async e=>{
- if(!_instAsked&&_bip&&!instStandalone()&&!S.instDone&&!(S.instHide&&Date.now()-S.instHide<3*864e5)){_instAsked=true;S.instHide=Date.now();save();try{_bip.prompt();const c=await _bip.userChoice;if(c&&c.outcome==='accepted'){S.instDone=1;save()}}catch(x){}_bip=null;return}
+ if(!_instAsked&&_instMy&&_bip&&!instStandalone()){_instAsked=true;try{_bip.prompt();const c=await _bip.userChoice;if(c&&c.outcome==='accepted'){S.instDone=1;save()}}catch(x){}_bip=null;return}
  const t=e.target&&e.target.closest?e.target.closest('#instGo,#instX'):null;if(!t)return;
- if(t.id==='instX'){S.instHide=Date.now();save();try{render()}catch(x){}return}
+ if(t.id==='instX'){_instClosed=true;try{render()}catch(x){}return}
  if(_bip){try{_bip.prompt();const c=await _bip.userChoice;if(c&&c.outcome==='accepted'){S.instDone=1;save()}}catch(x){}_bip=null;try{render()}catch(x){}}
 });
 function exBoard(){
@@ -1944,7 +1945,7 @@ function exBoard(){
  const hot=due.length>0;
  const line=e=>{const n=exDays(e.date),h=n<=2;return `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.28)"><b>${exTag(e)}${esc(e.subject)}</b><span>${exDate(e.date).replace(/^יום /,'')} · <b>${exLabel(n)}</b></span></div>`};
  return `<button class="tile" data-go="7" style="display:block;background:${hot?'linear-gradient(135deg,#dc2626,#f97316)':'linear-gradient(135deg,#0ea5e9,#6366f1)'};margin-bottom:14px;color:#fff">
-  <div style="display:flex;align-items:center;gap:12px"><div class="ti e">${hot?'🔔':'📅'}</div><div class="tt"><b>לוח מבחנים</b><small>${hot?EX_MSG:(up.length?'המבחנים הקרובים שלך':'אינך רשמת תאריכים של מבחנים? נא לרשום.')}</small></div>${up.length?`<span class="tm">${up.length} קרובים</span>`:''}</div>
+  <div style="display:flex;align-items:center;gap:12px"><div class="ti e">${hot?'🔔':'📅'}</div><div class="tt"><b>לוח מבחנים</b><small>${hot?EX_MSG:(up.length?'המבחנים הקרובים שלך':'💡 הידעת? אם תשים באפליקציה את לוח המבחנים תוכל לקבל הודעות לפני המבחן')}</small></div>${up.length?`<span class="tm">${up.length} קרובים</span>`:''}</div>
   ${up.length?`<div style="margin-top:10px;font-size:15px">${up.slice(0,3).map(line).join('')}${up.length>3?`<div style="padding-top:6px;opacity:.9">ועוד ${up.length-3}...</div>`:''}</div>`:''}
  </button>`;
 }
@@ -1955,7 +1956,7 @@ function examsView(){
   <span style="flex:1"><b>${exTag(e)}${esc(e.subject)}</b><br><span class="mute">${exDate(e.date)} · <b style="color:${hot?'var(--bad)':'inherit'}">${exLabel(n)}</b></span>${e.note?`<br><span class="mute">${esc(e.note)}</span>`:''}</span>
   ${e.photo?`<img data-ph="${e.id}" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#fff">`:''}
   <button data-del="${e.id}" aria-label="מחק">✕</button></div>`};
- v.innerHTML=`<div class="card"><p style="font-weight:800;font-size:20px;margin:0 0 4px">📅 לוח מבחנים</p><p class="mute" style="margin:0 0 10px">הוסף מבחן עם תאריך ומקצוע, או צלם את דף המבחן. נזכיר לך יום–יומיים לפני.</p>
+ v.innerHTML=`<div class="card"><p style="font-weight:800;font-size:20px;margin:0 0 4px">📅 לוח מבחנים</p><p class="mute" style="margin:0 0 10px">הוסף מבחן עם תאריך ומקצוע, או צלם את דף המבחן. נזכיר לך יום–יומיים לפני.</p><div style="background:#fef9c3;color:#713f12;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:15px;line-height:1.5"><b>💡 הידעת?</b> אם תשים באפליקציה את לוח המבחנים תוכל לקבל הודעות לפני המבחן</div>
   <label class="mute" for="xk">סוג</label><select id="xk"><option ${X.kind!='הכתבה'&&X.kind!='בוחן'?'selected':''}>מבחן</option><option ${X.kind=='בוחן'?'selected':''}>בוחן</option><option ${X.kind=='הכתבה'?'selected':''}>הכתבה</option></select>
   <label class="mute" for="xs">מקצוע</label><input id="xs" list="xsl" placeholder="למשל: מתמטיקה" value="${esc(X.subject)}"><datalist id="xsl">${S.subjects.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
   <label class="mute" for="xd">תאריך המבחן</label><input id="xd" type="date" value="${X.date}" dir="ltr" style="text-align:right">
