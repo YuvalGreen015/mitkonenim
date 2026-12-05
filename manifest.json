@@ -1,8 +1,8 @@
 {
-  "id": "mitkonenim",
+  "id": "mitkonenim-app",
   "name": "מתכוננים",
   "short_name": "מתכוננים",
-  "description": "מתכוננים - תרגול למבחנים עם שאלות, כרטיסיות והתראות",
+  "description": "מתכוננים - אפליקציה לתרגול ולמידה למבחנים, עם תזכורות",
   "lang": "he",
   "dir": "rtl",
   "start_url": "mitkonenim.html",
