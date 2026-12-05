@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 3.82.0 | קוד עדכון V-D4RL-8GXN -->
+<!-- מתכוננים | גרסה 3.82.1 | קוד עדכון V-K6VC-3HZE -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -219,8 +219,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-D4RL-8GXN";   /* קוד העדכון של גרסה 3.82.0. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "3.82.0";
+window.UPDATE_CODE = "V-K6VC-3HZE";   /* קוד העדכון של גרסה 3.82.1. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "3.82.1";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1911,32 +1911,7 @@ function xFill(i){const t=X.found[i];if(!t)return;X.subject=t.subject;X.date=t.d
 let _bip=null,_instClosed=false;
 const _instMy=true;
 /* כפתור התקנה בתוך האפליקציה: שומרים את אירוע ההתקנה של כרום ומציגים אותו בלחיצה על הכפתור */
-/* חלונית התקנה (PWA): מוצגת פעם אחת בלבד, 3 שניות אחרי שהאפליקציה נפתחת. "לא עכשיו", סגירה או התקנה = לא מוצגת שוב */
-(function(){
- const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:k=>{try{localStorage.setItem(k,'1')}catch(e){}}};
- const ua=navigator.userAgent||'',ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
- let dp=null,timer=null;
- const done=()=>LS.get('zxInstDone')||LS.get('zxInstShown');
- function close(mark){const d=document.getElementById('zxInst');if(d)d.remove();if(mark){LS.set('zxInstDone')}}
- function show(){
-  if(done()||standalone()||document.getElementById('zxInst'))return;
-  if(!ios&&!dp)return;
-  LS.set('zxInstShown');
-  const d=document.createElement('div');d.id='zxInst';d.dir='rtl';
-  d.style.cssText='position:fixed;left:12px;right:12px;bottom:16px;max-width:460px;margin:0 auto;z-index:99999;background:#fff;color:#1f2937;border-radius:20px;box-shadow:0 8px 30px rgba(0,0,0,.35);padding:16px;font-family:inherit;line-height:1.5';
-  const steps=ios?'<div style="margin:10px 0 4px;font-size:16px">1. לחץ על כפתור השיתוף <b style="font-size:20px">⬆️</b> (למטה או למעלה בדפדפן)<br>2. בחר <b>"הוסף למסך הבית"</b></div>':'<div style="margin:6px 0 4px;font-size:15px;color:#4b5563">כך תקבל התראות על מבחנים, גם כשהאפליקציה סגורה.</div>';
-  d.innerHTML='<div style="display:flex;align-items:center;gap:12px"><img src="icon-192.png" alt="" style="width:48px;height:48px;border-radius:12px;flex:none"><div style="flex:1;font-size:18px;font-weight:800">להתקין את מתכוננים על הטלפון?</div></div>'+steps+'<div style="display:flex;gap:10px;margin-top:10px">'+(ios?'':'<button id="zxInstGo" style="flex:1;border:0;background:#2563eb;color:#fff;font-weight:800;font-size:17px;border-radius:12px;padding:12px;cursor:pointer">התקן אפליקציה</button>')+'<button id="zxInstNo" style="flex:'+(ios?'1':'0 0 auto')+';border:0;background:#f3f4f6;color:#374151;font-weight:700;font-size:16px;border-radius:12px;padding:12px 18px;cursor:pointer">'+(ios?'הבנתי':'לא עכשיו')+'</button></div>';
-  document.body.appendChild(d);
-  document.getElementById('zxInstNo').onclick=()=>close(true);
-  const g=document.getElementById('zxInstGo');
-  if(g)g.onclick=async()=>{try{dp.prompt();const c=await dp.userChoice;if(c&&c.outcome==='accepted'){try{S.instDone=1;save()}catch(x){}}}catch(x){}dp=null;close(true)};
- }
- function later(){clearTimeout(timer);timer=setTimeout(show,3000)}
- window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;later()});
- window.addEventListener('appinstalled',()=>{dp=null;close(true)});
- if(ios)later();
-})();
+/* חלונית ההתקנה עברה לבלוק נפרד לפני </body> */
 window.addEventListener('appinstalled',()=>{_bip=null;try{S.instDone=1;save();render()}catch(x){}});
 const instStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 function instBanner(){
@@ -2534,6 +2509,48 @@ function gradesView(){
 }
 render();exNotify();exSync();exPeriodic();zxResume();aiProbe();addEventListener('online',()=>{if(AIST==='app')aiProbe(true)});
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('zexa-sw.js').catch(()=>navigator.serviceWorker.register('02_sw.js')).catch(e=>{window._swErr=String((e&&e.message)||e);bugAdd('zexa-sw.js לא נטען: '+window._swErr)})}catch(e){}
+</script>
+<script>
+/* חלונית התקנה (PWA) בסגנון כרום: מוצגת בכניסה 1, 4, 8, 12, 16... (פעם אחת לכל כניסה) */
+(function(){
+ try{
+  var ss=function(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}};
+  var ls=function(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+  var track=function(n){try{if(typeof window.track==='function')window.track(n)}catch(e){}};
+  var opens;
+  if(!ss('pwa_c')){opens=(Number(ls('pwa_opens'))||0)+1;ls('pwa_opens',String(opens));ss('pwa_c',String(opens))}
+  else opens=Number(ss('pwa_c'))||1;
+  var due=opens===1||opens%4===0;
+  var standalone=function(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+  if(!due||standalone()||ss('pwa_closed')==='1')return;
+  var ua=navigator.userAgent||'';
+  var ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var saved=null,card=null,t0=Date.now();
+  var st=document.createElement('style');
+  st.textContent='@keyframes pwaDown{from{transform:translateY(-130%);opacity:0}to{transform:none;opacity:1}}#pwaCard{position:fixed;top:8px;left:10px;right:10px;max-width:480px;margin:0 auto;z-index:9000;background:#f4f7fc;color:#1f1f1f;border-radius:20px;box-shadow:0 6px 24px rgba(0,0,0,.28);display:flex;align-items:center;gap:12px;padding:12px 14px;direction:rtl;font-family:inherit;animation:pwaDown .35s ease-out}#pwaCard img{width:46px;height:46px;border-radius:12px;flex:none}#pwaCard .tx{flex:1;min-width:0}#pwaCard .tt{font-size:18px;font-weight:700;line-height:1.3}#pwaCard .ad{font-size:13px;color:#6b7280;line-height:1.4;margin-top:2px;word-break:break-word}#pwaCard .ad.ltr{direction:ltr;text-align:right}#pwaCard button{all:unset;box-sizing:border-box;cursor:pointer;font-family:inherit;flex:none;position:static;display:inline-block;text-align:center}#pwaCard .go{color:#00668a;font-size:17px;font-weight:700;padding:10px 8px}#pwaCard .x{color:#555;font-size:20px;padding:8px 10px;line-height:1}';
+  document.head.appendChild(st);
+  function remove(){if(card){card.remove();card=null}}
+  function show(){
+   if(card||standalone()||ss('pwa_closed')==='1')return;
+   if(!ios&&!saved)return;
+   card=document.createElement('div');card.id='pwaCard';
+   card.innerHTML='<img src="icon-192.png" alt=""><div class="tx"><div class="tt">התקנת מתכוננים</div><div class="ad ltr" id="pwaAd">'+location.host+'</div></div><button class="go" id="pwaGo">'+(ios?'איך?':'התקן')+'</button><button class="x" id="pwaX" aria-label="סגור">✕</button>';
+   document.body.appendChild(card);
+   track('install_shown');
+   document.getElementById('pwaX').onclick=function(){ss('pwa_closed','1');remove()};
+   document.getElementById('pwaGo').onclick=async function(){
+    track('install_click');
+    if(ios){var ad=document.getElementById('pwaAd');ad.className='ad';ad.innerHTML='לחץ על כפתור השיתוף <b>⬆️</b> ואז על <b>"הוסף למסך הבית"</b>';this.style.display='none';return}
+    try{saved.prompt();var c=await saved.userChoice;if(c&&c.outcome==='accepted')track('app_installed')}catch(e){}
+    saved=null;remove();
+   };
+  }
+  function later(){setTimeout(show,Math.max(0,3000-(Date.now()-t0)))}
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();saved=e;later()});
+  window.addEventListener('appinstalled',function(){track('app_installed');saved=null;remove()});
+  if(ios)later();
+ }catch(e){}
+})();
 </script>
 </body>
 </html>
