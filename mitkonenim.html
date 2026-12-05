@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 3.80.8 | קוד עדכון V-J5RN-2KXD -->
+<!-- מתכוננים | גרסה 3.81.0 | קוד עדכון V-F3WH-9LCA -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,6 +9,8 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
 <link rel="icon" type="image/png" data-img="favicon.png">
@@ -217,8 +219,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-J5RN-2KXD";   /* קוד העדכון של גרסה 3.80.8. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "3.80.8";
+window.UPDATE_CODE = "V-F3WH-9LCA";   /* קוד העדכון של גרסה 3.81.0. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "3.81.0";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -313,14 +315,7 @@ window.imgFix=async function(){try{var rs=await navigator.serviceWorker.getRegis
 <div id="kb" hidden dir="ltr"></div>
 <script>
 try{(function(){
-const I192=new URL(IMG['icon-192.png'],location.href).href,I512=new URL(IMG['icon-512.png'],location.href).href;
-const m={name:'מתכוננים',short_name:'מתכוננים',lang:'he',dir:'rtl',start_url:location.href.split('#')[0],scope:location.href.split('#')[0].replace(/[^\/]*$/,''),display:'standalone',background_color:'#052149',theme_color:'#052149',
-icons:[{src:I192,sizes:'192x192',type:'image/png'},{src:I512,sizes:'512x512',type:'image/png'},{src:I512,sizes:'512x512',type:'image/png',purpose:'maskable'}]};
-const addM=u=>{const l=document.createElement('link');l.rel='manifest';l.href=u;document.head.appendChild(l)};
-const fb=()=>addM(URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'})));
-try{fetch('manifest.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(j&&j.icons&&j.icons.length&&j.name)addM('manifest.json');else fb()}).catch(fb)}catch(e){fb()}
 const ai=document.createElement('link');ai.rel='apple-touch-icon';ai.href='icon-192.png';document.head.appendChild(ai);
-const t=document.createElement('meta');t.name='theme-color';t.content='#052149';document.head.appendChild(t);
 })()}catch(e){}
 
 let S={cards:[],words:[],subjects:[],mats:{},scores:[],grades:{}},tab=0,SUBJ='',edit=false,mode='list',idx=0,flip=false,queue=[],stat={ok:0,bad:0},cur=null,done=false;
@@ -1914,7 +1909,8 @@ function xMatch(sub){const q=xNorm(sub);if(!q||!X.found.length)return -1;const o
 function xFill(i){const t=X.found[i];if(!t)return;X.subject=t.subject;X.date=t.date;X.note=X.note||(t.time?'שעה '+t.time:'');X.cur=i}
 /* הצעה להתקין את האפליקציה בטלפון (PWA) */
 let _bip=null,_instClosed=false;
-const _instMy=(()=>{try{const n=(parseInt(localStorage.getItem('zxVisits')||'0',10)||0)+1;localStorage.setItem('zxVisits',String(n));return (n-1)%4===0}catch(e){return true}})(); /* כניסה 1, 5, 9... מציעה התקנה (1 מכל 4) */
+const _instMy=true;
+/* כפתור התקנה בתוך האפליקציה: שומרים את אירוע ההתקנה של כרום ומציגים אותו בלחיצה על הכפתור */
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_bip=e;try{if(!tab&&!showSet)render()}catch(x){}});
 window.addEventListener('appinstalled',()=>{_bip=null;try{S.instDone=1;save();render()}catch(x){}});
 const instStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
@@ -1927,18 +1923,20 @@ function instBanner(){
   if(ios){
    const safari=!/CriOS|FxiOS|EdgiOS|OPiOS|GSA/i.test(ua);
    msg=safari?'להתקנה באייפון: לחץ על כפתור השיתוף ⬆️ ואז "הוסף למסך הבית". רק כך יגיעו התראות.':'באייפון צריך לפתוח את האתר ב-Safari: שיתוף ⬆️ ואז "הוסף למסך הבית". רק כך יגיעו התראות.';
-  }else if(_bip){return ''}
-  else if(and){msg='להתקנה: בתפריט הדפדפן (⋮) לחץ על "התקן אפליקציה" או "הוסף למסך הבית". כך יגיעו התראות גם כשהיא סגורה.'}
+  }else if(_bip){
+   msg='לחץ על הכפתור, ואז על "התקן". האפליקציה תהיה במסך הבית ותוכל לקבל התראות גם כשהיא סגורה.';
+   btn='<button id="instGo" style="margin-top:8px;border:0;background:#fff;color:#1d4ed8;font-weight:800;font-size:17px;border-radius:12px;padding:10px 20px;cursor:pointer">📲 התקן עכשיו</button>';
+  }else if(and){msg='בתפריט הדפדפן (⋮) לחץ על "התקן אפליקציה" או "הוסף למסך הבית".'}
   else return '';
   return `<div style="position:relative;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;border-radius:16px;padding:12px 40px 12px 14px;margin-bottom:12px;font-size:15px;line-height:1.5"><b>📲 אתה רוצה להתקין את מתכוננים על הטלפון? זה מה שתעשה:</b><br>${msg}<br>${btn}<button id="instX" aria-label="סגור" style="position:absolute;top:6px;left:8px;border:0;background:rgba(255,255,255,.25);color:#fff;border-radius:50%;width:28px;height:28px;font-size:16px;cursor:pointer">✕</button></div>`;
  }catch(e){return ''}
 }
 let _instAsked=false;
 document.addEventListener('click',async e=>{
- if(!_instAsked&&_instMy&&_bip&&!instStandalone()){_instAsked=true;try{_bip.prompt();const c=await _bip.userChoice;if(c&&c.outcome==='accepted'){S.instDone=1;save()}}catch(x){}_bip=null;return}
+ 
  const t=e.target&&e.target.closest?e.target.closest('#instGo,#instX'):null;if(!t)return;
  if(t.id==='instX'){_instClosed=true;try{render()}catch(x){}return}
- if(_bip){try{_bip.prompt();const c=await _bip.userChoice;if(c&&c.outcome==='accepted'){S.instDone=1;save()}}catch(x){}_bip=null;try{render()}catch(x){}}
+ if(t.id==='instGo'&&_bip){try{_bip.prompt();const c=await _bip.userChoice;if(c&&c.outcome==='accepted'){S.instDone=1;save()}}catch(x){}_bip=null;try{render()}catch(x){}}
 });
 function exBoard(){
  const up=S.exams.filter(e=>exDays(e.date)>=0).sort((a,b)=>a.date.localeCompare(b.date)),due=exDue();
