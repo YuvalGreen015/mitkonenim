@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 3.81.2 | קוד עדכון V-G7BX-2NRW -->
+<!-- מתכוננים | גרסה 3.81.3 | קוד עדכון V-M2YP-7DKS -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -219,8 +219,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-G7BX-2NRW";   /* קוד העדכון של גרסה 3.81.2. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "3.81.2";
+window.UPDATE_CODE = "V-M2YP-7DKS";   /* קוד העדכון של גרסה 3.81.3. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "3.81.3";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1911,18 +1911,7 @@ function xFill(i){const t=X.found[i];if(!t)return;X.subject=t.subject;X.date=t.d
 let _bip=null,_instClosed=false;
 const _instMy=true;
 /* כפתור התקנה בתוך האפליקציה: שומרים את אירוע ההתקנה של כרום ומציגים אותו בלחיצה על הכפתור */
-/* פס התקנה עליון בעיצוב דומה לחלונית של כרום: מוצג בכל כניסה כשכרום מאפשר התקנה; הכפתור מפעיל את חלון ההתקנה של כרום */
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_bip=e;try{instTop()}catch(x){}});
-function instTop(){
- if(instStandalone()||!_bip||document.getElementById('instTop'))return;
- const d=document.createElement('div');d.id='instTop';d.dir='ltr';
- d.style.cssText='position:fixed;top:8px;left:8px;right:8px;z-index:99999;background:#fff;color:#1f1f1f;border-radius:18px;box-shadow:0 4px 18px rgba(0,0,0,.35);display:flex;align-items:center;gap:12px;padding:10px 14px;font-family:inherit';
- d.innerHTML='<img src="icon-192.png" alt="" style="width:46px;height:46px;border-radius:10px;flex:none"><div style="flex:1;min-width:0"><div style="font-size:18px;font-weight:700;text-align:left">מתכוננים</div><div style="font-size:13px;color:#555;direction:ltr;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+location.host+'</div></div><button id="instTopGo" style="border:0;background:none;color:#0b6b8a;font-weight:700;font-size:17px;padding:10px 6px;cursor:pointer">התקן</button>';
- document.body.appendChild(d);
- d.querySelector('#instTopGo').onclick=async()=>{try{_bip.prompt();const c=await _bip.userChoice;if(c&&c.outcome==='accepted'){S.instDone=1;save()}}catch(x){}_bip=null;d.remove()};
- setTimeout(()=>{try{d.remove()}catch(x){}},15000);
-}
-window.addEventListener('appinstalled',()=>{_bip=null;const d=document.getElementById('instTop');if(d)d.remove()});
+/* אין beforeinstallprompt ואין preventDefault: כרום מציג לבד את חלונית ההתקנה העליונה */
 window.addEventListener('appinstalled',()=>{_bip=null;try{S.instDone=1;save();render()}catch(x){}});
 const instStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 function instBanner(){
