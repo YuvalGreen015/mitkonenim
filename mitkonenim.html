@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 3.82.1 | קוד עדכון V-K6VC-3HZE -->
+<!-- מתכוננים | גרסה 3.82.3 | קוד עדכון V-PWEC-FJSK -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json?v=3.82.3">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -219,8 +219,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-K6VC-3HZE";   /* קוד העדכון של גרסה 3.82.1. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "3.82.1";
+window.UPDATE_CODE = "V-PWEC-FJSK";   /* קוד העדכון של גרסה 3.82.3. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "3.82.3";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -2516,39 +2516,43 @@ try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigat
  try{
   var ss=function(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}};
   var ls=function(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
-  var track=function(n){try{if(typeof window.track==='function')window.track(n)}catch(e){}};
+  var track=function(n){try{if(typeof window.trackFeature==='function')window.trackFeature(n)}catch(e){}};
   var opens;
   if(!ss('pwa_c')){opens=(Number(ls('pwa_opens'))||0)+1;ls('pwa_opens',String(opens));ss('pwa_c',String(opens))}
   else opens=Number(ss('pwa_c'))||1;
-  var due=opens===1||opens%4===0;
+  var test=/[?&]pwa=test/.test(location.search);
+  var due=test||opens===1||opens%4===0;
   var standalone=function(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
-  if(!due||standalone()||ss('pwa_closed')==='1')return;
+  if(standalone())return;
+  var counted=false,installed=function(){if(!counted){counted=true;track('app_installed')}};
   var ua=navigator.userAgent||'';
   var ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   var saved=null,card=null,t0=Date.now();
   var st=document.createElement('style');
-  st.textContent='@keyframes pwaDown{from{transform:translateY(-130%);opacity:0}to{transform:none;opacity:1}}#pwaCard{position:fixed;top:8px;left:10px;right:10px;max-width:480px;margin:0 auto;z-index:9000;background:#f4f7fc;color:#1f1f1f;border-radius:20px;box-shadow:0 6px 24px rgba(0,0,0,.28);display:flex;align-items:center;gap:12px;padding:12px 14px;direction:rtl;font-family:inherit;animation:pwaDown .35s ease-out}#pwaCard img{width:46px;height:46px;border-radius:12px;flex:none}#pwaCard .tx{flex:1;min-width:0}#pwaCard .tt{font-size:18px;font-weight:700;line-height:1.3}#pwaCard .ad{font-size:13px;color:#6b7280;line-height:1.4;margin-top:2px;word-break:break-word}#pwaCard .ad.ltr{direction:ltr;text-align:right}#pwaCard button{all:unset;box-sizing:border-box;cursor:pointer;font-family:inherit;flex:none;position:static;display:inline-block;text-align:center}#pwaCard .go{color:#00668a;font-size:17px;font-weight:700;padding:10px 8px}#pwaCard .x{color:#555;font-size:20px;padding:8px 10px;line-height:1}';
+  st.textContent='@keyframes pwaDown{from{transform:translateY(-130%);opacity:0}to{transform:none;opacity:1}}#pwaCard{position:fixed;top:8px;left:10px;right:10px;max-width:480px;margin:0 auto;z-index:250;background:#f4f7fc;color:#1f1f1f;border-radius:20px;box-shadow:0 6px 24px rgba(0,0,0,.28);display:flex;align-items:center;gap:12px;padding:12px 14px;direction:rtl;font-family:inherit;animation:pwaDown .35s ease-out}#pwaCard img{width:46px;height:46px;border-radius:12px;flex:none}#pwaCard .tx{flex:1;min-width:0}#pwaCard .tt{font-size:18px;font-weight:700;line-height:1.3}#pwaCard .ad{font-size:13px;color:#6b7280;line-height:1.4;margin-top:2px;word-break:break-word}#pwaCard .ad.ltr{direction:ltr;text-align:right}#pwaCard button{all:unset;box-sizing:border-box;cursor:pointer;font-family:inherit;flex:none;position:static;display:inline-block;text-align:center}#pwaCard .go{color:#00668a;font-size:17px;font-weight:700;padding:10px 8px}#pwaCard .x{color:#555;font-size:20px;padding:8px 10px;line-height:1}';
   document.head.appendChild(st);
   function remove(){if(card){card.remove();card=null}}
   function show(){
-   if(card||standalone()||ss('pwa_closed')==='1')return;
-   if(!ios&&!saved)return;
+   if(card||!due||standalone()||(!test&&ss('pwa_closed')==='1'))return;
+   if(!ios&&!saved&&!test)return;
    card=document.createElement('div');card.id='pwaCard';
-   card.innerHTML='<img src="icon-192.png" alt=""><div class="tx"><div class="tt">התקנת מתכוננים</div><div class="ad ltr" id="pwaAd">'+location.host+'</div></div><button class="go" id="pwaGo">'+(ios?'איך?':'התקן')+'</button><button class="x" id="pwaX" aria-label="סגור">✕</button>';
+   card.innerHTML='<img src="'+((window.IMG&&window.IMG['icon-192.png'])||'icon-192.png')+'" alt=""><div class="tx"><div class="tt">התקנת מתכוננים</div><div class="ad ltr" id="pwaAd">'+location.host+'</div></div><button class="go" id="pwaGo">'+(ios?'איך?':'התקן')+'</button><button class="x" id="pwaX" aria-label="סגור">✕</button>';
    document.body.appendChild(card);
-   track('install_shown');
+   if(!ss('pwa_seen')){ss('pwa_seen','1');track('install_shown')}
    document.getElementById('pwaX').onclick=function(){ss('pwa_closed','1');remove()};
    document.getElementById('pwaGo').onclick=async function(){
     track('install_click');
     if(ios){var ad=document.getElementById('pwaAd');ad.className='ad';ad.innerHTML='לחץ על כפתור השיתוף <b>⬆️</b> ואז על <b>"הוסף למסך הבית"</b>';this.style.display='none';return}
-    try{saved.prompt();var c=await saved.userChoice;if(c&&c.outcome==='accepted')track('app_installed')}catch(e){}
+    if(!saved){var a=document.getElementById('pwaAd');a.className='ad';a.textContent='כרום לא מציע התקנה כרגע. ייתכן שהאפליקציה כבר מותקנת, או שהדפדפן לא תומך.';this.style.display='none';return}
+    try{saved.prompt();var c=await saved.userChoice;if(c&&c.outcome==='accepted')installed()}catch(e){}
     saved=null;remove();
    };
   }
   function later(){setTimeout(show,Math.max(0,3000-(Date.now()-t0)))}
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();saved=e;later()});
-  window.addEventListener('appinstalled',function(){track('app_installed');saved=null;remove()});
+  window.addEventListener('appinstalled',function(){installed();saved=null;remove()});
   if(ios)later();
+  if(test)setTimeout(show,8000);
  }catch(e){}
 })();
 </script>
