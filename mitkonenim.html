@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 3.81.0 | קוד עדכון V-F3WH-9LCA -->
+<!-- מתכוננים | גרסה 3.81.1 | קוד עדכון V-S9QD-6TMK -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -219,8 +219,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-F3WH-9LCA";   /* קוד העדכון של גרסה 3.81.0. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "3.81.0";
+window.UPDATE_CODE = "V-S9QD-6TMK";   /* קוד העדכון של גרסה 3.81.1. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "3.81.1";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1911,10 +1911,11 @@ function xFill(i){const t=X.found[i];if(!t)return;X.subject=t.subject;X.date=t.d
 let _bip=null,_instClosed=false;
 const _instMy=true;
 /* כפתור התקנה בתוך האפליקציה: שומרים את אירוע ההתקנה של כרום ומציגים אותו בלחיצה על הכפתור */
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_bip=e;try{if(!tab&&!showSet)render()}catch(x){}});
+/* אין טיפול ב-beforeinstallprompt ואין preventDefault: כרום מציג לבד את חלונית ההתקנה העליונה */
 window.addEventListener('appinstalled',()=>{_bip=null;try{S.instDone=1;save();render()}catch(x){}});
 const instStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 function instBanner(){
+ return '';
  try{
   if(instStandalone())return '';
   if(_instClosed||!_instMy)return '';
