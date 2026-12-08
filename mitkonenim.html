@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 3.82.3 | קוד עדכון V-PWEC-FJSK -->
+<!-- מתכוננים | גרסה 3.83.0 | קוד עדכון V-23HE-6GJN -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=3.82.3">
+<link rel="manifest" href="manifest.json?v=3.83.0">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -88,7 +88,8 @@ body.kbon main{padding-bottom:280px}
 .gavg{font-size:44px;font-weight:800;line-height:1}
 .gb{color:#fff;font-weight:700;border-radius:12px;padding:3px 14px;font-size:15px}
 .chip{display:inline-flex;gap:6px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px 10px;margin:0 0 6px 6px;font-weight:600}.chip b{color:var(--bad);padding:2px 4px}
-body.tbg{background:var(--tbg,linear-gradient(160deg,#1e3a8a 0%,#6d28d9 55%,#db2777 100%)) fixed}
+body.tbg{background:var(--tbg,linear-gradient(160deg,#1e3a8a 0%,#6d28d9 55%,#db2777 100%))}
+body.tbg::before{content:"";position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:var(--tbg,linear-gradient(160deg,#1e3a8a 0%,#6d28d9 55%,#db2777 100%))}
 .tbg h1{color:#fff}
 .tcard{background:#fff;color:#14213d;border-radius:24px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.35)}
 .thd{background:var(--thd,linear-gradient(135deg,#2a6df4,#6b9bff));color:#fff;padding:16px;display:flex;align-items:center;gap:12px}
@@ -219,8 +220,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-PWEC-FJSK";   /* קוד העדכון של גרסה 3.82.3. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "3.82.3";
+window.UPDATE_CODE = "V-23HE-6GJN";   /* קוד העדכון של גרסה 3.83.0. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "3.83.0";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1794,6 +1795,8 @@ const VER=window.APP_VER||'?';window.VER=VER;function navDraw(){
 S.exams=S.exams||[];
 const EX_MSG='יש לך מבחן חשוב להתכונן אליו';
 const exWhen=n=>n<=0?'היום':n==1?'מחר':n==7?'בעוד שבוע':'בעוד '+n+' ימים';
+const EX_REM=[7,6,5,1,0];/* כמה ימים לפני המבחן שולחים תזכורת */
+const exMsg=(e,n)=>{const k=e.kind||'מבחן',sb=e.subject;return n<=0?'היום יש לך '+k+' ב'+sb+'. בהצלחה! 💪':n==1?'מחר יש לך '+k+' ב'+sb+'. כדאי לחזור על החומר 📚':'עוד '+(n==7?'שבוע':n+' ימים')+' ל'+k+' ⏳ ב'+sb+'! זה הזמן לפתוח את החומר ולהתחיל להתכונן'};
 const exTitle=(e,n)=>exWhen(n)+' יש לך '+(e.kind||'מבחן')+' ב'+e.subject;
 const exTag=e=>e.kind&&e.kind!='מבחן'?esc(e.kind)+' · ':'';
 let exST=0;
@@ -1829,10 +1832,10 @@ async function showNote(t,o){
 }
 function exNotify(){
  try{
-  const due=exDue().concat(S.exams.filter(e=>exDays(e.date)==7));if(!due.length||!('Notification' in window)||Notification.permission!=='granted')return;
+  const due=S.exams.filter(e=>EX_REM.includes(exDays(e.date)));if(!due.length||!('Notification' in window)||Notification.permission!=='granted')return;
   const today=hwToday();S.exNotified=S.exNotified||{};
   due.forEach(e=>{const k=e.id+'|'+today;if(S.exNotified[k]||NB[k])return;NB[k]=1;
-   showNote('מתכוננים',{body:exTitle(e,exDays(e.date))+(exDays(e.date)==7?'. כדאי להתחיל להתכונן 📚':'. בהצלחה! כדאי לתרגל היום 💪'),icon:IMG['icon-192.png'],tag:'exam-'+e.id,lang:'he',dir:'rtl'}).then(()=>{S.exNotified[k]=1;Object.keys(S.exNotified).forEach(x=>{if(x.split('|')[1]!==today)delete S.exNotified[x]});save()}).catch(()=>{}).then(()=>{delete NB[k]})});
+   showNote('מתכוננים',{body:exMsg(e,exDays(e.date)),icon:IMG['icon-192.png'],tag:'exam-'+e.id+'-'+exDays(e.date),lang:'he',dir:'rtl'}).then(()=>{S.exNotified[k]=1;Object.keys(S.exNotified).forEach(x=>{if(x.split('|')[1]!==today)delete S.exNotified[x]});save()}).catch(()=>{}).then(()=>{delete NB[k]})});
  }catch(e){}
 }
 setInterval(()=>{exNotify();if(!tab&&!showSet)try{render()}catch(e){}},3600000);

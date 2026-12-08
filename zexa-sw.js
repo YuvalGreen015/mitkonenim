@@ -5,12 +5,15 @@ self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())})
 function readKey(key,dflt){return new Promise(function(res){try{var r=indexedDB.open('mitkonenim',2);r.onupgradeneeded=function(){var d=r.result;if(!d.objectStoreNames.contains('photos'))d.createObjectStore('photos');if(!d.objectStoreNames.contains('rem'))d.createObjectStore('rem')};r.onsuccess=function(){try{var q=r.result.transaction('rem','readonly').objectStore('rem').get(key);q.onsuccess=function(){res(q.result||dflt)};q.onerror=function(){res(dflt)}}catch(e){res(dflt)}};r.onerror=function(){res(dflt)}}catch(e){res(dflt)}})}
 function readList(){return readKey('list',[])}
 function daysTo(d){var a=new Date(d+'T00:00:00'),n=new Date();n.setHours(0,0,0,0);return Math.round((a-n)/864e5)}
-function when(n){return n<=0?'היום':n==1?'מחר':n==7?'בעוד שבוע':'בעוד '+n+' ימים'}
+var REM=[7,6,5,1,0];
+function msg(e,n){var k=e.kind||'מבחן',sb=e.subject;return n<=0?'היום יש לך '+k+' ב'+sb+'. בהצלחה! 💪':n==1?'מחר יש לך '+k+' ב'+sb+'. כדאי לחזור על החומר 📚':'עוד '+(n==7?'שבוע':n+' ימים')+' ל'+k+' ⏳ ב'+sb+'! זה הזמן לפתוח את החומר ולהתחיל להתכונן'}
+function writeKey(key,val){return new Promise(function(res){try{var r=indexedDB.open('mitkonenim',2);r.onsuccess=function(){try{var t=r.result.transaction('rem','readwrite');t.objectStore('rem').put(val,key);t.oncomplete=function(){res()};t.onerror=function(){res()}}catch(e){res()}};r.onerror=function(){res()}}catch(e){res()}})}
 async function remind(){
- var list=await readList(),shown=await self.registration.getNotifications();
- for(var i=0;i<list.length;i++){var e=list[i],n=daysTo(e.date);if(n<0||(n>2&&n!=7))continue;
-  var tag='exam-'+e.id+'-'+n;if(shown.some(function(x){return x.tag===tag}))continue;
-  await self.registration.showNotification('מתכוננים',{body:when(n)+' יש לך '+(e.kind||'מבחן')+' ב'+e.subject+(n==7?'. כדאי להתחיל להתכונן 📚':'. בהצלחה! כדאי להתכונן היום 💪'),tag:tag,lang:'he',dir:'rtl'})}
+ var list=await readList(),shown=await self.registration.getNotifications(),sent=await readKey('sent',{}),dirty=false;
+ for(var i=0;i<list.length;i++){var e=list[i],n=daysTo(e.date);if(REM.indexOf(n)<0)continue;
+  var tag='exam-'+e.id+'-'+n;if(sent[tag]||shown.some(function(x){return x.tag===tag}))continue;
+  await self.registration.showNotification('מתכוננים',{body:msg(e,n),tag:tag,lang:'he',dir:'rtl'});sent[tag]=1;dirty=true}
+ if(dirty){var k=Object.keys(sent);if(k.length>60)k.slice(0,k.length-60).forEach(function(x){delete sent[x]});await writeKey('sent',sent)}
 }
 self.addEventListener('periodicsync',function(e){if(e.tag==='exam-remind')e.waitUntil(remind())});
 self.addEventListener('message',function(e){if(e.data==='remind')e.waitUntil(remind())});
