@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 3.83.0 | קוד עדכון V-23HE-6GJN -->
+<!-- מתכוננים | גרסה 3.83.1 | קוד עדכון V-CKN6-5HGC -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=3.83.0">
+<link rel="manifest" href="manifest.json?v=3.83.1">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -220,8 +220,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-23HE-6GJN";   /* קוד העדכון של גרסה 3.83.0. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "3.83.0";
+window.UPDATE_CODE = "V-CKN6-5HGC";   /* קוד העדכון של גרסה 3.83.1. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "3.83.1";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1358,10 +1358,12 @@ async function zxStart(text,n,no){
  const same=chunks.every(c=>c===chunks[0]);
  const prompts=chunks.map((c,i)=>(dm[i]||dop[i])?ONEPROMPT(c,dm[i],dop[i])+(same&&kk>1?'\nהתמקד בחלק '+(i+1)+' מתוך '+kk+' של החומר.':'')+(window._stG?'':NOREF):null).filter(Boolean);
  const sub=await zxSub();
- const r=await fetchT(window.ZEXA_URL+'/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompts,sub,subj:SUBJ,n,no})},20000);
+ const body=JSON.stringify({prompts,sub,subj:SUBJ,n,no});let r,er;
+ for(let t=0;t<3&&!r;t++){try{r=await fetchT(window.ZEXA_URL+'/start',{method:'POST',headers:{'content-type':'application/json'},body},20000)}catch(x){er=x;if(t<2)await new Promise(z=>setTimeout(z,1500*(t+1)))}}
+ if(!r)throw er||new Error('אין תשובה מהשרת');
  if(!r.ok)throw new Error('שרת '+r.status);
  const j=await r.json();if(!j.id)throw new Error('אין מזהה');
- S.job={id:j.id,subj:SUBJ,n,no,text,t:Date.now()};save();zxIdb(S.job);
+ S.job={id:j.id,subj:SUBJ,n,no,text,t:Date.now(),story:window._stG?text:''};save();zxIdb(S.job);
  T.loading=true;T.err='';T.prog='';render();zxPoll();return true;
 }
 async function zxIdb(j){try{const db=await exDB();db.transaction('rem','readwrite').objectStore('rem').put(j?{id:j.id,base:window.ZEXA_URL,need:(j.n||0)+(j.no||0),subj:j.subj||''}:null,'job')}catch(e){}}
@@ -1386,7 +1388,7 @@ async function zxFinish(v){
  const j=S.job;if(!j)return;S.job=null;save();zxIdb(null);
  const srv=Array.isArray(v.qs)&&v.qs.length;
  if(!srv){try{bugAdd('שרת ZEXA לא החזיר מבחן מוכן: '+(v.why||'סיבה לא ידועה'))}catch(e){}window._zxErr='שרת AI: '+(v.why||'?');try{S.zxWhy=new Date().toLocaleTimeString('he-IL')+' '+String(v.why||'סיבה לא ידועה').slice(0,160);save()}catch(e){}}else if(S.zxWhy){S.zxWhy='';save()}
- SUBJ=j.subj;T.n=j.n;T.no=j.no;tab=3;T.loading=true;T.err='';T.prog='מסיים את המבחן…';render();
+ SUBJ=j.subj;T.n=j.n;T.no=j.no;tab=3;if(j.story){T.story=j.story;T.reading=true;T.started=false}else{T.story='';T.reading=false}T.loading=true;T.err='';T.prog='מסיים את המבחן…';render();
  const text=j.text,n=j.n,no=j.no,total=n+no,H=hist();let a=[];
  try{
   if(srv){a=cleanQs(v.qs,H);if(!a.length)a=v.qs.slice()}
