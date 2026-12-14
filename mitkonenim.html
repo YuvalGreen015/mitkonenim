@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 3.83.1 | קוד עדכון V-CKN6-5HGC -->
+<!-- מתכוננים | גרסה 4.83.0 | קוד עדכון V-5PZH-2XKU -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=3.83.1">
+<link rel="manifest" href="manifest.json?v=4.83.0">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -220,8 +220,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-CKN6-5HGC";   /* קוד העדכון של גרסה 3.83.1. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "3.83.1";
+window.UPDATE_CODE = "V-5PZH-2XKU";   /* קוד העדכון של גרסה 4.83.0. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.83.0";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -2464,7 +2464,8 @@ function homeView(){
  +tile(2,IMG['tile-2.jpg'],'הכתבות','שמע, כתוב ותרגם',S.words.length+' מילים','linear-gradient(135deg,#10a37f,#34d399)')
  +tile(5,IMG['tile-5.jpg'],'ציונים','ההתקדמות שלך','הציונים שלי','linear-gradient(135deg,#f59e0b,#fbbf24)');
  if(S.exams.some(e=>exDays(e.date)>=0))$('v').insertAdjacentHTML('beforeend',IMG['tile-exams.jpg']?`<button class="tile ex" data-go="7" aria-label="לוח מבחנים" style="background-image:url(${IMG['tile-exams.jpg']});position:relative"><span class="exc">${S.exams.filter(e=>exDays(e.date)>=0).length} קרובים</span></button>`:`<button class="tile" data-go="7" style="background:linear-gradient(135deg,#0ea5e9,#6366f1)"><div class="ti e">📅</div><div class="tt"><b>לוח מבחנים</b><small>הוסף מבחן וקבל תזכורת</small></div></button>`);
- $('v').insertAdjacentHTML('beforeend',`<p class="mute" style="text-align:center;margin:8px 0 0">גרסה ${VER} · תמונות ${window.IMG_VER||'לא נטענו'}</p>`+(/^data:/.test(IMG['tile-1.jpg']||'')?'':'<button class="btn sec" id="imgchk" style="margin-top:8px">התמונות לא נטענו. לחץ לבדיקה</button>'));
+ $('v').insertAdjacentHTML('beforeend',`<p class="mute" id="verLine" style="text-align:center;margin:8px 0 0;cursor:pointer">גרסה ${VER} · תמונות ${window.IMG_VER||'לא נטענו'} · 🔄 לחץ לרענון</p>`+(/^data:/.test(IMG['tile-1.jpg']||'')?'':'<button class="btn sec" id="imgchk" style="margin-top:8px">התמונות לא נטענו. לחץ לבדיקה</button>'));
+ {const vl=$('verLine');if(vl)vl.onclick=async()=>{vl.textContent='מרענן…';try{if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){}try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.update().catch(()=>{})))}catch(e){}const u=new URL(location.href);u.searchParams.set('r',Date.now());location.replace(u.toString())}}
  if($('imgchk'))$('imgchk').onclick=async()=>{$('imgchk').textContent='בודק…';alert(await imgDiag())};
  $('v').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tab=+b.dataset.go;mode='list';GS='';render()});
 }
