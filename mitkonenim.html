@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.83.3 | קוד עדכון V-9QXE-6MFD -->
+<!-- מתכוננים | גרסה 4.84.0 | קוד עדכון V-CWGH-UDRM -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=4.83.3">
+<link rel="manifest" href="manifest.json?v=4.84.0">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -56,6 +56,9 @@ h1{display:flex;align-items:center;gap:10px}
 #splash span{color:#a9cdf5;font-size:18px;opacity:0;animation:fi .6s 1s forwards}
 @keyframes fi{to{opacity:1}}
 #splash b{font-size:30px;font-weight:800}
+#splash i.by{font-style:normal;color:#fff;font-size:15px;font-weight:600;opacity:0;animation:fi .6s .8s forwards}
+.by{text-align:center}
+.byh{margin:-6px 0 12px;font-size:13px;font-weight:600;color:#fff;opacity:.9;text-shadow:0 1px 3px rgba(0,0,0,.35)}
 @keyframes fo{to{opacity:0;visibility:hidden}}
 body.kbon main{padding-bottom:280px}
 #kb{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--card);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));user-select:none;-webkit-user-select:none}
@@ -218,10 +221,10 @@ select option{color:#14213d;background:#fff}
 <script>
 /* ---- מתכוננים: ספירה ב-Firebase. ההגדרה של Firebase נכנסת רק בשורה FB_CONFIG למטה. ---- */
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
-window.FB_CONFIG = null; /* הספירה עברה ל-Realtime Database (מודול בסוף הקובץ) */   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
+window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-9QXE-6MFD";   /* קוד העדכון של גרסה 4.83.3. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "4.83.3";
+window.UPDATE_CODE = "V-CWGH-UDRM";   /* קוד העדכון של גרסה 4.84.0. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.84.0";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -236,31 +239,6 @@ window.ANALYTICS_URL = "";
     if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) return "apple";
     return "computer";
   }
-  function browser() {
-    var ua = navigator.userAgent || "";
-    if (/FBAN|FBAV|Instagram|Line\/|MicroMessenger|TikTok/i.test(ua)) return "in-app browser";
-    if (/Edg\//.test(ua)) return "Edge";
-    if (/OPR\/|Opera/.test(ua)) return "Opera";
-    if (/SamsungBrowser/i.test(ua)) return "Samsung Internet";
-    if (/Firefox|FxiOS/.test(ua)) return "Firefox";
-    if (/Chrome|CriOS/.test(ua)) return "Chrome";
-    if (/Safari/.test(ua)) return "Safari";
-    return "other";
-  }
-  function mode() { try { return (matchMedia("(display-mode: standalone)").matches || navigator.standalone) ? "installed app" : "browser tab"; } catch (e) { return "browser tab"; } }
-  /* תמונת מצב של מה שהמשתמש צבר באפליקציה: מספרים בלבד */
-  function snap() {
-    try {
-      var n = function (a) { return Array.isArray(a) ? a.length : 0; }, sum = function (o) { var t = 0; for (var k in (o || {})) t += n(o[k]); return t; };
-      var sc = (typeof S !== "undefined" && S.scores) || [], ok = 0, tot = 0, byK = {};
-      sc.forEach(function (x) { ok += x.s || 0; tot += x.t || 0; byK[x.k] = (byK[x.k] || 0) + 1; });
-      var sec = {}; for (var i = 0; i < n(sc); i++) { var s2 = sc[i]; if (s2.k === "test" && s2.sub) { var o = sec[s2.sub] || (sec[s2.sub] = [0, 0, 0]); o[0]++; o[1] += s2.s || 0; o[2] += s2.t || 0; } }
-      return { grade: String(S.grade || ""), theme: S.theme || 0, cards: n(S.cards), words: n(S.words), podcasts: n(S.pods), exams: n(S.exams),
-        savedTests: sum(S.tests), gradesEntered: sum(S.grades), recentRuns: sc.length, recentOk: ok, recentTotal: tot, runs: byK,
-        notifications: (typeof Notification !== "undefined" && Notification.permission) || "none" };
-    } catch (e) { return null; }
-  }
-  window.__fbHelpers = { browser: browser, mode: mode, snap: snap };
   function toast(code) {
     try {
       var el = document.createElement("div");
@@ -283,7 +261,7 @@ window.ANALYTICS_URL = "";
   function stamp() {
     var n = now();
     doc.app = window.APP_ID; doc.code = ensureId(); doc.device = device();
-    doc.browser = browser(); doc.mode = mode(); var st = snap(); if (st) doc.stats = st; doc.version = window.APP_VER; doc.versionCode = window.UPDATE_CODE;
+    doc.version = window.APP_VER; doc.versionCode = window.UPDATE_CODE;
     doc.firstSeen = doc.firstSeen || n; doc.lastSeen = n;
     doc.logins = (doc.logins || []).filter(function (t) { return t > n - 14 * 86400; }).slice(-60);
     doc.features = doc.features || {};
@@ -293,14 +271,12 @@ window.ANALYTICS_URL = "";
     if (!ref) return;
     if (busy) { dirty = true; return; }
     busy = true; stamp();
-    var FS = window.__fbState || (window.__fbState = {}); var _to = setTimeout(function () { if (!FS.write) FS.write = "timeout"; }, 12000);
-    Promise.resolve().then(function () { return ref.set(doc); }).then(function () { clearTimeout(_to); FS.write = "ok"; }, function (e) { clearTimeout(_to); FS.write = "err:" + ((e && (e.code || e.message)) || "?"); }).then(function () { busy = false; if (dirty) { dirty = false; push(); } });
+    Promise.resolve().then(function () { return ref.set(doc); }).catch(function () {}).then(function () { busy = false; if (dirty) { dirty = false; push(); } });
   }
   window.trackLogin = function () { var n = now(), l = doc.logins || (doc.logins = []); if (!l.length || n - l[l.length - 1] > 1800) l.push(n); doc.lastPing = n; stamp(); push(); };
-  window.trackFeature = function (name, cnt) {
+  window.trackFeature = function (name) {
     name = String(name).replace(/[^\w.\-]/g, "").slice(0, 40); if (!name) return;
-    cnt = Math.max(1, Math.min(100000, Math.round(Number(cnt) || 1)));
-    var f = doc.features || (doc.features = {}); f[name] = (f[name] || 0) + cnt; set(MK, doc);
+    var f = doc.features || (doc.features = {}); f[name] = (f[name] || 0) + 1; set(MK, doc);
     clearTimeout(ft); ft = setTimeout(push, 2500);
   };
   setInterval(function () { if (document.hidden || !ref) return; doc.lastPing = now(); push(); }, 90000);
@@ -310,12 +286,12 @@ window.ANALYTICS_URL = "";
   var V = "10.12.2";
   function load(src) { return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
   (async function () {
-    var c = window.FB_CONFIG, FS = window.__fbState || (window.__fbState = {}); FS.cfg = !!(c && c.apiKey && c.projectId); if (!FS.cfg) return;
+    var c = window.FB_CONFIG; if (!c || !c.apiKey || !c.projectId) return;
     try {
       var base = "https://www.gstatic.com/firebasejs/" + V + "/";
-      try { await load(base + "firebase-app-compat.js"); await load(base + "firebase-auth-compat.js"); await load(base + "firebase-firestore-compat.js"); FS.sdk = "ok"; } catch (x) { FS.sdk = "err"; throw x; }
+      await load(base + "firebase-app-compat.js"); await load(base + "firebase-auth-compat.js"); await load(base + "firebase-firestore-compat.js");
       firebase.initializeApp(c);
-      var cred; try { cred = await firebase.auth().signInAnonymously(); FS.auth = "ok"; } catch (x) { FS.auth = "err:" + ((x && x.code) || (x && x.message) || "?"); throw x; }
+      var cred = await firebase.auth().signInAnonymously();
       ref = firebase.firestore().collection("users").doc(cred.user.uid);
       window.trackLogin();
     } catch (e) {}
@@ -334,9 +310,10 @@ window.imgFix=async function(){try{var rs=await navigator.serviceWorker.getRegis
 </script>
 </head>
 <body>
-<div id="splash"><div class="logo"><img class="l" data-img="logo.jpg" alt=""><img class="r" data-img="logo.jpg" alt=""></div><b>מתכוננים</b><span>הדרך להצלחה במבחן</span></div>
+<div id="splash"><div class="logo"><img class="l" data-img="logo.jpg" alt=""><img class="r" data-img="logo.jpg" alt=""></div><b>מתכוננים</b><i class="by">נוצר על ידי יובל גרין</i><span>הדרך להצלחה במבחן</span></div>
 <main>
 <h1><img class="lg" data-img="logo.jpg" alt="" width="44" height="44">מתכוננים<button id="gear" aria-label="הגדרות"><svg viewBox="0 0 100 112" aria-hidden="true"><defs><linearGradient id="a9" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".2" stop-color="#b8cde8"/><stop offset=".42" stop-color="#eef5fd"/><stop offset=".62" stop-color="#7f9bc2"/><stop offset=".82" stop-color="#d4e3f6"/><stop offset="1" stop-color="#8aa6cc"/></linearGradient><linearGradient id="b9" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#9db6d8"/><stop offset=".55" stop-color="#e6effa"/><stop offset="1" stop-color="#6684ad"/></linearGradient><linearGradient id="c9" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c3d5a"/><stop offset=".5" stop-color="#9fb8da"/><stop offset="1" stop-color="#e9f2fc"/></linearGradient></defs><g transform="translate(0,2)"><path d="M84.0,41.8 L96.7,44.8 L96.7,55.2 L84.0,58.2 L83.6,59.9 L93.0,68.9 L87.9,77.8 L75.4,74.1 L74.1,75.4 L77.8,87.9 L68.9,93.0 L59.9,83.6 L58.2,84.0 L55.2,96.7 L44.8,96.7 L41.8,84.0 L40.1,83.6 L31.1,93.0 L22.2,87.9 L25.9,75.4 L24.6,74.1 L12.1,77.8 L7.0,68.9 L16.4,59.9 L16.0,58.2 L3.3,55.2 L3.3,44.8 L16.0,41.8 L16.4,40.1 L7.0,31.1 L12.1,22.2 L24.6,25.9 L25.9,24.6 L22.2,12.1 L31.1,7.0 L40.1,16.4 L41.8,16.0 L44.8,3.3 L55.2,3.3 L58.2,16.0 L59.9,16.4 L68.9,7.0 L77.8,12.1 L74.1,24.6 L75.4,25.9 L87.9,22.2 L93.0,31.1 L83.6,40.1Z" transform="translate(0,1.1) translate(50,48) rotate(-18) scale(1,.8) rotate(18) translate(-50,-50)" fill="#6d84a8"/><path d="M84.0,41.8 L96.7,44.8 L96.7,55.2 L84.0,58.2 L83.6,59.9 L93.0,68.9 L87.9,77.8 L75.4,74.1 L74.1,75.4 L77.8,87.9 L68.9,93.0 L59.9,83.6 L58.2,84.0 L55.2,96.7 L44.8,96.7 L41.8,84.0 L40.1,83.6 L31.1,93.0 L22.2,87.9 L25.9,75.4 L24.6,74.1 L12.1,77.8 L7.0,68.9 L16.4,59.9 L16.0,58.2 L3.3,55.2 L3.3,44.8 L16.0,41.8 L16.4,40.1 L7.0,31.1 L12.1,22.2 L24.6,25.9 L25.9,24.6 L22.2,12.1 L31.1,7.0 L40.1,16.4 L41.8,16.0 L44.8,3.3 L55.2,3.3 L58.2,16.0 L59.9,16.4 L68.9,7.0 L77.8,12.1 L74.1,24.6 L75.4,25.9 L87.9,22.2 L93.0,31.1 L83.6,40.1Z" transform="translate(0,2.2) translate(50,48) rotate(-18) scale(1,.8) rotate(18) translate(-50,-50)" fill="#5f7699"/><path d="M84.0,41.8 L96.7,44.8 L96.7,55.2 L84.0,58.2 L83.6,59.9 L93.0,68.9 L87.9,77.8 L75.4,74.1 L74.1,75.4 L77.8,87.9 L68.9,93.0 L59.9,83.6 L58.2,84.0 L55.2,96.7 L44.8,96.7 L41.8,84.0 L40.1,83.6 L31.1,93.0 L22.2,87.9 L25.9,75.4 L24.6,74.1 L12.1,77.8 L7.0,68.9 L16.4,59.9 L16.0,58.2 L3.3,55.2 L3.3,44.8 L16.0,41.8 L16.4,40.1 L7.0,31.1 L12.1,22.2 L24.6,25.9 L25.9,24.6 L22.2,12.1 L31.1,7.0 L40.1,16.4 L41.8,16.0 L44.8,3.3 L55.2,3.3 L58.2,16.0 L59.9,16.4 L68.9,7.0 L77.8,12.1 L74.1,24.6 L75.4,25.9 L87.9,22.2 L93.0,31.1 L83.6,40.1Z" transform="translate(0,3.3) translate(50,48) rotate(-18) scale(1,.8) rotate(18) translate(-50,-50)" fill="#536a8c"/><path d="M84.0,41.8 L96.7,44.8 L96.7,55.2 L84.0,58.2 L83.6,59.9 L93.0,68.9 L87.9,77.8 L75.4,74.1 L74.1,75.4 L77.8,87.9 L68.9,93.0 L59.9,83.6 L58.2,84.0 L55.2,96.7 L44.8,96.7 L41.8,84.0 L40.1,83.6 L31.1,93.0 L22.2,87.9 L25.9,75.4 L24.6,74.1 L12.1,77.8 L7.0,68.9 L16.4,59.9 L16.0,58.2 L3.3,55.2 L3.3,44.8 L16.0,41.8 L16.4,40.1 L7.0,31.1 L12.1,22.2 L24.6,25.9 L25.9,24.6 L22.2,12.1 L31.1,7.0 L40.1,16.4 L41.8,16.0 L44.8,3.3 L55.2,3.3 L58.2,16.0 L59.9,16.4 L68.9,7.0 L77.8,12.1 L74.1,24.6 L75.4,25.9 L87.9,22.2 L93.0,31.1 L83.6,40.1Z" transform="translate(0,4.4) translate(50,48) rotate(-18) scale(1,.8) rotate(18) translate(-50,-50)" fill="#485e7f"/><path d="M84.0,41.8 L96.7,44.8 L96.7,55.2 L84.0,58.2 L83.6,59.9 L93.0,68.9 L87.9,77.8 L75.4,74.1 L74.1,75.4 L77.8,87.9 L68.9,93.0 L59.9,83.6 L58.2,84.0 L55.2,96.7 L44.8,96.7 L41.8,84.0 L40.1,83.6 L31.1,93.0 L22.2,87.9 L25.9,75.4 L24.6,74.1 L12.1,77.8 L7.0,68.9 L16.4,59.9 L16.0,58.2 L3.3,55.2 L3.3,44.8 L16.0,41.8 L16.4,40.1 L7.0,31.1 L12.1,22.2 L24.6,25.9 L25.9,24.6 L22.2,12.1 L31.1,7.0 L40.1,16.4 L41.8,16.0 L44.8,3.3 L55.2,3.3 L58.2,16.0 L59.9,16.4 L68.9,7.0 L77.8,12.1 L74.1,24.6 L75.4,25.9 L87.9,22.2 L93.0,31.1 L83.6,40.1Z" transform="translate(0,5.5) translate(50,48) rotate(-18) scale(1,.8) rotate(18) translate(-50,-50)" fill="#3f5373"/><path d="M84.0,41.8 L96.7,44.8 L96.7,55.2 L84.0,58.2 L83.6,59.9 L93.0,68.9 L87.9,77.8 L75.4,74.1 L74.1,75.4 L77.8,87.9 L68.9,93.0 L59.9,83.6 L58.2,84.0 L55.2,96.7 L44.8,96.7 L41.8,84.0 L40.1,83.6 L31.1,93.0 L22.2,87.9 L25.9,75.4 L24.6,74.1 L12.1,77.8 L7.0,68.9 L16.4,59.9 L16.0,58.2 L3.3,55.2 L3.3,44.8 L16.0,41.8 L16.4,40.1 L7.0,31.1 L12.1,22.2 L24.6,25.9 L25.9,24.6 L22.2,12.1 L31.1,7.0 L40.1,16.4 L41.8,16.0 L44.8,3.3 L55.2,3.3 L58.2,16.0 L59.9,16.4 L68.9,7.0 L77.8,12.1 L74.1,24.6 L75.4,25.9 L87.9,22.2 L93.0,31.1 L83.6,40.1Z" transform="translate(0,6.6) translate(50,48) rotate(-18) scale(1,.8) rotate(18) translate(-50,-50)" fill="#364964"/><path d="M84.0,41.8 L96.7,44.8 L96.7,55.2 L84.0,58.2 L83.6,59.9 L93.0,68.9 L87.9,77.8 L75.4,74.1 L74.1,75.4 L77.8,87.9 L68.9,93.0 L59.9,83.6 L58.2,84.0 L55.2,96.7 L44.8,96.7 L41.8,84.0 L40.1,83.6 L31.1,93.0 L22.2,87.9 L25.9,75.4 L24.6,74.1 L12.1,77.8 L7.0,68.9 L16.4,59.9 L16.0,58.2 L3.3,55.2 L3.3,44.8 L16.0,41.8 L16.4,40.1 L7.0,31.1 L12.1,22.2 L24.6,25.9 L25.9,24.6 L22.2,12.1 L31.1,7.0 L40.1,16.4 L41.8,16.0 L44.8,3.3 L55.2,3.3 L58.2,16.0 L59.9,16.4 L68.9,7.0 L77.8,12.1 L74.1,24.6 L75.4,25.9 L87.9,22.2 L93.0,31.1 L83.6,40.1Z" transform="translate(0,7.7) translate(50,48) rotate(-18) scale(1,.8) rotate(18) translate(-50,-50)" fill="#2d3e57"/><path d="M84.0,41.8 L96.7,44.8 L96.7,55.2 L84.0,58.2 L83.6,59.9 L93.0,68.9 L87.9,77.8 L75.4,74.1 L74.1,75.4 L77.8,87.9 L68.9,93.0 L59.9,83.6 L58.2,84.0 L55.2,96.7 L44.8,96.7 L41.8,84.0 L40.1,83.6 L31.1,93.0 L22.2,87.9 L25.9,75.4 L24.6,74.1 L12.1,77.8 L7.0,68.9 L16.4,59.9 L16.0,58.2 L3.3,55.2 L3.3,44.8 L16.0,41.8 L16.4,40.1 L7.0,31.1 L12.1,22.2 L24.6,25.9 L25.9,24.6 L22.2,12.1 L31.1,7.0 L40.1,16.4 L41.8,16.0 L44.8,3.3 L55.2,3.3 L58.2,16.0 L59.9,16.4 L68.9,7.0 L77.8,12.1 L74.1,24.6 L75.4,25.9 L87.9,22.2 L93.0,31.1 L83.6,40.1Z" transform="translate(50,48) rotate(-18) scale(1,.8) rotate(18) translate(-50,-50)" fill="url(#a9)" stroke="#6684ad" stroke-width="1"/><g transform="translate(0,-1) translate(50,48) rotate(-18) scale(1,.8) rotate(18) translate(-50,-50)"><circle cx="50" cy="50" r="28" fill="url(#b9)" stroke="#6684ad" stroke-width="1"/><circle cx="50" cy="50" r="22" fill="url(#a9)" stroke="#5a779f" stroke-width="1.2"/><circle cx="50" cy="50" r="16" fill="url(#c9)" stroke="#3c5478" stroke-width="1.5"/><circle cx="50" cy="52" r="11" fill="#cfe4fb" opacity=".95"/></g><path d="M14 40 Q22 14 46 9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/></g></svg></button></h1>
+<div class="by byh">נוצר על ידי יובל גרין</div>
 <div id="nav"></div>
 <div id="v"></div>
 </main>
@@ -368,7 +345,41 @@ function histSync(){try{const deep=tab||showSet;if(deep&&!hp){history.pushState(
 window.addEventListener('popstate',()=>{if(hgn){hgn=0;return}hp=0;if(tab||showSet){const b=$('nb');if(b)b.click()}});
 /* ---- מבחנים ---- */
 let askLog=[],askBusy=false;
+/* ---- מזג אוויר אמיתי לעוזר ZEXA (Open-Meteo, בלי מפתח) ---- */
+const WX_RE=/מזג\s*ה?אוו?יר|תחזית|טמפרטורה|כמה מעלות|(?:יירד|ירד|יורד|ירדו|יהיה|תהיה|יש)\s+(?:היום\s+|מחר\s+|עכשיו\s+)?(?:גשם|שלג|חם|קר|שרב|רוח)|(?:לקחת|צריך|כדאי).{0,10}(?:מטרייה|מעיל)/;
+const WX_STOP=new Set(['בערב','בבוקר','בצהריים','בלילה','ביום','בשבת','בשבוע','בסוף','בעוד','בשעה','בבקשה','בימים','בשעות','בחוץ','בבית','בכלל','בקרוב','בחורף','בקיץ','בסתיו','באביב','היום','מחר','מחרתיים','עכשיו','השבוע','הערב','כרגע','מה','האם','איך','כמה','יהיה','תהיה','יש','ירד','יירד','יורד','לי','שלי','מזג','האוויר','האויר','אוויר','תחזית']);
+const wxDesc=c=>c==0?'שמיים בהירים':c<=2?'מעונן חלקית':c==3?'מעונן':c<=48?'ערפל':c<=57?'טפטוף':c<=67?'גשם':c<=77?'שלג':c<=82?'ממטרים':c<=86?'ממטרי שלג':'סופת רעמים';
+function wxNames(q){
+ const t=q.replace(/[?.!,;:()"]/g,' ').split(/\s+/).filter(Boolean),out=[];
+ for(let i=0;i<t.length;i++){const w=t[i];if(w.length<3||w[0]!='ב'||WX_STOP.has(w))continue;
+  for(let k=2;k>=0;k--){const rest=[];for(let j=i+1;j<t.length&&rest.length<k;j++){if(WX_STOP.has(t[j])||/^ב/.test(t[j])&&t[j].length>3&&WX_STOP.has(t[j]))break;rest.push(t[j])}
+   if(rest.length<k)continue;const tail=rest.length?' '+rest.join(' '):'';
+   out.push(w.slice(1)+tail);if(!/^ב[אוי]/.test(w)||true)out.push(w+tail)}
+  break}
+ return [...new Set(out)].slice(0,6);
+}
+async function wxGet(q){
+ try{
+  let lat,lon,name='';
+  for(const nm of wxNames(q)){
+   const g=await (await fetchT('https://geocoding-api.open-meteo.com/v1/search?count=1&language=he&name='+encodeURIComponent(nm),{},8000)).json();
+   if(g&&g.results&&g.results[0]){lat=g.results[0].latitude;lon=g.results[0].longitude;name=g.results[0].name+(g.results[0].country?', '+g.results[0].country:'');break}
+  }
+  if(lat==null){
+   if(!navigator.geolocation)return{need:1};
+   try{const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{timeout:9000,maximumAge:600000}));lat=p.coords.latitude;lon=p.coords.longitude;name='המיקום שלך'}catch(e){return{need:1}}
+  }
+  const f=await (await fetchT('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=auto&forecast_days=3',{},9000)).json();
+  const c=f.current,d=f.daily;if(!c||!d)return{fail:1};
+  const day=['היום','מחר','מחרתיים'];
+  let t='מיקום: '+name+'\nעכשיו: '+Math.round(c.temperature_2m)+'° (מרגיש '+Math.round(c.apparent_temperature)+'°), '+wxDesc(c.weather_code)+', רוח '+Math.round(c.wind_speed_10m)+' קמ"ש';
+  for(let i=0;i<3&&d.time&&d.time[i];i++)t+='\n'+day[i]+' ('+d.time[i]+'): '+Math.round(d.temperature_2m_min[i])+'°–'+Math.round(d.temperature_2m_max[i])+'°, '+wxDesc(d.weather_code[i])+', סיכוי לגשם '+(d.precipitation_probability_max[i]==null?'?':d.precipitation_probability_max[i])+'%';
+  return{text:t};
+ }catch(e){return{fail:1}}
+}
 async function askAI(q){
+ let wx='';
+ if(WX_RE.test(q)){const w=await wxGet(q);if(w.text)wx=w.text;else return w.need?'כדי לתת לך תחזית אמיתית אני צריך לדעת באיזו עיר. כתוב לי למשל: "מה מזג האוויר בחיפה מחר?" או אשר לאפליקציה לראות את המיקום שלך 🌤️':'לא הצלחתי להביא את התחזית עכשיו. בדוק שיש אינטרנט ונסה שוב עוד רגע 🌦️'}
  const hist=askLog.slice(-6).map(x=>'התלמיד: '+x.q+'\nהעוזר: '+x.a).join('\n\n');
  const sub=(typeof SUBJ=='string'&&SUBJ)?'התלמיד לומד כרגע: '+SUBJ+'. ':'';
  const now=new Date().toLocaleString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -377,9 +388,9 @@ async function askAI(q){
   'אפשר לשאול אותך כל דבר, לא רק לימודים: שיחה רגילה, עצות, רעיונות, חידות, מה השעה או התאריך, ואפילו מה דעתך או איזה שם אתה אוהב. כשמבקשים ממך דעה, העדפה או שם, תן תשובה אישית וקצרה (אפשר להגיד שזו דעה של בינה מלאכותית). השם שלך הוא ZEXA (זקסה). אם שואלים איך קוראים לך או מה פירוש השם, ענה שאתה ZEXA, כלומר Zero-doubt EXam AI: בינה מלאכותית שעוזרת להתכונן למבחנים בלי ספקות. את השם אין צורך לשנות. '+
   'התאריך והשעה עכשיו במכשיר של התלמיד: '+now+'. '+sub+
   'ענה בעברית טבעית וקלה, בקצרה: משפט עד ארבעה לשיחה רגילה, ועד שמונה לנושא לימודי. אפשר אימוג\'י אחד לפעמים. אם השאלה באנגלית, ענה בעברית והוסף את המילים באנגלית. '+
-  'חשוב: אל תמציא עובדות. אם אינך יודע או אינך בטוח, אמור זאת. אין לך גישה לאינטרנט, לחדשות, למזג אוויר או לדברים שקורים עכשיו, אז אל תנחש אותם. בשאלת חשבון הראה את הפתרון בקצרה, צעד אחר צעד. '+
+  'חשוב: אל תמציא עובדות. אם אינך יודע או אינך בטוח, אמור זאת. '+(wx?'קיבלת למטה נתוני מזג אוויר אמיתיים ועדכניים. ענה על מזג האוויר רק לפי הנתונים האלה, בקצרה ובטבעיות, והתאם לשאלה (עכשיו, היום או מחר). אפשר טיפ קטן (מטרייה, לבוש). על חדשות ודברים אחרים שקורים עכשיו אין לך גישה, אז אל תנחש אותם. ':'אין לך גישה לאינטרנט, לחדשות, למזג אוויר או לדברים שקורים עכשיו, אז אל תנחש אותם. ')+'בשאלת חשבון הראה את הפתרון בקצרה, צעד אחר צעד. '+
   'התלמיד עשוי להיות ילד או נער: אל תיתן תוכן פוגעני או מסוכן, ואם הוא מספר על צער, פחד או מצוקה, תגיב באכפתיות והצע לדבר עם הורה, מורה או מבוגר שהוא סומך עליו. אל תעזור בהעתקה בבחינה, אבל כן הסבר והדרך.'+
-  (hist?'\n\nהשיחה עד עכשיו:\n'+hist:'')+'\n\nהתלמיד: '+q+'\n\nהחזר JSON בלבד בפורמט: {"answer":"התשובה כאן"}';
+  (wx?'\n\nנתוני מזג אוויר אמיתיים (מקור: Open-Meteo):\n'+wx:'')+(hist?'\n\nהשיחה עד עכשיו:\n'+hist:'')+'\n\nהתלמיד: '+q+'\n\nהחזר JSON בלבד בפורמט: {"answer":"התשובה כאן"}';
  const r=await aiJson(pr);
  let a=r&&(r.answer||r.text||r.a)||(typeof r=='string'?r:'')||(Array.isArray(r)&&r[0]&&(r[0].answer||r[0].text||r[0]))||'';
  a=fixHe(deTex(String(a))).trim();
@@ -2587,132 +2598,6 @@ try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigat
   if(ios)later();
   if(test)setTimeout(show,8000);
  }catch(e){}
-})();
-</script>
-<script>
-/* ---- ספירת פעילות למנהל (מספרים בלבד, בלי תוכן אישי) ---- */
-(function () {
-  var SJ = { "מתמטיקה": "math", "היסטוריה": "history", "עברית": "hebrew", "מדעים": "science", "תנ\"ך": "tanakh", "אנגלית": "english", "גיאוגרפיה": "geo" };
-  var tr = function (n, k) { try { window.trackFeature && window.trackFeature(n, k); } catch (e) {} };
-  var sj = function () { try { return SJ[SUBJ] || "other"; } catch (e) { return "other"; } };
-  function wrap(name, fn) {
-    var o = window[name]; if (typeof o !== "function") return;
-    window[name] = function () { try { fn.apply(this, arguments); } catch (e) {} return o.apply(this, arguments); };
-  }
-  /* סיום פעילות (מבחן / כרטיסיות / הכתבה / תרגום): שאלות, תשובות נכונות, זמן לימוד */
-  wrap("rec", function (k, s, t, sub, dur) {
-    if (!t) return;
-    tr("questions_answered", t); tr("questions_correct", s || 0); if (dur) tr("study_seconds", Math.round(dur));
-    if (k === "test") { tr("test_done_" + (SJ[sub] || "other")); if (s === t) tr("test_perfect"); }
-  });
-  wrap("saveTest", function () { tr("test_made_" + sj()); });
-  wrap("gen", function () { tr("test_requested"); });
-  wrap("genCurr", function () { tr("test_from_topic"); });
-  wrap("genStory", function () { tr("reading_test_requested"); });   /* מבחן הבנת הנקרא */
-  wrap("startSaved", function () { tr("saved_test_reopened"); });
-  wrap("genTr", function () { tr("translate_requested"); });
-  wrap("podGen", function () { tr("podcast_requested"); });
-  wrap("upRun", function (id, files) { if (files && files.length) tr("file_uploaded", files.length); });
-  wrap("exAddAll", function (L) { if (L && L.length) tr("exam_added", L.length); });
-  wrap("exOCR", function () { tr("exam_photo_scanned"); });
-  wrap("doReport", function () { tr("question_reported"); });
-  wrap("recordVoice", function () { tr("voice_recorded"); });
-  wrap("openCalc", function () { tr("calculator_opened"); });
-  wrap("askAI", function () { tr("ai_assistant_question"); });
-  wrap("speak", function () { tr("read_aloud"); });
-  wrap("openReport", function () { tr("report_dialog_opened"); });
-  /* לחיצות על לשוניות / כפתורי הניווט הראשיים */
-  document.addEventListener("click", function (e) {
-    var t = e.target && e.target.closest ? e.target.closest("[data-go]") : null;
-    if (t) { var m = { 1: "flashcards", 2: "dictation", 4: "tests", 5: "grades", 6: "podcast", 7: "exam_board" }; tr("tile_" + (m[t.dataset.go] || String(t.dataset.go).replace(/\W/g, ""))); }
-  }, true);
-})();
-</script>
-<script type="module">
-/* ---- ספירה ב-Realtime Database (הקיים בפרויקט): visitors/{uid} + clicks/{פעולה}/{uid} ---- */
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
-import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
-import { getDatabase, ref, update, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-database.js";
-const FS = window.__fbState || (window.__fbState = {}); FS.cfg = true; FS.sdk = "ok";
-try {
-  const app = initializeApp({
-    apiKey: "AIzaSyBkG0nbNYj3_cw2HJr31pu932WnfAazfPc", authDomain: "mitkonenim-c9ca8.firebaseapp.com",
-    databaseURL: "https://mitkonenim-c9ca8-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "mitkonenim-c9ca8", storageBucket: "mitkonenim-c9ca8.firebasestorage.app",
-    messagingSenderId: "1058576103430", appId: "1:1058576103430:web:a02722314f314c1582eb87"
-  });
-  const auth = getAuth(app), db = getDatabase(app);
-  let uid = null; const queue = [];
-  const key = s => String(s).replace(/[.#$\[\]\/]/g, "_").slice(0, 60);
-  const H = () => window.__fbHelpers || {};
-  const clean = o => { const r = {}; for (const k in o) if (o[k] !== undefined && o[k] !== null) r[k] = o[k]; return r; };
-  const ymd = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
-  const dev = () => { const ua = navigator.userAgent || ""; return /Android/i.test(ua) ? "android" : (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) ? "apple" : "computer"; };
-  const res = p => p.then(() => { FS.write = "ok"; }, e => { FS.write = "err:" + ((e && (e.code || e.message)) || "?"); });
-  setTimeout(() => { if (!FS.write) FS.write = "timeout"; }, 12000);
-
-  function writeClick(id, n) { update(ref(db, "clicks/" + key(id) + "/" + uid), { n: increment(n || 1), last: serverTimestamp() }).catch(() => {}); }
-  const track = (id, n) => { if (uid) writeClick(id, n); else queue.push([id, n]); };
-
-  /* פרטים נוספים (כתיבה נפרדת, כדי שלא תפגע ברישום הבסיסי) */
-  function extras(newSession) {
-    const h = H(), x = { lastPing: Date.now() };
-    try { x.browser = h.browser && h.browser(); x.mode = h.mode && h.mode(); x.stats = h.snap && h.snap(); } catch (e) {}
-    if (newSession) x["days/" + ymd()] = increment(1);
-    update(ref(db, "visitors/" + uid), clean(x)).catch(() => {});
-  }
-
-  signInAnonymously(auth).then(cred => {
-    uid = cred.user.uid; FS.auth = "ok";
-    let code = ""; try { code = String(window.analyticsUserId ? window.analyticsUserId() : "").toUpperCase(); } catch (e) {}
-    const v = { last: serverTimestamp(), device: dev(), app_version: window.APP_VER || "", code: code };
-    let ns = false;
-    try { if (!sessionStorage.getItem("fb_sess")) { sessionStorage.setItem("fb_sess", "1"); ns = true; } } catch (e) {}
-    if (ns) v.visits = increment(1);
-    try { if (!localStorage.getItem("fb_first")) { localStorage.setItem("fb_first", "1"); v.first = serverTimestamp(); } } catch (e) {}
-    res(update(ref(db, "visitors/" + uid), v));
-    extras(ns);
-    queue.splice(0).forEach(q => writeClick(q[0], q[1]));
-    setInterval(() => { if (!document.hidden) { update(ref(db, "visitors/" + uid), { last: serverTimestamp() }).catch(() => {}); extras(false); } }, 90000);
-    document.addEventListener("visibilitychange", () => { if (document.hidden) extras(false); });
-  }).catch(e => { FS.auth = "err:" + ((e && e.code) || "?"); });
-
-  /* כל פעולה שהאפליקציה סופרת (trackFeature) נכתבת ל-clicks */
-  const orig = window.trackFeature; let et;
-  window.trackFeature = function (name, cnt) {
-    try { clearTimeout(et); et = setTimeout(() => { if (uid) extras(false); }, 4000); } catch (e) {}
-    try { const n = String(name).replace(/[^\w.\-]/g, "").slice(0, 40); if (n) track("feature_" + n, Math.max(1, Math.min(100000, Math.round(Number(cnt) || 1)))); } catch (e) {}
-    return orig ? orig.apply(this, arguments) : undefined;
-  };
-} catch (e) { FS.sdk = "err"; }
-</script>
-<script>
-/* ---- אבחון חיבור Firebase: פותחים את האפליקציה עם #diag בסוף הכתובת ---- */
-(function () {
-  function txt() {
-    var F = window.__fbState || {}, v = window.APP_VER || "?", L = [];
-    L.push("גרסת אפליקציה: " + v);
-    L.push("חיבור Firebase בקובץ: " + (F.cfg ? "יש ✓" : "חסר ✗ (הקובץ ישן?)"));
-    L.push("טעינת Firebase: " + (F.sdk === "ok" ? "✓" : F.sdk === "err" ? "נכשלה ✗ (אינטרנט או חסימה)" : "בהמתנה…"));
-    L.push("התחברות אנונימית: " + (F.auth === "ok" ? "✓" : F.auth ? "נכשלה ✗ " + F.auth : "בהמתנה…"));
-    L.push("כתיבה למסד: " + (F.write === "ok" ? "✓ הצליחה" : F.write ? "נכשלה ✗ " + F.write : "בהמתנה…"));
-    var w = F.write || "", a = F.auth || "", why;
-    if (!F.cfg) why = "הקובץ שהועלה הוא ישן. צריך להעלות את הגרסה החדשה של האפליקציה.";
-    else if (F.sdk === "err") why = "לא ניתן לטעון את Firebase. בדוק אינטרנט.";
-    else if (/operation-not-allowed|admin-restricted/.test(a)) why = "ההתחברות האנונימית כבויה. הפעל ב-Firebase: Authentication → Sign-in method → Anonymous.";
-    else if (/permission/i.test(w)) why = "הכללים (Rules) של Realtime Database חוסמים כתיבה. ב-Firebase: Realtime Database → Rules (האדמין מציג את הטקסט).";
-    else if (w === "timeout" || /unavailable|not-found/.test(w)) why = "אין תגובה מ-Realtime Database. בדוק ב-Firebase שה-Realtime Database קיים ושהכתובת שלו נכונה.";
-    else if (w === "ok") why = "הכל תקין. הנתונים נשלחים. אם האדמין ריק, רענן אותו.";
-    else why = "ממתין לתוצאה… המתן כמה שניות.";
-    L.push("", "מסקנה: " + why);
-    return L.join("\n");
-  }
-  function show() {
-    var d = document.getElementById("fbdiag"); if (!d) { d = document.createElement("pre"); d.id = "fbdiag"; d.style.cssText = "position:fixed;inset:12px;z-index:99999;margin:0;padding:16px;background:#fff;color:#111;border:2px solid #000;border-radius:14px;overflow:auto;white-space:pre-wrap;font:15px/1.7 inherit;font-family:inherit;direction:rtl;text-align:right"; d.onclick = function () { d.remove(); clearInterval(t); }; document.body.appendChild(d); }
-    d.textContent = "אבחון ספירה (לחיצה סוגרת)\n\n" + txt();
-  }
-  var t; function go() { if (!/diag/.test(location.hash)) return; show(); clearInterval(t); t = setInterval(show, 1500); }
-  window.fbDiag = go; window.addEventListener("hashchange", go); setTimeout(go, 1500);
 })();
 </script>
 </body>
