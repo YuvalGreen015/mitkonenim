@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.84.1 | קוד עדכון V-4WJT-7HCN -->
+<!-- מתכוננים | גרסה 4.84.1 | קוד עדכון V-EG9Q-X5PG -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -223,7 +223,7 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-4WJT-7HCN";   /* קוד העדכון של גרסה 4.84.1. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.UPDATE_CODE = "V-EG9Q-X5PG";   /* קוד העדכון של גרסה 4.84.1. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
 window.APP_VER = "4.84.1";
 window.ANALYTICS_URL = "";
 (function () {
@@ -239,31 +239,6 @@ window.ANALYTICS_URL = "";
     if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) return "apple";
     return "computer";
   }
-  function browser() {
-    var ua = navigator.userAgent || "";
-    if (/FBAN|FBAV|Instagram|Line\/|MicroMessenger|TikTok/i.test(ua)) return "in-app browser";
-    if (/Edg\//.test(ua)) return "Edge";
-    if (/OPR\/|Opera/.test(ua)) return "Opera";
-    if (/SamsungBrowser/i.test(ua)) return "Samsung Internet";
-    if (/Firefox|FxiOS/.test(ua)) return "Firefox";
-    if (/Chrome|CriOS/.test(ua)) return "Chrome";
-    if (/Safari/.test(ua)) return "Safari";
-    return "other";
-  }
-  function mode() { try { return (matchMedia("(display-mode: standalone)").matches || navigator.standalone) ? "installed app" : "browser tab"; } catch (e) { return "browser tab"; } }
-  /* תמונת מצב של מה שהמשתמש צבר באפליקציה: מספרים בלבד */
-  function snap() {
-    try {
-      var n = function (a) { return Array.isArray(a) ? a.length : 0; }, sum = function (o) { var t = 0; for (var k in (o || {})) t += n(o[k]); return t; };
-      var sc = (typeof S !== "undefined" && S.scores) || [], ok = 0, tot = 0, byK = {};
-      sc.forEach(function (x) { ok += x.s || 0; tot += x.t || 0; byK[x.k] = (byK[x.k] || 0) + 1; });
-      var sec = {}; for (var i = 0; i < n(sc); i++) { var s2 = sc[i]; if (s2.k === "test" && s2.sub) { var o = sec[s2.sub] || (sec[s2.sub] = [0, 0, 0]); o[0]++; o[1] += s2.s || 0; o[2] += s2.t || 0; } }
-      return { grade: String(S.grade || ""), theme: S.theme || 0, cards: n(S.cards), words: n(S.words), podcasts: n(S.pods), exams: n(S.exams),
-        savedTests: sum(S.tests), gradesEntered: sum(S.grades), recentRuns: sc.length, recentOk: ok, recentTotal: tot, runs: byK,
-        notifications: (typeof Notification !== "undefined" && Notification.permission) || "none" };
-    } catch (e) { return null; }
-  }
-  window.__fbHelpers = { browser: browser, mode: mode, snap: snap };
   function toast(code) {
     try {
       var el = document.createElement("div");
@@ -2623,132 +2598,6 @@ try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigat
   if(ios)later();
   if(test)setTimeout(show,8000);
  }catch(e){}
-})();
-</script>
-<script>
-/* ---- ספירת פעילות למנהל (מספרים בלבד, בלי תוכן אישי) ---- */
-(function () {
-  var SJ = { "מתמטיקה": "math", "היסטוריה": "history", "עברית": "hebrew", "מדעים": "science", "תנ\"ך": "tanakh", "אנגלית": "english", "גיאוגרפיה": "geo" };
-  var tr = function (n, k) { try { window.trackFeature && window.trackFeature(n, k); } catch (e) {} };
-  var sj = function () { try { return SJ[SUBJ] || "other"; } catch (e) { return "other"; } };
-  function wrap(name, fn) {
-    var o = window[name]; if (typeof o !== "function") return;
-    window[name] = function () { try { fn.apply(this, arguments); } catch (e) {} return o.apply(this, arguments); };
-  }
-  /* סיום פעילות (מבחן / כרטיסיות / הכתבה / תרגום): שאלות, תשובות נכונות, זמן לימוד */
-  wrap("rec", function (k, s, t, sub, dur) {
-    if (!t) return;
-    tr("questions_answered", t); tr("questions_correct", s || 0); if (dur) tr("study_seconds", Math.round(dur));
-    if (k === "test") { tr("test_done_" + (SJ[sub] || "other")); if (s === t) tr("test_perfect"); }
-  });
-  wrap("saveTest", function () { tr("test_made_" + sj()); });
-  wrap("gen", function () { tr("test_requested"); });
-  wrap("genCurr", function () { tr("test_from_topic"); });
-  wrap("genStory", function () { tr("reading_test_requested"); });   /* מבחן הבנת הנקרא */
-  wrap("startSaved", function () { tr("saved_test_reopened"); });
-  wrap("genTr", function () { tr("translate_requested"); });
-  wrap("podGen", function () { tr("podcast_requested"); });
-  wrap("upRun", function (id, files) { if (files && files.length) tr("file_uploaded", files.length); });
-  wrap("exAddAll", function (L) { if (L && L.length) tr("exam_added", L.length); });
-  wrap("exOCR", function () { tr("exam_photo_scanned"); });
-  wrap("doReport", function () { tr("question_reported"); });
-  wrap("recordVoice", function () { tr("voice_recorded"); });
-  wrap("openCalc", function () { tr("calculator_opened"); });
-  wrap("askAI", function () { tr("ai_assistant_question"); });
-  wrap("speak", function () { tr("read_aloud"); });
-  wrap("openReport", function () { tr("report_dialog_opened"); });
-  /* לחיצות על לשוניות / כפתורי הניווט הראשיים */
-  document.addEventListener("click", function (e) {
-    var t = e.target && e.target.closest ? e.target.closest("[data-go]") : null;
-    if (t) { var m = { 1: "flashcards", 2: "dictation", 4: "tests", 5: "grades", 6: "podcast", 7: "exam_board" }; tr("tile_" + (m[t.dataset.go] || String(t.dataset.go).replace(/\W/g, ""))); }
-  }, true);
-})();
-</script>
-<script type="module">
-/* ---- ספירה ב-Realtime Database (הקיים בפרויקט): visitors/{uid} + clicks/{פעולה}/{uid} ---- */
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
-import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
-import { getDatabase, ref, update, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-database.js";
-const FS = window.__fbState || (window.__fbState = {}); FS.cfg = true; FS.sdk = "ok";
-try {
-  const app = initializeApp({
-    apiKey: "AIzaSyBkG0nbNYj3_cw2HJr31pu932WnfAazfPc", authDomain: "mitkonenim-c9ca8.firebaseapp.com",
-    databaseURL: "https://mitkonenim-c9ca8-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "mitkonenim-c9ca8", storageBucket: "mitkonenim-c9ca8.firebasestorage.app",
-    messagingSenderId: "1058576103430", appId: "1:1058576103430:web:a02722314f314c1582eb87"
-  });
-  const auth = getAuth(app), db = getDatabase(app);
-  let uid = null; const queue = [];
-  const key = s => String(s).replace(/[.#$\[\]\/]/g, "_").slice(0, 60);
-  const H = () => window.__fbHelpers || {};
-  const clean = o => { const r = {}; for (const k in o) if (o[k] !== undefined && o[k] !== null) r[k] = o[k]; return r; };
-  const ymd = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
-  const dev = () => { const ua = navigator.userAgent || ""; return /Android/i.test(ua) ? "android" : (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) ? "apple" : "computer"; };
-  const res = p => p.then(() => { FS.write = "ok"; }, e => { FS.write = "err:" + ((e && (e.code || e.message)) || "?"); });
-  setTimeout(() => { if (!FS.write) FS.write = "timeout"; }, 12000);
-
-  function writeClick(id, n) { update(ref(db, "clicks/" + key(id) + "/" + uid), { n: increment(n || 1), last: serverTimestamp() }).catch(() => {}); }
-  const track = (id, n) => { if (uid) writeClick(id, n); else queue.push([id, n]); };
-
-  /* פרטים נוספים (כתיבה נפרדת, כדי שלא תפגע ברישום הבסיסי) */
-  function extras(newSession) {
-    const h = H(), x = { lastPing: Date.now() };
-    try { x.browser = h.browser && h.browser(); x.mode = h.mode && h.mode(); x.stats = h.snap && h.snap(); } catch (e) {}
-    if (newSession) x["days/" + ymd()] = increment(1);
-    update(ref(db, "visitors/" + uid), clean(x)).catch(() => {});
-  }
-
-  signInAnonymously(auth).then(cred => {
-    uid = cred.user.uid; FS.auth = "ok";
-    let code = ""; try { code = String(window.analyticsUserId ? window.analyticsUserId() : "").toUpperCase(); } catch (e) {}
-    const v = { last: serverTimestamp(), device: dev(), app_version: window.APP_VER || "", code: code };
-    let ns = false;
-    try { if (!sessionStorage.getItem("fb_sess")) { sessionStorage.setItem("fb_sess", "1"); ns = true; } } catch (e) {}
-    if (ns) v.visits = increment(1);
-    try { if (!localStorage.getItem("fb_first")) { localStorage.setItem("fb_first", "1"); v.first = serverTimestamp(); } } catch (e) {}
-    res(update(ref(db, "visitors/" + uid), v));
-    extras(ns);
-    queue.splice(0).forEach(q => writeClick(q[0], q[1]));
-    setInterval(() => { if (!document.hidden) { update(ref(db, "visitors/" + uid), { last: serverTimestamp() }).catch(() => {}); extras(false); } }, 90000);
-    document.addEventListener("visibilitychange", () => { if (document.hidden) extras(false); });
-  }).catch(e => { FS.auth = "err:" + ((e && e.code) || "?"); });
-
-  /* כל פעולה שהאפליקציה סופרת (trackFeature) נכתבת ל-clicks */
-  const orig = window.trackFeature; let et;
-  window.trackFeature = function (name, cnt) {
-    try { clearTimeout(et); et = setTimeout(() => { if (uid) extras(false); }, 4000); } catch (e) {}
-    try { const n = String(name).replace(/[^\w.\-]/g, "").slice(0, 40); if (n) track("feature_" + n, Math.max(1, Math.min(100000, Math.round(Number(cnt) || 1)))); } catch (e) {}
-    return orig ? orig.apply(this, arguments) : undefined;
-  };
-} catch (e) { FS.sdk = "err"; }
-</script>
-<script>
-/* ---- אבחון חיבור Firebase: פותחים את האפליקציה עם #diag בסוף הכתובת ---- */
-(function () {
-  function txt() {
-    var F = window.__fbState || {}, v = window.APP_VER || "?", L = [];
-    L.push("גרסת אפליקציה: " + v);
-    L.push("חיבור Firebase בקובץ: " + (F.cfg ? "יש ✓" : "חסר ✗ (הקובץ ישן?)"));
-    L.push("טעינת Firebase: " + (F.sdk === "ok" ? "✓" : F.sdk === "err" ? "נכשלה ✗ (אינטרנט או חסימה)" : "בהמתנה…"));
-    L.push("התחברות אנונימית: " + (F.auth === "ok" ? "✓" : F.auth ? "נכשלה ✗ " + F.auth : "בהמתנה…"));
-    L.push("כתיבה למסד: " + (F.write === "ok" ? "✓ הצליחה" : F.write ? "נכשלה ✗ " + F.write : "בהמתנה…"));
-    var w = F.write || "", a = F.auth || "", why;
-    if (!F.cfg) why = "הקובץ שהועלה הוא ישן. צריך להעלות את הגרסה החדשה של האפליקציה.";
-    else if (F.sdk === "err") why = "לא ניתן לטעון את Firebase. בדוק אינטרנט.";
-    else if (/operation-not-allowed|admin-restricted/.test(a)) why = "ההתחברות האנונימית כבויה. הפעל ב-Firebase: Authentication → Sign-in method → Anonymous.";
-    else if (/permission/i.test(w)) why = "הכללים (Rules) של Realtime Database חוסמים כתיבה. ב-Firebase: Realtime Database → Rules (האדמין מציג את הטקסט).";
-    else if (w === "timeout" || /unavailable|not-found/.test(w)) why = "אין תגובה מ-Realtime Database. בדוק ב-Firebase שה-Realtime Database קיים ושהכתובת שלו נכונה.";
-    else if (w === "ok") why = "הכל תקין. הנתונים נשלחים. אם האדמין ריק, רענן אותו.";
-    else why = "ממתין לתוצאה… המתן כמה שניות.";
-    L.push("", "מסקנה: " + why);
-    return L.join("\n");
-  }
-  function show() {
-    var d = document.getElementById("fbdiag"); if (!d) { d = document.createElement("pre"); d.id = "fbdiag"; d.style.cssText = "position:fixed;inset:12px;z-index:99999;margin:0;padding:16px;background:#fff;color:#111;border:2px solid #000;border-radius:14px;overflow:auto;white-space:pre-wrap;font:15px/1.7 inherit;font-family:inherit;direction:rtl;text-align:right"; d.onclick = function () { d.remove(); clearInterval(t); }; document.body.appendChild(d); }
-    d.textContent = "אבחון ספירה (לחיצה סוגרת)\n\n" + txt();
-  }
-  var t; function go() { if (!/diag/.test(location.hash)) return; show(); clearInterval(t); t = setInterval(show, 1500); }
-  window.fbDiag = go; window.addEventListener("hashchange", go); setTimeout(go, 1500);
 })();
 </script>
 </body>
