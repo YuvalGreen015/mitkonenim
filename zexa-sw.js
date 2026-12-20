@@ -20,11 +20,25 @@ self.addEventListener('message',function(e){if(e.data==='remind')e.waitUntil(rem
 self.addEventListener('notificationclick',function(e){e.notification.close();
  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(cs){for(var i=0;i<cs.length;i++){if('focus' in cs[i])return cs[i].focus()}return self.clients.openWindow('./mitkonenim.html')}))});
 
-/* התראה מהשרת (ZEXA): המבחן מוכן */
+/* התראה מהשרת (ZEXA): המבחן מוכן. גרסה 4.84.1: אם השרת שלח את הטקסט בתוך ההתראה משתמשים בו; אחרת שואלים את השרת כמה פעמים (גם בקליטה חלשה) לפני שמוותרים */
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+async function jobBody(jb){
+ var end=Date.now()+16000;
+ for(var t=0;t<5&&Date.now()<end;t++){
+  try{var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},3500+t*2500);
+   var r=await fetch(jb.base+'/job/'+jb.id,{signal:ac.signal,cache:'no-store'});clearTimeout(tm);var v=await r.json();
+   if(v.s==='done'&&v.qs&&v.qs.length)return 'המבחן שלך מוכן ✅ ('+v.qs.length+' שאלות). לחץ כדי להתחיל.';
+   if(v.s==='error')return 'לא הצלחתי ליצור את המבחן ('+String(v.why||'סיבה לא ידועה').slice(0,110)+'). פתח את האפליקציה, היא תיצור אותו.';
+  }catch(x){}
+  await sleep(1200+t*600);
+ }
+ return '';
+}
 self.addEventListener('push',function(e){e.waitUntil((async function(){
- var body='יש עדכון על המבחן שלך. לחץ כדי לפתוח.';
- try{var jb=await readKey('job',null);if(jb&&jb.base&&jb.id){var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},3500);var r=await fetch(jb.base+'/job/'+jb.id,{signal:ac.signal});clearTimeout(tm);var v=await r.json();
-  if(v.s==='done'&&v.qs&&v.qs.length)body='המבחן שלך מוכן ✅ ('+v.qs.length+' שאלות). לחץ כדי להתחיל.';
-  else if(v.s==='error')body='לא הצלחתי ליצור את המבחן ('+String(v.why||'סיבה לא ידועה').slice(0,110)+'). פתח את האפליקציה, היא תיצור אותו.'}}catch(x){}
- await self.registration.showNotification('מתכוננים',{body:body,tag:'test-ready',lang:'he',dir:'rtl'});
+ var body='';
+ try{if(e.data){var d=null;try{d=e.data.json()}catch(x){var tx=e.data.text();if(tx)d={body:tx}}
+  if(d){if(d.body)body=String(d.body);else if(d.s==='done'&&d.n)body='המבחן שלך מוכן ✅ ('+d.n+' שאלות). לחץ כדי להתחיל.';else if(d.s==='error')body='לא הצלחתי ליצור את המבחן ('+String(d.why||'סיבה לא ידועה').slice(0,110)+'). פתח את האפליקציה, היא תיצור אותו.'}}}catch(x){}
+ if(!body){try{var jb=await readKey('job',null);if(jb&&jb.base&&jb.id)body=await jobBody(jb)}catch(x){}}
+ if(!body)body='יש עדכון על המבחן שלך. לחץ כדי לפתוח ולראות אם הוא מוכן.';
+ await self.registration.showNotification('מתכוננים',{body:body,tag:'test-ready',lang:'he',dir:'rtl',renotify:true});
 })())});
