@@ -2,4 +2,4 @@
 window.AI_KEY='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';
 /* ZEXA: כתובת השרת (Cloudflare) והמפתח הציבורי להתראות. אם הכתובת ריקה, האפליקציה יוצרת מבחנים בלי שרת */
 window.ZEXA_URL='https://restless-bread-06ad.yuval-green015.workers.dev';
-window.ZEXA_VAPID='BLoRSjf4VrdH2XOES90j6BcZ5Cz06Bz__poc7P0zBHCgihn-3oOGk-RHh2B-C8yoHxhJDeYlfwPJvRWv8RRATEg';
+window.ZEXA_VAPID='BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR5tzV9dioUfur5Ebh0GIlhr2ZfTTF7VAHEblBmnJDqDLTTKb34';

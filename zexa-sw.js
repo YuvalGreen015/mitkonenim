@@ -20,14 +20,14 @@ self.addEventListener('message',function(e){if(e.data==='remind')e.waitUntil(rem
 self.addEventListener('notificationclick',function(e){e.notification.close();
  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(cs){for(var i=0;i<cs.length;i++){if('focus' in cs[i])return cs[i].focus()}return self.clients.openWindow('./mitkonenim.html')}))});
 
-/* התראה מהשרת (ZEXA): המבחן מוכן. גרסה 4.84.1: אם השרת שלח את הטקסט בתוך ההתראה משתמשים בו; אחרת שואלים את השרת כמה פעמים (גם בקליטה חלשה) לפני שמוותרים */
+/* התראה מהשרת (ZEXA): המבחן מוכן. גרסה 4.84.2: אם השרת שלח את הטקסט בתוך ההתראה משתמשים בו; אחרת שואלים את השרת כמה פעמים (גם בקליטה חלשה) לפני שמוותרים */
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
 async function jobBody(jb){
  var end=Date.now()+16000;
  for(var t=0;t<5&&Date.now()<end;t++){
   try{var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},3500+t*2500);
-   var r=await fetch(jb.base+'/job/'+jb.id,{signal:ac.signal,cache:'no-store'});clearTimeout(tm);var v=await r.json();
-   if(v.s==='done'&&v.qs&&v.qs.length)return 'המבחן שלך מוכן ✅ ('+v.qs.length+' שאלות). לחץ כדי להתחיל.';
+   var r=await fetch(jb.base+'/job/'+jb.id+'?lite=1',{signal:ac.signal,cache:'no-store'});clearTimeout(tm);var v=await r.json();
+   var c=(v.qs&&v.qs.length)||v.cnt||0;if(v.s==='done'&&c)return 'המבחן שלך מוכן ✅ ('+c+' שאלות). לחץ כדי להתחיל.';
    if(v.s==='error')return 'לא הצלחתי ליצור את המבחן ('+String(v.why||'סיבה לא ידועה').slice(0,110)+'). פתח את האפליקציה, היא תיצור אותו.';
   }catch(x){}
   await sleep(1200+t*600);

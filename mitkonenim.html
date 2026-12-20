@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.84.1 | קוד עדכון V-EG9Q-X5PG -->
+<!-- מתכוננים | גרסה 4.84.3 | קוד עדכון V-HDDX-3QZV -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=4.84.1">
+<link rel="manifest" href="manifest.json?v=4.84.3">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -94,7 +94,7 @@ body.kbon main{padding-bottom:280px}
 body.tbg{background:var(--tbg,linear-gradient(160deg,#1e3a8a 0%,#6d28d9 55%,#db2777 100%))}
 body.tbg::before{content:"";position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:var(--tbg,linear-gradient(160deg,#1e3a8a 0%,#6d28d9 55%,#db2777 100%))}
 .tbg h1{color:#fff}
-.tcard{background:#fff;color:#14213d;border-radius:24px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.tcard{background:#fff;color:#14213d;border-radius:24px;overflow:hidden;overflow:clip;box-shadow:0 14px 34px rgba(0,0,0,.35)}
 .thd{background:var(--thd,linear-gradient(135deg,#2a6df4,#6b9bff));color:#fff;padding:16px;display:flex;align-items:center;gap:12px}
 .thd img{width:84px;height:62px;object-fit:contain;background:#fff;border-radius:16px;flex:none}
 .thd small{opacity:.9;display:block}.thd b{font-size:20px}
@@ -117,6 +117,7 @@ body.tbg::before{content:"";position:fixed;top:0;left:0;right:0;height:100vh;hei
 .tkp .op{background:linear-gradient(180deg,#e0ebff,#c9dcff);color:#1d4ed8;box-shadow:0 3px 0 #a9c3f5}
 .tkp .del{grid-column:span 2;background:linear-gradient(180deg,#ffe3e3,#ffc9c9);color:#b42323;box-shadow:0 3px 0 #efaaaa}
 .trow{display:flex;gap:8px;margin-top:14px}
+.trow.nxrow{position:sticky;bottom:10px;z-index:6;padding-top:10px;background:linear-gradient(to top,#fff 75%,rgba(255,255,255,0))}
 .tbtn{flex:2;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#10a37f,#34d399);color:#fff;font-size:17px;font-weight:800;box-shadow:0 6px 14px rgba(16,163,127,.4);font-family:inherit}
 .tbtn.sec{flex:1;background:#fff;color:#6d28d9;border:2px solid #d9c9f7;box-shadow:none}
 .tbtn.r{background:linear-gradient(135deg,#e04848,#f87171);box-shadow:0 6px 14px rgba(224,72,72,.35)}
@@ -223,8 +224,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-EG9Q-X5PG";   /* קוד העדכון של גרסה 4.84.1. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "4.84.1";
+window.UPDATE_CODE = "V-HDDX-3QZV";   /* קוד העדכון של גרסה 4.84.3. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.84.3";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1379,9 +1380,10 @@ async function zxStatus(id){
 const zxOn=()=>{try{return !!(window.ZEXA_URL&&window.ZEXA_VAPID&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&Notification.permission==='granted')}catch(e){return false}};
 async function zxSub(){
  const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(new Error('אין שירות התראות')),5000))]);
+ const k=String(window.ZEXA_VAPID).replace(/-/g,'+').replace(/_/g,'/'),raw=atob(k+'='.repeat((4-k.length%4)%4)),key=Uint8Array.from(raw,c=>c.charCodeAt(0));
  let sub=await reg.pushManager.getSubscription();
- if(!sub){const k=String(window.ZEXA_VAPID).replace(/-/g,'+').replace(/_/g,'/'),raw=atob(k+'='.repeat((4-k.length%4)%4));
-  sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(raw,c=>c.charCodeAt(0))})}
+ if(sub){try{const cur=sub.options&&sub.options.applicationServerKey;if(cur){const a=new Uint8Array(cur);if(a.length!==key.length||a.some((x,i)=>x!==key[i])){await sub.unsubscribe();sub=null}}}catch(e){}}/* מפתח התראות חדש בשרת: נרשמים מחדש */
+ if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
  return sub.toJSON();
 }
 function zxSplit(text,k){
@@ -1561,7 +1563,7 @@ function testView(){
  const v=$('v');document.body.classList.add('tbg');
  if(T.qs.length&&T.tq!==T.qs){T.tq=T.qs;T.t0=Date.now();T.dur=0}
  if(T.fixing){v.innerHTML='<div class="card"><div class="big">🛠 מתקן את השאלה…</div><div class="mute" style="text-align:center">זה לוקח כמה שניות</div></div>';return}
- if(T.loading){v.innerHTML='<div class="card"><div class="big">יוצר מבחן מהחומר…</div><div class="mute" style="text-align:center">'+(T.prog?esc(T.prog):'בדרך כלל 10–30 שניות')+'</div><div class="mute" style="text-align:center;margin-top:6px">מבחן גדול נוצר בקבוצות ולוקח כמה דקות</div>'+(S.job?'<div class="mute" style="text-align:center;margin-top:6px">☁️ השרת יוצר את המבחן. אפשר לצאת מהאפליקציה, תקבל התראה כשהוא מוכן.</div>':'<div class="mute" style="text-align:center;margin-top:6px">השאר את האפליקציה פתוחה על המסך. בחלון צף או ברקע (למשל ליד YouTube) הטלפון עוצר אותה והמבחן נתקע.</div><div class="mute" id="zxst2" style="text-align:center;margin-top:8px;font-size:13px"></div>')+'</div>';setTimeout(()=>{zxStatus('zxst2');if(window._zxErr){const x=$('zxst2');if(x)setTimeout(()=>{x.textContent+=' | שגיאה: '+window._zxErr},900)}},0);return}
+ if(T.loading){v.innerHTML='<div class="card"><div class="big">יוצר מבחן מהחומר…</div></div>';return}
  if(T.reading&&T.story&&T.qs.length){document.body.classList.add('tbg');v.innerHTML=`<div class="card"><div class="big">📖 קראו את הקטע</div><div class="mute" style="text-align:center">אחרי הקריאה יש ${T.qs.length} שאלות עליו</div><div class="tstory" style="margin:12px 0"><div style="margin:0;font-size:16px">${esc(T.story)}</div></div><button class="btn" id="rd">${T.started?'חזרה לשאלה ›':'התחל שאלות ›'}</button></div>`;$('rd').onclick=()=>{T.reading=false;T.started=true;render();window.scrollTo(0,0)};return}
  if(T.qs.length){document.body.classList.add('tbg');
   const sk=T.skipped||0,tot=Math.max(0,T.qs.length-sk);
@@ -1577,13 +1579,13 @@ function testView(){
    if(first&&tot&&T.score==tot)confetti();
    return}
   const q=T.qs[T.i],last=T.i+1<T.qs.length?'שאלה הבאה ›':'לציון 🏆';
-  const next=()=>{T.i++;T.pick=null;T.ans='';T.way='';T.fb=null;render()};
+  const next=()=>{T.i++;T.pick=null;T.ans='';T.way='';T.fb=null;render();try{window.scrollTo(0,0)}catch(e){}};
   const tag=`שאלה ${T.i+1}/${T.qs.length}`,rpb='<div style="text-align:center;margin:12px 0 0">'+(SUBJ=='מתמטיקה'?'<button class="tbtn sec" id="cb" style="width:auto;padding:8px 16px;font-size:14px;margin-left:8px">🧮 מחשבון</button>':'')+'<button class="tbtn sec" id="rp" style="width:auto;padding:8px 16px;font-size:14px">🚩 דווח על שאלה</button></div>';
   if(q.type=='open'){
    const f=T.fb,math=SUBJ=='מתמטיקה'&&/^[\d\s.,\/\-]+$/.test(String(q.model).trim()),dis=f?'disabled':'';
    let fbh='';
-   if(f&&f.shown){fbh=`<div class="tmsg tneu" style="text-align:right"><b>תשובה מצופה:</b> ${mx(String(q.model))}${q.why?'<br><b>למה?</b> '+mx(String(q.why)):''}</div><p style="font-weight:700;margin:12px 0 0">איך הלך לך?</p><div class="trow"><button class="tbtn r" data-s="0">לא ידעתי</button><button class="tbtn y" data-s="0.5">חלקית</button><button class="tbtn" data-s="1">ידעתי</button></div>`}
-   else if(f){const c=f.score==1?'tok':f.score==0?'tbad':'tneu';fbh=`<div class="tmsg ${c}">${f.unchecked?'':f.score==1?'נכון! ✓ ':f.score==.5?'נכון חלקית ':(/^כמעט/.test(f.text)?'':'לא נכון ')}${mx(f.text)}</div><p class="mute" style="color:#5d6b85"><b>תשובה מצופה:</b> ${mx(String(q.model))}</p>${q.why?`<p class="mute" style="color:#5d6b85"><b>למה?</b> ${mx(String(q.why))}</p>`:''}<div class="trow"><button class="tbtn" id="nx">${last}</button></div>`}
+   if(f&&f.shown){fbh=`<div class="tmsg tneu" style="text-align:right"><b>תשובה מצופה:</b> ${mx(String(q.model))}${q.why?'<br><b>למה?</b> '+mx(String(q.why)):''}</div><p style="font-weight:700;margin:12px 0 0">איך הלך לך?</p><div class="trow nxrow"><button class="tbtn r" data-s="0">לא ידעתי</button><button class="tbtn y" data-s="0.5">חלקית</button><button class="tbtn" data-s="1">ידעתי</button></div>`}
+   else if(f){const c=f.score==1?'tok':f.score==0?'tbad':'tneu';fbh=`<div class="tmsg ${c}">${f.unchecked?'':f.score==1?'נכון! ✓ ':f.score==.5?'נכון חלקית ':(/^כמעט/.test(f.text)?'':'לא נכון ')}${mx(f.text)}</div><p class="mute" style="color:#5d6b85"><b>תשובה מצופה:</b> ${mx(String(q.model))}</p>${q.why?`<p class="mute" style="color:#5d6b85"><b>למה?</b> ${mx(String(q.why))}</p>`:''}<div class="trow nxrow"><button class="tbtn" id="nx">${last}</button></div>`}
    v.innerHTML=`<div class="tcard">${hdr(tag)}<div class="tbd"><div class="tq">${mx(String(q.q))}</div>
    <label>✏️ דרך הפתרון (לא חובה)</label><textarea id="ow" rows="2" placeholder="אפשר להשאיר ריק" ${dis}>${esc(T.way||'')}</textarea>
    <label>🎯 תשובה</label>${math?`<input id="oa" class="ta" inputmode="none" readonly placeholder="לדוגמה 1/2" value="${esc(T.ans)}">${f?'':'<div class="tkp" id="kp"></div>'}`:`<textarea id="oa" rows="3" placeholder="כתוב את תשובתך" ${dis}>${esc(T.ans)}</textarea>`}
@@ -1598,7 +1600,7 @@ function testView(){
   const ans=+q.answer,p=T.pick;
   v.innerHTML=`<div class="tcard">${hdr(tag)}<div class="tbd"><div class="tq">${mx(String(q.q))}</div><div class="topts">
   ${q.options.map((o,i)=>`<button class="topt ${p!==null?(i===ans?'right':i===p?'wrong':''):''}" data-i="${i}" ${p!==null?'disabled':''}><span class="tl">${'אבגד'[i]||i+1}</span>${mx(String(o))}</button>`).join('')}</div>
-  ${p!==null?`<div class="tmsg ${p===ans?'tok':'tbad'}">${p===ans?'נכון! ✓':'לא נכון. התשובה הנכונה: '+mx(String(q.options[ans]))}</div>${q.why?`<div class="tmsg tneu" style="text-align:right"><b>למה?</b> ${mx(String(q.why))}</div>`:''}${(Array.isArray(q.exp)&&q.exp.length==q.options.length)?`<div class="texp">${q.options.map((o,i)=>`<div class="te ${i===ans?'r':i===p?'w':''}"><b>${'אבגד'[i]||i+1}. ${i===ans?'✓ נכונה':'✗ שגויה'}${i===p?' (בחרת)':''}:</b> ${mx(String(q.exp[i]))}</div>`).join('')}</div>`:''}<div class="trow"><button class="tbtn" id="nx">${last}</button></div>`:''}${rpb}</div></div>`;
+  ${p!==null?`<div class="tmsg ${p===ans?'tok':'tbad'}">${p===ans?'נכון! ✓':'לא נכון. התשובה הנכונה: '+mx(String(q.options[ans]))}</div>${q.why?`<div class="tmsg tneu" style="text-align:right"><b>למה?</b> ${mx(String(q.why))}</div>`:''}${(Array.isArray(q.exp)&&q.exp.length==q.options.length)?`<div class="texp">${q.options.map((o,i)=>`<div class="te ${i===ans?'r':i===p?'w':''}"><b>${'אבגד'[i]||i+1}. ${i===ans?'✓ נכונה':'✗ שגויה'}${i===p?' (בחרת)':''}:</b> ${mx(String(q.exp[i]))}</div>`).join('')}</div>`:''}<div class="trow nxrow"><button class="tbtn" id="nx">${last}</button></div>`:''}${rpb}</div></div>`;
   v.querySelectorAll('.topt').forEach(b=>b.onclick=()=>{T.pick=+b.dataset.i;const ok=T.pick===ans;if(ok)T.score++;render();if(ok)confetti()});
   if(p!==null)$('nx').onclick=next;
   if($('rp'))$('rp').onclick=openReport;if($('cb'))$('cb').onclick=openCalc;
