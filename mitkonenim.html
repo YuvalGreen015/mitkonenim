@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.84.4 | קוד עדכון V-NYMT-5VQA -->
+<!-- מתכוננים | גרסה 4.85.0 | קוד עדכון V-JAJH-GWE5 -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=4.84.4">
+<link rel="manifest" href="manifest.json?v=4.85.0">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -224,8 +224,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-NYMT-5VQA";   /* קוד העדכון של גרסה 4.84.4. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "4.84.4";
+window.UPDATE_CODE = "V-JAJH-GWE5";   /* קוד העדכון של גרסה 4.85.0. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.85.0";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1845,6 +1845,17 @@ let exST=0;
 function exSyncSoon(){clearTimeout(exST);exST=setTimeout(exSync,600)}
 async function exSync(){/* מעתיק את התזכורות ל-IndexedDB כדי שה-Service Worker יוכל להזכיר גם כשהאפליקציה סגורה */
  try{const db=await exDB();const t=db.transaction('rem','readwrite');t.objectStore('rem').put((S.exams||[]).map(e=>({id:e.id,subject:e.subject,date:e.date,kind:e.kind||'מבחן'})),'list')}catch(e){}
+ exServer();
+}
+let _exSrv=0;
+async function exServer(){/* שולח לשרת את רשימת המבחנים, כדי שהשרת ישלח תזכורות גם כשהאפליקציה סגורה */
+ try{
+  if(!window.ZEXA_URL||!window.ZEXA_VAPID||!('Notification' in window)||Notification.permission!=='granted')return;
+  try{const db=await exDB();db.transaction('rem','readwrite').objectStore('rem').put({base:window.ZEXA_URL},'zexa')}catch(e){}
+  const sub=await zxSub(),exams=(S.exams||[]).map(e=>({id:e.id,subject:e.subject,date:e.date,kind:e.kind||'מבחן'}));
+  const r=await fetch(window.ZEXA_URL+'/exams',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub:{endpoint:sub.endpoint},exams,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Jerusalem')})});
+  _exSrv=r.ok?Date.now():0;
+ }catch(e){_exSrv=0}
 }
 async function exPeriodic(){try{if(Notification.permission!=='granted')return;const reg=await navigator.serviceWorker.ready;if(reg.periodicSync)await reg.periodicSync.register('exam-remind',{minInterval:6*3600*1000})}catch(e){}}
 const exDays=d=>{const a=new Date(d+'T00:00:00'),n=new Date();n.setHours(0,0,0,0);return Math.round((a-n)/864e5)};

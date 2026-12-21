@@ -20,7 +20,24 @@ self.addEventListener('message',function(e){if(e.data==='remind')e.waitUntil(rem
 self.addEventListener('notificationclick',function(e){e.notification.close();
  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(cs){for(var i=0;i<cs.length;i++){if('focus' in cs[i])return cs[i].focus()}return self.clients.openWindow('./mitkonenim.html')}))});
 
-/* התראה מהשרת (ZEXA): המבחן מוכן. גרסה 4.84.4: אם השרת שלח את הטקסט בתוך ההתראה משתמשים בו; אחרת שואלים את השרת כמה פעמים (גם בקליטה חלשה) לפני שמוותרים */
+/* תזכורות מבחנים מהשרת: השרת שולח push בלי תוכן ושומר את ההודעות; כאן שואלים אותו מה ממתין ומציגים */
+async function pendingExams(){
+ try{
+  var z=await readKey('zexa',null);if(!z||!z.base)return 0;
+  var sub=await self.registration.pushManager.getSubscription();if(!sub)return 0;
+  var d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sub.endpoint));
+  var h=Array.prototype.map.call(new Uint8Array(d),function(x){return ('0'+x.toString(16)).slice(-2)}).join('');
+  var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},6000);
+  var r=await fetch(z.base+'/pending?h='+h,{signal:ac.signal,cache:'no-store'});clearTimeout(tm);
+  var v=await r.json(),m=(v&&v.msgs)||[];
+  for(var i=0;i<m.length;i++){
+   try{await self.registration.showNotification('מתכוננים',{body:m[i].body,tag:m[i].tag,lang:'he',dir:'rtl'})}
+   catch(x){try{await self.registration.showNotification('מתכוננים',{body:m[i].body})}catch(y){}}
+  }
+  return m.length;
+ }catch(x){return 0}
+}
+/* התראה מהשרת (ZEXA): המבחן מוכן. גרסה 4.85.0: אם השרת שלח את הטקסט בתוך ההתראה משתמשים בו; אחרת שואלים את השרת כמה פעמים (גם בקליטה חלשה) לפני שמוותרים */
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
 async function jobBody(jb){
  var end=Date.now()+10000;
@@ -46,6 +63,7 @@ self.addEventListener('push',function(e){e.waitUntil((async function(){
  try{
   var main=(async function(){
    var b='';
+   try{if(await pendingExams())return 'EXAMS'}catch(x){}
    try{if(e.data){var d=null;try{d=e.data.json()}catch(x){var tx=e.data.text();if(tx)d={body:tx}}
     if(d){if(d.body)b=String(d.body);else if(d.s==='done'&&d.n)b='המבחן שלך מוכן ✅ ('+d.n+' שאלות). לחץ כדי להתחיל.';else if(d.s==='error')b='לא הצלחתי ליצור את המבחן ('+String(d.why||'סיבה לא ידועה').slice(0,110)+'). פתח את האפליקציה, היא תיצור אותו.'}}}catch(x){}
    if(!b){try{var jb=await readKey('job',null);if(jb&&jb.base&&jb.id)b=await jobBody(jb)}catch(x){}}
@@ -53,6 +71,7 @@ self.addEventListener('push',function(e){e.waitUntil((async function(){
   })();
   body=await Promise.race([main,new Promise(function(r){setTimeout(function(){r('')},12000)})]);
  }catch(x){}
+ if(body==='EXAMS')return;
  shown=await showNote(body||FALLBACK);
  if(!shown){try{await self.registration.showNotification('מתכוננים')}catch(z){}}
 })())});
