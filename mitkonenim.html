@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.85.5 | קוד עדכון V-NZ39-UQRF -->
+<!-- מתכוננים | גרסה 4.85.6 | קוד עדכון V-V6FN-957E -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=4.85.5">
+<link rel="manifest" href="manifest.json?v=4.85.6">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -224,8 +224,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = window.AI_URL || "";   /* הכתובת מגיעה מ-ai.js */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-NZ39-UQRF";   /* קוד העדכון של גרסה 4.85.5. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "4.85.5";
+window.UPDATE_CODE = "V-V6FN-957E";   /* קוד העדכון של גרסה 4.85.6. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.85.6";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1416,7 +1416,8 @@ function zxPoll(){
   try{const r=await fetchT(window.ZEXA_URL+'/job/'+j.id,{},15000);
    if(r.status==404)return bad('המבחן לא נמצא בשרת. לחץ שוב על צור מבחן.');
    const v=await r.json();
-   if(v.s=='done'||v.s=='error'){await zxFinish(v);return}
+   if(v.s=='work'&&v.total){const g=v.got||0;if(!window._zxP||window._zxP.got!==g){window._zxP={got:g,total:v.total};if(T.loading&&tab==3&&!T.qs.length)try{render()}catch(e){}}}
+   if(v.s=='done'||v.s=='error'){window._zxP=null;await zxFinish(v);return}
   }catch(e){}
   if(Date.now()-j.t>12*60000)return bad('השרת לא ענה. לחץ שוב על צור מבחן.');
   _zxT=setTimeout(tick,4000);
@@ -1568,7 +1569,7 @@ function testView(){
  if(T.qs.length&&T.tq!==T.qs){T.tq=T.qs;T.t0=Date.now();T.dur=0}
  if(T.fixing){v.innerHTML='<div class="card"><div class="big">🛠 מתקן את השאלה…</div><div class="mute" style="text-align:center">זה לוקח כמה שניות</div></div>';return}
  if(T.loading){{const j=S.job||{},tot=(T.n||0)+(T.no||0),wc=j.text?String(j.text).trim().split(/\s+/).length:0,src=j.story?'קטע קריאה':wc?'החומר שהדבקת ('+wc+' מילים)':'החומר שלך';
- v.innerHTML='<div class="card"><div class="big">יוצר מבחן מהחומר…</div><div class="mute" style="font-size:12px;margin-top:6px">'+(tot?tot+' שאלות'+(T.n&&T.no?' ('+T.n+' אמריקאיות, '+T.no+' פתוחות)':'')+' · ':'')+esc(SUBJ||'')+' · מבוסס על '+src+'</div></div>';return}}
+ v.innerHTML='<div class="card"><div class="big">יוצר מבחן מהחומר…</div><div class="mute" style="font-size:12px;margin-top:6px">'+(tot?tot+' שאלות'+(T.n&&T.no?' ('+T.n+' אמריקאיות, '+T.no+' פתוחות)':'')+' · ':'')+esc(SUBJ||'')+' · מבוסס על '+src+'</div>'+(window._zxP&&window._zxP.total?'<div class="mute" style="font-size:13px;margin-top:8px;font-weight:700">'+window._zxP.got+' מתוך '+window._zxP.total+' שאלות נוצרו</div>':'')+'</div>';return}}
  if(T.reading&&T.story&&T.qs.length){document.body.classList.add('tbg');v.innerHTML=`<div class="card"><div class="big">📖 קראו את הקטע</div><div class="mute" style="text-align:center">אחרי הקריאה יש ${T.qs.length} שאלות עליו</div><div class="tstory" style="margin:12px 0"><div style="margin:0;font-size:16px">${esc(T.story)}</div></div><button class="btn" id="rd">${T.started?'חזרה לשאלה ›':'התחל שאלות ›'}</button></div>`;$('rd').onclick=()=>{T.reading=false;T.started=true;render();window.scrollTo(0,0)};return}
  if(T.qs.length){document.body.classList.add('tbg');
   const sk=T.skipped||0,tot=Math.max(0,T.qs.length-sk);

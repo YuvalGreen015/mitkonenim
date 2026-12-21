@@ -1,4 +1,4 @@
-/* ZEXA - שרת מתכוננים (Cloudflare Worker) גרסה 5. אל תעלו את הקובץ הזה ל-GitHub: יש בו מפתחות סודיים. */
+/* ZEXA - שרת מתכוננים (Cloudflare Worker) גרסה 6.4. אל תעלו את הקובץ הזה ל-GitHub: יש בו מפתחות סודיים. */
 const GROQ_KEY="PASTE-YOUR-NEW-GROQ-KEY-HERE";
 const ALLOW="https://yuvalgreen015.github.io";
 const VAPID_PUB="BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR5tzV9dioUfur5Ebh0GIlhr2ZfTTF7VAHEblBmnJDqDLTTKb34";
@@ -29,20 +29,107 @@ export default{
    const ps=Array.isArray(b.prompts)?b.prompts.filter(x=>typeof x==="string"&&x.length>20&&x.length<40000).slice(0,6):[];
    if(!ps.length)return J({error:"no prompts"},400);
    const id=crypto.randomUUID();
-   await env.KV.put("job:"+id,JSON.stringify({s:"work",t:Date.now()}),{expirationTtl:7200});
-   ctx.waitUntil(work(env,id,ps,b.sub));
+   const total=Math.max(0,Math.min(100,(+b.n||0)+(+b.no||0)));
+   await env.KV.put("job:"+id,JSON.stringify({s:"work",t:Date.now(),total,got:0}),{expirationTtl:7200});
+   ctx.waitUntil(work(env,id,ps,b.sub,total));
    return J({id});
   }
-  return J({ok:true,name:"zexa",v:5});
- }
+  if(req.method==="POST"&&url.pathname==="/ai"){
+   if(origin!==ALLOW)return J({error:"origin"},403);
+   if(!GROQ_KEY||/PASTE/.test(GROQ_KEY))return J({error:"no key"},500);
+   let b;try{const t=await req.text();if(t.length>120000)return J({error:"big"},413);b=JSON.parse(t)}catch(e){return J({error:"bad json"},400)}
+   if(typeof b.prompt!=="string"||b.prompt.length<2)return J({error:"no prompt"},400);
+   if(b.files&&b.files.length)return J({error:"files not supported"},400);
+   const r=await ask(b.prompt,await getModels(),Date.now()+WORK_MS,true);
+   if(r.text)return J({text:r.text});
+   return J({error:r.why||"no answer"},/מכסת/.test(r.why||"")?429:502);
+  }
+  if(req.method==="POST"&&url.pathname==="/exams"){
+   if(origin!==ALLOW)return J({error:"origin"},403);
+   if(!env.KV)return J({error:"חסר חיבור אחסון KV לשרת"},500);
+   let b;try{const t=await req.text();if(t.length>60000)return J({error:"big"},413);b=JSON.parse(t)}catch(e){return J({error:"bad json"},400)}
+   const ep=b&&b.sub&&b.sub.endpoint;
+   if(typeof ep!=="string"||!/^https:\/\//.test(ep))return J({error:"no subscription"},400);
+   const exams=(Array.isArray(b.exams)?b.exams:[]).filter(e=>e&&typeof e.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&typeof e.subject==="string").slice(0,60).map(e=>({id:String(e.id||e.date+e.subject).slice(0,40),subject:e.subject.slice(0,60),date:e.date,kind:String(e.kind||"מבחן").slice(0,30)}));
+   const h=await sha(ep),key="ex:"+h;
+   let old=null;try{const r=await env.KV.get(key);if(r)old=JSON.parse(r)}catch(e){}
+   const tz=/^[A-Za-z_]+\/[A-Za-z_\/+-]+$/.test(b.tz||"")?b.tz:"Asia/Jerusalem";
+   await env.KV.put(key,JSON.stringify({endpoint:ep,exams,tz,sent:(old&&old.sent)||{},t:Date.now()}),{expirationTtl:60*86400});
+   let tp=null;
+   if(b.test){
+    await env.KV.put("pend:"+h,JSON.stringify([{tag:"test-"+Date.now(),body:"בדיקה: ההתראות מהשרת עובדות ✅"}]),{expirationTtl:3600});
+    tp=await sendPush(ep);console.log(JSON.stringify({test:h.slice(0,8),push:tp}));
+    if(!(tp.st>=200&&tp.st<300))await env.KV.delete("pend:"+h);
+   }else ctx.waitUntil(runReminders(env,0,key));
+   return J({ok:true,n:exams.length,h,push:tp});
+  }
+  if(req.method==="GET"&&url.pathname==="/pending"){
+   const h=url.searchParams.get("h")||"";
+   if(!/^[0-9a-f]{64}$/.test(h)||!env.KV)return J({msgs:[]});
+   const raw=await env.KV.get("pend:"+h);
+   if(!raw)return J({msgs:[]});
+   await env.KV.delete("pend:"+h);
+   let msgs=[];try{msgs=JSON.parse(raw)}catch(e){}
+   return J({msgs});
+  }
+  return J({ok:true,name:"zexa",v:6.4});
+ },
+ async scheduled(event,env,ctx){ctx.waitUntil(runReminders(env))}
 };
 
-async function work(env,id,prompts,sub){
+const REM=[7,6,5,1,0];
+async function sha(s){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function localNow(tz,now){
+ let p;try{p=new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(now)}catch(e){p=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jerusalem",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(now)}
+ const g=t=>+p.find(x=>x.type===t).value;
+ return{y:g("year"),m:g("month"),d:g("day"),h:g("hour")%24};
+}
+function daysBetween(ln,date){const[a,b,c]=date.split("-").map(Number);return Math.round((Date.UTC(a,b-1,c)-Date.UTC(ln.y,ln.m-1,ln.d))/864e5)}
+function exMsg(e,n){const k=e.kind||"מבחן",sb=e.subject;return n<=0?"היום יש לך "+k+" ב"+sb+". בהצלחה! 💪":n==1?"מחר יש לך "+k+" ב"+sb+". כדאי לחזור על החומר 📚":(n==7?"עוד שבוע":"עוד "+n+" ימים")+" ל"+k+" ⏳ ב"+sb+"! זה הזמן לפתוח את החומר ולהתחיל להתכונן"}
+/* רץ כל שעה (Cron Trigger). שולח תזכורת פעם אחת לכל מבחן ויום. */
+async function runReminders(env,nowMs,only){
+ const now=new Date(nowMs||Date.now());let cursor,sentCount=0;
+ do{
+  const l=only?{keys:[{name:only}],list_complete:true}:await env.KV.list({prefix:"ex:",cursor});cursor=l.list_complete?null:l.cursor;
+  for(const k of l.keys){
+   try{
+    const raw=await env.KV.get(k.name);if(!raw)continue;const rec=JSON.parse(raw),ln=localNow(rec.tz||"Asia/Jerusalem",now);
+    rec.sent=rec.sent||{};const msgs=[];
+    for(const e of rec.exams||[]){
+     const n=daysBetween(ln,e.date);
+     if(REM.indexOf(n)<0)continue;
+     if(ln.h<8)continue;
+     const tag=e.id+"-"+n;if(rec.sent[tag])continue;
+     msgs.push({tag:"exam-"+tag,body:exMsg(e,n)});rec.sent[tag]=1;
+    }
+    for(const t of Object.keys(rec.sent)){const d=t.split("-");const nn=+d[d.length-1];if(!(nn>=0&&nn<=7))delete rec.sent[t]}
+    if(!msgs.length)continue;
+    const h=k.name.slice(3);
+    await env.KV.put("pend:"+h,JSON.stringify(msgs),{expirationTtl:3*86400});
+    const p=await sendPush(rec.endpoint);
+    console.log(JSON.stringify({exams:h.slice(0,8),n:msgs.length,push:p}));
+    if(p.gone){await env.KV.delete(k.name);await env.KV.delete("pend:"+h);continue}
+    if(p.st>=200&&p.st<300){await env.KV.put(k.name,JSON.stringify(rec),{expirationTtl:60*86400});sentCount++}
+    else await env.KV.delete("pend:"+h);
+   }catch(e){console.log("reminder error",String(e&&e.message||e))}
+  }
+ }while(cursor);
+ return sentCount;
+}
+
+async function work(env,id,prompts,sub,total){
  let res;
- try{res=await generate(prompts)}catch(e){res={s:"error",why:String(e&&e.message||e).slice(0,300)}}
+ const onP=async c=>{try{await env.KV.put("job:"+id,JSON.stringify({s:"work",t:Date.now(),total,got:total?Math.min(c,total):c}),{expirationTtl:7200})}catch(e){}};
+ try{res=await generate(prompts,onP)}catch(e){res={s:"error",why:String(e&&e.message||e).slice(0,300)}}
  try{await env.KV.put("job:"+id,JSON.stringify(res),{expirationTtl:7200})}catch(e){console.log("KV put failed",String(e))}
  console.log(JSON.stringify({job:id,state:res.s,cnt:res.cnt||0,why:res.why||""}));
  if(sub&&typeof sub.endpoint==="string"&&/^https:\/\//.test(sub.endpoint)){
+  /* ההודעה נשמרת גם לפי המכשיר (לא רק לפי המבחן), כך שההתראה מגיעה בכל פעם גם אם האפליקציה לא זוכרת כלום */
+  try{
+   const h=await sha(sub.endpoint),body=res.s==="done"&&res.cnt?"המבחן שלך מוכן ✅ ("+res.cnt+" שאלות). לחץ כדי להתחיל.":"לא הצלחתי ליצור את המבחן ("+String(res.why||"סיבה לא ידועה").slice(0,110)+"). פתח את האפליקציה, היא תיצור אותו.";
+   let cur=[];try{const r0=await env.KV.get("pend:"+h);if(r0)cur=JSON.parse(r0)}catch(e){}
+   cur.push({tag:"test-"+id,body});await env.KV.put("pend:"+h,JSON.stringify(cur.slice(-5)),{expirationTtl:86400});
+  }catch(e){console.log("pend failed",String(e))}
   const p=await sendPush(sub.endpoint);
   console.log(JSON.stringify({job:id,push:p}));
   res.push=p;
@@ -52,10 +139,11 @@ async function work(env,id,prompts,sub){
  }
 }
 
-async function generate(prompts){
+async function generate(prompts,onP){
  if(!GROQ_KEY||/PASTE/.test(GROQ_KEY))throw new Error("לא הוכנס מפתח AI בשרת (שורה 2 בקוד השרת)");
  const end=Date.now()+WORK_MS,models=await getModels();
- const rs=await Promise.all(prompts.map(p=>ask(p,models,end)));
+ let got=0;
+ const rs=await Promise.all(prompts.map(async p=>{const r=await ask(p,models,end);if(r.text&&onP){got+=countQs(r.text);await onP(got)}return r}));
  const texts=[],errs=[];let cnt=0;
  for(const r of rs){if(r.text){const c=countQs(r.text);if(c){texts.push(r.text);cnt+=c}else errs.push("ה-AI החזיר תשובה בלי שאלות תקינות")}else errs.push(r.why||"שגיאה לא ידועה")}
  if(!cnt)return{s:"error",why:errs[0]||"ה-AI לא החזיר שאלות"};
@@ -77,8 +165,8 @@ async function getModels(){
  return DEFAULT_MODELS;
 }
 
-async function ask(prompt,models,end){
- const lim=9000,pr=prompt.length>lim+3000?prompt.slice(0,lim)+"\n(החומר נחתך)":prompt;
+async function ask(prompt,models,end,raw){
+ const lim=raw?30000:9000,pr=prompt.length>lim+3000?prompt.slice(0,lim)+"\n(החומר נחתך)":prompt;
  let why="";
  for(const model of models){
   for(let t=0;t<4;t++){
@@ -100,7 +188,7 @@ async function ask(prompt,models,end){
    if(!r.ok){let s="";try{s=(await r.text()).replace(/\s+/g," ").slice(0,140)}catch(e){}why=model+" "+r.status+" "+s;break}
    let j;try{j=await r.json()}catch(e){why=model+" תשובה לא קריאה";break}
    const text=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||"";
-   if(countQs(text))return{text};
+   if(raw?text.trim():countQs(text))return{text};
    why=model+" החזיר תשובה בלי שאלות תקינות";break;
   }
  }
@@ -140,3 +228,4 @@ async function sendPush(endpoint){
  }catch(e){out.st=out.st||0;out.err=String(e&&e.message||e).slice(0,120)}
  return out;
 }
+
