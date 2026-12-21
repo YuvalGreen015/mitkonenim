@@ -1,4 +1,4 @@
-/* ZEXA - שרת מתכוננים (Cloudflare Worker) גרסה 4. אל תעלו את הקובץ הזה ל-GitHub: יש בו מפתחות סודיים. */
+/* ZEXA - שרת מתכוננים (Cloudflare Worker) גרסה 5. אל תעלו את הקובץ הזה ל-GitHub: יש בו מפתחות סודיים. */
 const GROQ_KEY="PASTE-YOUR-NEW-GROQ-KEY-HERE";
 const ALLOW="https://yuvalgreen015.github.io";
 const VAPID_PUB="BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR5tzV9dioUfur5Ebh0GIlhr2ZfTTF7VAHEblBmnJDqDLTTKb34";
@@ -33,16 +33,22 @@ export default{
    ctx.waitUntil(work(env,id,ps,b.sub));
    return J({id});
   }
-  return J({ok:true,name:"zexa",v:4});
+  return J({ok:true,name:"zexa",v:5});
  }
 };
 
 async function work(env,id,prompts,sub){
  let res;
  try{res=await generate(prompts)}catch(e){res={s:"error",why:String(e&&e.message||e).slice(0,300)}}
- try{await env.KV.put("job:"+id,JSON.stringify(res),{expirationTtl:7200})}catch(e){}
+ try{await env.KV.put("job:"+id,JSON.stringify(res),{expirationTtl:7200})}catch(e){console.log("KV put failed",String(e))}
+ console.log(JSON.stringify({job:id,state:res.s,cnt:res.cnt||0,why:res.why||""}));
  if(sub&&typeof sub.endpoint==="string"&&/^https:\/\//.test(sub.endpoint)){
-  for(let t=0;t<2;t++){try{const st=await sendPush(sub.endpoint);if(st<500&&st!==429)break}catch(e){}await new Promise(r=>setTimeout(r,1500))}
+  const p=await sendPush(sub.endpoint);
+  console.log(JSON.stringify({job:id,push:p}));
+  res.push=p;
+  try{await env.KV.put("job:"+id,JSON.stringify(res),{expirationTtl:7200})}catch(e){}
+ }else{
+  console.log(JSON.stringify({job:id,push:"no subscription sent by the app"}));
  }
 }
 
@@ -112,10 +118,25 @@ function countQs(text){
 let _vk=null;
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const enc=s=>b64u(new TextEncoder().encode(s));
+/* שולח Web Push בלי מטען (VAPID). מחזיר {st,host,...} כדי שאפשר יהיה לראות בדיוק מה שירות ההתראות ענה. לא מגדירים Content-Length ידנית. */
 async function sendPush(endpoint){
- if(!_vk)_vk=await crypto.subtle.importKey("jwk",VAPID_JWK,{name:"ECDSA",namedCurve:"P-256"},false,["sign"]);
- const h=enc(JSON.stringify({typ:"JWT",alg:"ES256"})),p=enc(JSON.stringify({aud:new URL(endpoint).origin,exp:Math.floor(Date.now()/1000)+12*3600,sub:ALLOW}));
- const sig=await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},_vk,new TextEncoder().encode(h+"."+p));
- const r=await fetch(endpoint,{method:"POST",headers:{Authorization:"vapid t="+h+"."+p+"."+b64u(sig)+", k="+VAPID_PUB,TTL:"86400",Urgency:"high"}});
- return r.status;
+ const host=new URL(endpoint).host,out={host,t:Date.now()};
+ try{
+  if(!_vk)_vk=await crypto.subtle.importKey("jwk",VAPID_JWK,{name:"ECDSA",namedCurve:"P-256"},false,["sign"]);
+  const h=enc(JSON.stringify({typ:"JWT",alg:"ES256"})),p=enc(JSON.stringify({aud:new URL(endpoint).origin,exp:Math.floor(Date.now()/1000)+12*3600,sub:ALLOW}));
+  const sig=await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},_vk,new TextEncoder().encode(h+"."+p));
+  const headers={Authorization:"vapid t="+h+"."+p+"."+b64u(sig)+", k="+VAPID_PUB,TTL:"86400",Urgency:"high"};
+  for(let t=0;t<3;t++){
+   let r;
+   try{r=await fetch(endpoint,{method:"POST",headers})}
+   catch(e){out.st=0;out.err=String(e&&e.message||e).slice(0,120);await new Promise(z=>setTimeout(z,1000*(t+1)));continue}
+   out.st=r.status;delete out.err;
+   if(r.status>=200&&r.status<300)return out;
+   try{out.body=(await r.text()).replace(/\s+/g," ").slice(0,160)}catch(e){}
+   if(r.status===404||r.status===410){out.gone=true;return out}
+   if(r.status===429||r.status>=500){const ra=Math.min(parseFloat(r.headers.get("retry-after"))||1.5,5);await new Promise(z=>setTimeout(z,ra*1000));continue}
+   return out;
+  }
+ }catch(e){out.st=out.st||0;out.err=String(e&&e.message||e).slice(0,120)}
+ return out;
 }
