@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.85.1 | קוד עדכון V-XPNB-9NE8 -->
+<!-- מתכוננים | גרסה 4.85.2 | קוד עדכון V-KPPW-696X -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=4.85.1">
+<link rel="manifest" href="manifest.json?v=4.85.2">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -224,8 +224,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-XPNB-9NE8";   /* קוד העדכון של גרסה 4.85.1. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "4.85.1";
+window.UPDATE_CODE = "V-KPPW-696X";   /* קוד העדכון של גרסה 4.85.2. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.85.2";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1433,13 +1433,17 @@ async function zxFinish(v){
  try{
   if(srv){a=cleanQs(v.qs,H);if(!a.length)a=v.qs.slice()}
   else{
+  let pool=[];
   for(const t of (v.texts||[])){
    let r;try{r=jparse(t)}catch(e){continue}
-   let nq=cleanQs(normQs(r).filter(okQ),a.concat(H));
-   try{nq=await verifyQs(nq,text)}catch(e){}
-   nq=cleanQs(nq,a.concat(H));a=a.concat(nq);
+   pool=pool.concat(normQs(r).filter(okQ));/* בלי בדיקה נוספת בטלפון: זה מה שהאט את המבחן */
   }
-  a=await genBatches(text,n,no,null,0,a);
+  a=cleanQs(pool,H);
+  if(a.length<total)a=cleanQs(pool,[]);/* שאלות שהופיעו במבחן קודם: עדיף לחזור עליהן מאשר להישאר בלי מבחן */
+  if(a.length<total){/* משלימים בטלפון רק אם חסרות שאלות, ולא יותר מ-25 שניות */
+   const got=a.slice();
+   try{a=await Promise.race([genBatches(text,n,no,null,0,got),new Promise((_,j)=>setTimeout(()=>j(new Error('slow')),25000))])}catch(e){if(e&&e.message=='cancel')throw e;if(!got.length)throw e;a=got}
+  }
   }
   T.qs=shuffle(finalQs(a));saveTest(T.qs,'ai');T.i=0;T.score=0;T.pick=null;T.ans='';T.way='';T.skipped=0;T.fb=null;T.err='';T.prog='';
   if(a.length<total)toast('נוצרו '+a.length+' שאלות מתוך '+total+'. אפשר ללחוץ שוב על צור מבחן.');
