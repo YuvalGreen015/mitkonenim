@@ -1,4 +1,4 @@
-/* ZEXA - שרת מתכוננים (Cloudflare Worker) גרסה 6. אל תעלו את הקובץ הזה ל-GitHub: יש בו מפתחות סודיים. */
+/* ZEXA - שרת מתכוננים (Cloudflare Worker) גרסה 6.1. אל תעלו את הקובץ הזה ל-GitHub: יש בו מפתחות סודיים. */
 const GROQ_KEY="PASTE-YOUR-NEW-GROQ-KEY-HERE";
 const ALLOW="https://yuvalgreen015.github.io";
 const VAPID_PUB="BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR5tzV9dioUfur5Ebh0GIlhr2ZfTTF7VAHEblBmnJDqDLTTKb34";
@@ -44,7 +44,13 @@ export default{
    let old=null;try{const r=await env.KV.get(key);if(r)old=JSON.parse(r)}catch(e){}
    const tz=/^[A-Za-z_]+\/[A-Za-z_\/+-]+$/.test(b.tz||"")?b.tz:"Asia/Jerusalem";
    await env.KV.put(key,JSON.stringify({endpoint:ep,exams,tz,sent:(old&&old.sent)||{},t:Date.now()}),{expirationTtl:60*86400});
-   return J({ok:true,n:exams.length,h});
+   let tp=null;
+   if(b.test){
+    await env.KV.put("pend:"+h,JSON.stringify([{tag:"test-"+Date.now(),body:"בדיקה: ההתראות מהשרת עובדות ✅"}]),{expirationTtl:3600});
+    tp=await sendPush(ep);console.log(JSON.stringify({test:h.slice(0,8),push:tp}));
+    if(!(tp.st>=200&&tp.st<300))await env.KV.delete("pend:"+h);
+   }else ctx.waitUntil(runReminders(env,0,key));
+   return J({ok:true,n:exams.length,h,push:tp});
   }
   if(req.method==="GET"&&url.pathname==="/pending"){
    const h=url.searchParams.get("h")||"";
@@ -70,10 +76,10 @@ function localNow(tz,now){
 function daysBetween(ln,date){const[a,b,c]=date.split("-").map(Number);return Math.round((Date.UTC(a,b-1,c)-Date.UTC(ln.y,ln.m-1,ln.d))/864e5)}
 function exMsg(e,n){const k=e.kind||"מבחן",sb=e.subject;return n<=0?"היום יש לך "+k+" ב"+sb+". בהצלחה! 💪":n==1?"מחר יש לך "+k+" ב"+sb+". כדאי לחזור על החומר 📚":(n==7?"עוד שבוע":"עוד "+n+" ימים")+" ל"+k+" ⏳ ב"+sb+"! זה הזמן לפתוח את החומר ולהתחיל להתכונן"}
 /* רץ כל שעה (Cron Trigger). שולח תזכורת פעם אחת לכל מבחן ויום. */
-async function runReminders(env,nowMs){
+async function runReminders(env,nowMs,only){
  const now=new Date(nowMs||Date.now());let cursor,sentCount=0;
  do{
-  const l=await env.KV.list({prefix:"ex:",cursor});cursor=l.list_complete?null:l.cursor;
+  const l=only?{keys:[{name:only}],list_complete:true}:await env.KV.list({prefix:"ex:",cursor});cursor=l.list_complete?null:l.cursor;
   for(const k of l.keys){
    try{
     const raw=await env.KV.get(k.name);if(!raw)continue;const rec=JSON.parse(raw),ln=localNow(rec.tz||"Asia/Jerusalem",now);
@@ -81,7 +87,7 @@ async function runReminders(env,nowMs){
     for(const e of rec.exams||[]){
      const n=daysBetween(ln,e.date);
      if(REM.indexOf(n)<0)continue;
-     if(ln.h<(n===0?7:16))continue;
+     if(ln.h<8)continue;
      const tag=e.id+"-"+n;if(rec.sent[tag])continue;
      msgs.push({tag:"exam-"+tag,body:exMsg(e,n)});rec.sent[tag]=1;
     }

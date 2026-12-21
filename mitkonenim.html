@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.85.0 | קוד עדכון V-JAJH-GWE5 -->
+<!-- מתכוננים | גרסה 4.85.1 | קוד עדכון V-XPNB-9NE8 -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=4.85.0">
+<link rel="manifest" href="manifest.json?v=4.85.1">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -224,8 +224,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-JAJH-GWE5";   /* קוד העדכון של גרסה 4.85.0. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "4.85.0";
+window.UPDATE_CODE = "V-XPNB-9NE8";   /* קוד העדכון של גרסה 4.85.1. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.85.1";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1848,15 +1848,24 @@ async function exSync(){/* מעתיק את התזכורות ל-IndexedDB כדי 
  exServer();
 }
 let _exSrv=0;
-async function exServer(){/* שולח לשרת את רשימת המבחנים, כדי שהשרת ישלח תזכורות גם כשהאפליקציה סגורה */
+function exStat(t){try{const e=$('xsrv');if(e)e.textContent=t}catch(x){}}
+async function exServer(test){/* שולח לשרת את רשימת המבחנים, כדי שהשרת ישלח תזכורות גם כשהאפליקציה סגורה */
  try{
-  if(!window.ZEXA_URL||!window.ZEXA_VAPID||!('Notification' in window)||Notification.permission!=='granted')return;
+  if(!window.ZEXA_URL||!window.ZEXA_VAPID){exStat('חסר כתובת שרת (ai.js)');return}
+  if(!('Notification' in window)||Notification.permission!=='granted'){exStat('ההתראות לא מופעלות במכשיר');return}
   try{const db=await exDB();db.transaction('rem','readwrite').objectStore('rem').put({base:window.ZEXA_URL},'zexa')}catch(e){}
-  const sub=await zxSub(),exams=(S.exams||[]).map(e=>({id:e.id,subject:e.subject,date:e.date,kind:e.kind||'מבחן'}));
-  const r=await fetch(window.ZEXA_URL+'/exams',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub:{endpoint:sub.endpoint},exams,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Jerusalem')})});
-  _exSrv=r.ok?Date.now():0;
- }catch(e){_exSrv=0}
+  exStat('מתחבר לשרת…');
+  let sub;try{sub=await zxSub()}catch(e){exStat('אין רישום התראות: '+String(e&&e.message||e).slice(0,60));return}
+  const exams=(S.exams||[]).map(e=>({id:e.id,subject:e.subject,date:e.date,kind:e.kind||'מבחן'}));
+  const r=await fetch(window.ZEXA_URL+'/exams',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub:{endpoint:sub.endpoint},exams,test:!!test,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Jerusalem')})});
+  const v=await r.json().catch(()=>({}));
+  if(!r.ok){_exSrv=0;exStat('השרת לא מעודכן או חסם ('+r.status+'). צריך להעלות את הקוד החדש לקלאודפלייר');return}
+  _exSrv=Date.now();
+  if(test)exStat(v.push&&v.push.st>=200&&v.push.st<300?'נשלחה בדיקה. תוך כמה שניות תגיע התראה':'השרת לא הצליח לשלוח התראה ('+(v.push&&v.push.st)+')');
+  else exStat('✓ מחובר לשרת ('+(v.n||0)+' מבחנים). השרת ישלח תזכורות גם כשהאפליקציה סגורה');
+ }catch(e){_exSrv=0;exStat('לא הצלחתי להתחבר לשרת: '+String(e&&e.message||e).slice(0,60))}
 }
+
 async function exPeriodic(){try{if(Notification.permission!=='granted')return;const reg=await navigator.serviceWorker.ready;if(reg.periodicSync)await reg.periodicSync.register('exam-remind',{minInterval:6*3600*1000})}catch(e){}}
 const exDays=d=>{const a=new Date(d+'T00:00:00'),n=new Date();n.setHours(0,0,0,0);return Math.round((a-n)/864e5)};
 const exLabel=n=>n<0?'עבר':n==0?'היום!':n==1?'מחר':'בעוד '+n+' ימים';
@@ -2026,7 +2035,7 @@ function examsView(){
   ${past.length?`<div class="card"><p style="font-weight:600;margin:0 0 6px">מבחנים שעברו</p>${past.map(row).join('')}</div>`:''}
   ${!list.length?'<p class="mute" style="text-align:center;color:#fff">עדיין לא הוספת מבחנים</p>':''}
   <div class="card"><p style="font-weight:600;margin:0 0 4px">🔔 תזכורות</p><p class="mute" style="margin:0 0 8px">התזכורת (למשל "מחר יש לך הכתבה באנגלית") מופיעה במסך הבית ובהתראה של המכשיר 2 ימים לפני, ביום שלפניו ובבוקר האירוע.${perm=='granted'?' התראות המכשיר פעילות ✓':''}</p>
-  ${perm=='default'?'<button class="btn sec" id="xnot">הפעל התראות במכשיר</button>':perm=='denied'?'<p class="mute">ההתראות חסומות בדפדפן. אפשר להפעיל בהגדרות האתר.</p>':perm=='none'?'<p class="mute">הדפדפן לא תומך בהתראות. התזכורת תופיע בתוך האפליקציה.</p>':''}
+  ${perm=='default'?'<button class="btn sec" id="xnot">הפעל התראות במכשיר</button>':perm=='granted'?'<p class="mute" id="xsrv" style="font-size:12px">בודק חיבור לשרת…</p><button class="btn sec" id="xtest">שלח לי התראת בדיקה</button>':perm=='denied'?'<p class="mute">ההתראות חסומות בדפדפן. אפשר להפעיל בהגדרות האתר.</p>':perm=='none'?'<p class="mute">הדפדפן לא תומך בהתראות. התזכורת תופיע בתוך האפליקציה.</p>':''}
   <p class="mute" style="margin:8px 0 0;font-size:12px">התראות המכשיר מופיעות כשהאפליקציה נפתחת. אם הוספת אותה למסך הבית (התקנה), אנדרואיד עשוי גם להזכיר לך כשהיא סגורה, אבל זה לא מובטח.</p></div>`;
  const keep=()=>{X.kind=$('xk').value;X.subject=$('xs').value;X.date=$('xd').value;X.note=$('xn').value};
  const pick=async f=>{if(!f)return;keep();X.msg='';X.undo=[];X.busy=true;X.found=[];X.used={};try{X.photo=await exShrink(f)}catch(e){X.msg='❌ לא הצלחתי לקרוא את התמונה';render();return}X.busy=false;render();
@@ -2059,6 +2068,8 @@ function examsView(){
   S.exams.push({id,subject:s||'מבחן',date:X.date,note:X.note.trim(),photo:ph,kind:X.kind||'מבחן'});save();
   if(X.cur!==undefined)X.used[X.cur]=1;else{const mi=xMatch(s);if(mi>=0)X.used[mi]=1}
   X.subject='';X.date='';X.note='';X.manual=false;X.cur=undefined;X.msg=X.photo?'✓ המבחן נוסף. התמונה נשארה, אפשר להוסיף עוד מבחן ממנה (או להסיר אותה)':'✓ המבחן נוסף';render();exNotify()};
+ if($('xtest'))$('xtest').onclick=()=>exServer(true);
+ if($('xsrv'))exServer();
  if($('xnot'))$('xnot').onclick=async()=>{try{const p=await Notification.requestPermission();if(p==='granted'){toast('התראות הופעלו');exNotify();exPeriodic();exSync()}}catch(e){}render()};
  v.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!confirm('למחוק את המבחן?'))return;S.exams=S.exams.filter(e=>e.id!=b.dataset.del);exDel(b.dataset.del);save();render()});
  v.querySelectorAll('[data-ph]').forEach(async im=>{const d=await exGet(im.dataset.ph);if(d){im.src=d;im.onclick=()=>{const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:12px';o.innerHTML='<img src="'+d+'" alt="" style="max-width:100%;max-height:100%;border-radius:8px">';o.onclick=()=>o.remove();document.body.appendChild(o)}}else im.remove()});
