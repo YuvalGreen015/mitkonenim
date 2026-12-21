@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.85.3 | קוד עדכון V-QCCR-UYVB -->
+<!-- מתכוננים | גרסה 4.85.5 | קוד עדכון V-NZ39-UQRF -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=4.85.3">
+<link rel="manifest" href="manifest.json?v=4.85.5">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -221,11 +221,11 @@ select option{color:#14213d;background:#fff}
 <script src="images.js"></script>
 <script>
 /* ---- מתכוננים: ספירה ב-Firebase. ההגדרה של Firebase נכנסת רק בשורה FB_CONFIG למטה. ---- */
-window.AI_URL = "";   /* >>> כאן כתובת שרת ה-AI (ai-worker.js). אני אעשה את זה איתך <<< */
+window.AI_URL = window.AI_URL || "";   /* הכתובת מגיעה מ-ai.js */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-QCCR-UYVB";   /* קוד העדכון של גרסה 4.85.3. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "4.85.3";
+window.UPDATE_CODE = "V-NZ39-UQRF";   /* קוד העדכון של גרסה 4.85.5. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.85.5";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1406,7 +1406,7 @@ async function zxStart(text,n,no){
  S.job={id:j.id,subj:SUBJ,n,no,text,t:Date.now(),story:window._stG?text:''};save();zxIdb(S.job);
  T.loading=true;T.err='';T.prog='';render();zxPoll();return true;
 }
-async function zxIdb(j){try{const db=await exDB();db.transaction('rem','readwrite').objectStore('rem').put(j?{id:j.id,base:window.ZEXA_URL,need:(j.n||0)+(j.no||0),subj:j.subj||''}:null,'job')}catch(e){}}
+async function zxIdb(j){try{const db=await exDB();try{db.transaction('rem','readwrite').objectStore('rem').put({base:window.ZEXA_URL},'zexa')}catch(e){}db.transaction('rem','readwrite').objectStore('rem').put(j?{id:j.id,base:window.ZEXA_URL,need:(j.n||0)+(j.no||0),subj:j.subj||''}:null,'job')}catch(e){}}
 let _zxT=0;
 function zxPoll(){
  clearTimeout(_zxT);if(!S.job||!window.ZEXA_URL)return;
@@ -1908,7 +1908,7 @@ function exNotify(){
 setInterval(()=>{exNotify();if(!tab&&!showSet)try{render()}catch(e){}},3600000);
 const _resume=()=>{if((T.loading||(typeof P!=='undefined'&&P.loading))&&Date.now()-(window._tick||0)>20000){window._acs.forEach(a=>{try{a.abort()}catch(e){}});window._acs.clear()}};
 window.addEventListener('focus',_resume);window.addEventListener('pageshow',_resume);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){_resume();zxResume();exNotify();if(window._podPaused&&tab==6&&!P.loading&&!P.cur&&$('pm'))setTimeout(()=>{if(window._podPaused&&!P.loading){window._podAutoCall=true;P.auto=0;podGen()}},400);if(!tab&&!showSet)try{render()}catch(e){}}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{navigator.serviceWorker.getRegistration().then(r=>r&&r.update())}catch(e){}try{exServer()}catch(e){}_resume();zxResume();exNotify();if(window._podPaused&&tab==6&&!P.loading&&!P.cur&&$('pm'))setTimeout(()=>{if(window._podPaused&&!P.loading){window._podAutoCall=true;P.auto=0;podGen()}},400);if(!tab&&!showSet)try{render()}catch(e){}}});
 const X={kind:'מבחן',photo:'',subject:'',date:'',note:'',busy:false,msg:'',found:[],used:{},manual:false};
 const xNorm=t=>String(t||'').replace(/["'׳״\s]/g,'').toLowerCase();
 /* קריאת תמונה בלי AI (OCR בדפדפן) */

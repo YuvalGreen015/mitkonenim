@@ -1,5 +1,5 @@
 /* מתכוננים - Service Worker: התראות (המבחן מוכן / מחר יש מבחן). לא שומר קבצים בזיכרון, כדי שעדכונים תמיד יופיעו. */
-self.addEventListener('install',function(){self.skipWaiting()});
+self.addEventListener('install',function(){self.skipWaiting()});/* v4.85.5 */
 self.addEventListener('fetch',function(e){/* נדרש כדי שכרום יציע התקנה; לא משנה את הטעינה */});
 self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});
 function readKey(key,dflt){return new Promise(function(res){try{var r=indexedDB.open('mitkonenim',2);r.onupgradeneeded=function(){var d=r.result;if(!d.objectStoreNames.contains('photos'))d.createObjectStore('photos');if(!d.objectStoreNames.contains('rem'))d.createObjectStore('rem')};r.onsuccess=function(){try{var q=r.result.transaction('rem','readonly').objectStore('rem').get(key);q.onsuccess=function(){res(q.result||dflt)};q.onerror=function(){res(dflt)}}catch(e){res(dflt)}};r.onerror=function(){res(dflt)}}catch(e){res(dflt)}})}
@@ -31,7 +31,7 @@ async function pendingExams(){
   var r=await fetch(z.base+'/pending?h='+h,{signal:ac.signal,cache:'no-store'});clearTimeout(tm);
   var v=await r.json(),m=(v&&v.msgs)||[];
   for(var i=0;i<m.length;i++){
-   try{await self.registration.showNotification('מתכוננים',{body:m[i].body,tag:m[i].tag,lang:'he',dir:'rtl'})}
+   try{await self.registration.showNotification('מתכוננים',{body:m[i].body,tag:m[i].tag,lang:'he',dir:'rtl',renotify:true})}
    catch(x){try{await self.registration.showNotification('מתכוננים',{body:m[i].body})}catch(y){}}
   }
   return m.length;
