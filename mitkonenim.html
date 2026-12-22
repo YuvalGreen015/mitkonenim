@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.85.9 | קוד עדכון V-GUQJ-R3ZT -->
+<!-- מתכוננים | גרסה 4.85.11 | קוד עדכון V-5U6N-5QG6 -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=4.85.9">
+<link rel="manifest" href="manifest.json?v=4.85.11">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -224,8 +224,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = window.AI_URL || "";   /* הכתובת מגיעה מ-ai.js */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-GUQJ-R3ZT";   /* קוד העדכון של גרסה 4.85.9. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "4.85.9";
+window.UPDATE_CODE = "V-5U6N-5QG6";   /* קוד העדכון של גרסה 4.85.11. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.85.11";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1290,8 +1290,8 @@ async function genCurr(topic){
 /* יצירת מבחן בקבוצות קטנות (עד 10 שאלות בבקשה) עד 100 שאלות, עם הסרת כפילויות ובדיקת תשובות לכל קבוצה */
 async function genBatches(text,n,no,topics,first,seed){
  const total=n+no;let a=(seed||[]).slice(),fails=0,rounds=0,lastErr=null,useH=true,hfail=0;const H=hist();
- const maxRounds=Math.ceil(total/BATCH)*2+5;
- while(a.length<total&&rounds<maxRounds&&fails<4){
+ const maxRounds=Math.ceil(total/BATCH)*3+8;
+ while(a.length<total&&rounds<maxRounds&&fails<6){
   if(window._genSubj&&SUBJ!==window._genSubj)throw new Error('cancel');/* עברת למקצוע אחר באמצע: לא ממשיכים, אחרת השאלות יהיו על המקצוע השני */
   rounds++;
   const hm=a.filter(x=>x.type!='open').length,ho=a.length-hm;
@@ -1299,7 +1299,7 @@ async function genBatches(text,n,no,topics,first,seed){
   if(need<1)break;
   const b=Math.min(rounds==1&&first?first:BATCH,need);
   const bo=Math.min(needO,Math.round(b*needO/need)),bm=Math.min(needM,b-bo);
-  T.prog='יוצר שאלות… '+a.length+' מתוך '+total;if(T.loading)render();
+  T.prog='יוצר שאלות… '+a.length+' מתוך '+total;window._zxP={got:a.length,total};if(T.loading)render();
   const avoid=a.map(x=>String(x.q).slice(0,50)).join(' | ').slice(0,1500)+(useH&&H.length?(a.length?' | ':'')+'(שאלות ממבחנים קודמים) '+H.slice(-25).map(x=>x.q.slice(0,45)).join(' | ').slice(0,1200):'');
   let r;
   try{
@@ -1353,9 +1353,6 @@ async function gen(){
   }
   const a=await genBatches(text,n,no,topics,shortMat?total:0);
   if(window._genSubj&&SUBJ!==window._genSubj){T.loading=false;T.prog='';render();return}
-  {/* חותכים בדיוק למספר שביקשת (אמריקאיות ופתוחות לפי הבחירה) */
-   const mc=a.filter(x=>x.type!='open'),op=a.filter(x=>x.type=='open');let out=mc.slice(0,n).concat(op.slice(0,no));
-   if(out.length<total)out=out.concat(mc.slice(n).concat(op.slice(no)).slice(0,total-out.length));a=out}
   T.qs=shuffle(finalQs(a));saveTest(T.qs,'ai');T.i=0;T.score=0;T.pick=null;T.ans='';T.way='';T.skipped=0;T.fb=null;T.err='';
   if(a.length<total)toast('נוצרו '+a.length+' שאלות מתוך '+total+' (ה-AI לא הצליח ליצור שאלות תקינות ושונות נוספות). אפשר ללחוץ שוב על צור מבחן.');
  }catch(e){
@@ -1450,13 +1447,23 @@ async function zxFinish(v){
     if(x.type!='open'){const ks=(x.options||[]).map(qKey);if(ks.some(z=>!z)||new Set(ks).size<ks.length)continue}
     seen.add(key(x));a.push(x)}
   }
-  if(a.length<total){/* משלימים בטלפון רק אם חסרות שאלות, ולא יותר מ-25 שניות */
+  if(a.length<total){/* משלימים בטלפון רק אם חסרות שאלות, עד שמגיעים למספר שביקשת (מקסימום 5 דקות) */
    const got=a.slice();
-   try{a=await Promise.race([genBatches(text,n,no,null,0,got),new Promise((_,j)=>setTimeout(()=>j(new Error('slow')),25000))])}catch(e){if(e&&e.message=='cancel')throw e;if(!got.length)throw e;a=got}
+   try{a=await Promise.race([genBatches(text,n,no,null,0,got),new Promise((_,j)=>setTimeout(()=>j(new Error('slow')),300000))])}catch(e){if(e&&e.message=='cancel')throw e;if(!got.length)throw e;a=got}
   }
   }
+  let padded=0;
+  if(a.length<total){/* ה-AI לא הצליח ליצור מספיק: משלימים מהחומר בלי AI, כדי שיהיה בדיוק המספר שביקשת */
+   try{const hm=a.filter(x=>x.type!='open').length,ho=a.length-hm,lr=cleanQs(localTest(text,Math.max(0,n-hm),Math.max(0,no-ho)),a);
+    for(const x of lr){if(a.length>=total)break;a.push(x);padded++}}catch(e){}
+  }
+  {/* חותכים בדיוק למספר שביקשת (אמריקאיות ופתוחות לפי הבחירה) */
+   const mc=a.filter(x=>x.type!='open'),op=a.filter(x=>x.type=='open');let out=mc.slice(0,n).concat(op.slice(0,no));
+   if(out.length<total)out=out.concat(mc.slice(n).concat(op.slice(no)).slice(0,total-out.length));a=out}
+  window._zxP=null;
   T.qs=shuffle(finalQs(a));saveTest(T.qs,'ai');T.i=0;T.score=0;T.pick=null;T.ans='';T.way='';T.skipped=0;T.fb=null;T.err='';T.prog='';
-  if(a.length<total)toast('נוצרו '+a.length+' שאלות מתוך '+total+'. אפשר ללחוץ שוב על צור מבחן.');
+  if(padded)toast('ה-AI יצר '+(a.length-padded)+' שאלות. עוד '+padded+' שאלות בסיסיות נוצרו מהחומר בלי AI, כדי שיהיו '+a.length+' כמו שביקשת.',9000);
+  else if(a.length<total)toast('נוצרו '+a.length+' שאלות מתוך '+total+'. אפשר ללחוץ שוב על צור מבחן.');
  }catch(e){T.prog='';useLocal(text,n,no,e);return}
  T.loading=false;render();
 }
