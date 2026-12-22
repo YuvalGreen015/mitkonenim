@@ -1,4 +1,4 @@
-/* ZEXA - שרת מתכוננים (Cloudflare Worker) גרסה 7.1. אל תעלו את הקובץ הזה ל-GitHub: יש בו מפתחות סודיים. */
+/* ZEXA - שרת מתכוננים (Cloudflare Worker) גרסה 7.2. אל תעלו את הקובץ הזה ל-GitHub: יש בו מפתחות סודיים. */
 let GROQ_KEY="PASTE-YOUR-NEW-GROQ-KEY-HERE";/* או: בלי לערוך קוד, ב-Cloudflare: Settings > Variables and Secrets > Add > שם GROQ_KEY והערך הוא המפתח */
 const ALLOW="https://yuvalgreen015.github.io";
 const VAPID_PUB="BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR5tzV9dioUfur5Ebh0GIlhr2ZfTTF7VAHEblBmnJDqDLTTKb34";
@@ -37,7 +37,7 @@ export default{
   }
   if(req.method==="GET"&&url.pathname==="/diag"){
    /* בדיקה לעין: פותחים את הכתובת הזאת בדפדפן. לא מציג שום מפתח */
-   const o={v:7.1,kv:!!env.KV,key:(!GROQ_KEY||/PASTE/.test(GROQ_KEY))?"MISSING (line 2 not filled)":"set, "+GROQ_KEY.length+" chars, starts "+GROQ_KEY.slice(0,4)};
+   const o={v:7.2,kv:!!env.KV,key:(!GROQ_KEY||/PASTE/.test(GROQ_KEY))?"MISSING (line 2 not filled)":"set, "+GROQ_KEY.length+" chars, starts "+GROQ_KEY.slice(0,4)};
    if(o.key.startsWith("set")){
     try{const r=await fetch("https://api.groq.com/openai/v1/models",{headers:{authorization:"Bearer "+GROQ_KEY}});o.groqModels=r.status;
      if(r.ok){const j=await r.json();o.models=(j.data||[]).map(m=>m.id).slice(0,40)}else o.groqBody=(await r.text()).replace(/\s+/g," ").slice(0,160)}catch(e){o.groqModels="fetch failed: "+String(e&&e.message||e).slice(0,100)}
@@ -85,7 +85,7 @@ export default{
    let msgs=[];try{msgs=JSON.parse(raw)}catch(e){}
    return J({msgs});
   }
-  return J({ok:true,name:"zexa",v:7.1});
+  return J({ok:true,name:"zexa",v:7.2});
  },
  async scheduled(event,env,ctx){if(env&&typeof env.GROQ_KEY==="string"&&env.GROQ_KEY.length>10)GROQ_KEY=env.GROQ_KEY.trim();ctx.waitUntil(runReminders(env))}
 };
@@ -230,7 +230,14 @@ function countQs(text){
  try{v=JSON.parse(s)}catch(e){const a=s.indexOf("["),z=s.lastIndexOf("]");if(a>=0&&z>a){try{v=JSON.parse(s.slice(a,z+1))}catch(e2){}}}
  if(v&&!Array.isArray(v)){v=v.questions||v.qs||v.items||Object.values(v).find(Array.isArray)}
  if(!Array.isArray(v))return 0;
- return v.filter(x=>x&&x.q&&(x.type==="open"?x.model:Array.isArray(x.options)&&x.options.length>1)).length;
+ return v.filter(x=>{
+  if(!x||!(x.q||x.question))return false;
+  if(x.type==="open")return !!(x.model||x.expected||x.answer);
+  const o=x.options||x.choices;if(!Array.isArray(o)||o.length<2)return false;
+  let a=x.answer!=null?x.answer:(x.correct!=null?x.correct:x.correct_answer);
+  if(typeof a==="number")return a>=0&&a<o.length;
+  if(typeof a==="string"){const t=a.trim();if(/^\d+$/.test(t))return +t<o.length;if(t.length<=2&&("אבגד".indexOf(t[0])>=0||"abcd".indexOf(t[0].toLowerCase())>=0))return true;return o.some(z=>String(z&&z.text||z).trim()===t)}
+  return false}).length;
 }
 
 let _vk=null;

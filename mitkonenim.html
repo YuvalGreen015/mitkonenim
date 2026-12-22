@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.85.12 | קוד עדכון V-JEEF-NNFH -->
+<!-- מתכוננים | גרסה 4.86.0 | קוד עדכון V-4TMP-R7EX -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=4.85.12">
+<link rel="manifest" href="manifest.json?v=4.86.0">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -224,8 +224,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = window.AI_URL || "";   /* הכתובת מגיעה מ-ai.js */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-JEEF-NNFH";   /* קוד העדכון של גרסה 4.85.12. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "4.85.12";
+window.UPDATE_CODE = "V-4TMP-R7EX";   /* קוד העדכון של גרסה 4.86.0. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.86.0";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1396,11 +1396,15 @@ function zxSplit(text,k){
  for(const p of parts){cur+=(cur?' ':'')+p;if(cur.length>=tot/k&&out.length<k-1){out.push(cur);cur=''}}
  if(cur)out.push(cur);return out.length?out:[text];
 }
-async function zxStart(text,n,no){
+function zxPrompts(text,n,no){
  const total=n+no,k=Math.max(1,Math.min(6,Math.ceil(total*1.8/12))),chunks=zxSplit(text,k),kk=chunks.length,OV=Math.max(1,Math.min(1.8,kk*14/total));/* מבקשים יותר שאלות ממה שצריך, כי חלק נפסלות (כפולות, לא תקינות) */
  const dist=x=>Array.from({length:kk},(_,i)=>Math.floor(x/kk)+(i<x%kk?1:0)),dm=dist(n?Math.ceil(n*OV):0),dop=dist(no?Math.ceil(no*OV):0);
  const same=chunks.every(c=>c===chunks[0]);
  const prompts=chunks.map((c,i)=>(dm[i]||dop[i])?ONEPROMPT(c,dm[i],dop[i])+(same&&kk>1?'\nהתמקד בחלק '+(i+1)+' מתוך '+kk+' של החומר.':'')+(window._stG?'':NOREF):null).filter(Boolean);
+ return prompts;
+}
+async function zxStart(text,n,no){
+ const prompts=zxPrompts(text,n,no);
  let sub=null;if(zxPush()){try{sub=await zxSub()}catch(e){sub=null}}
  const body=JSON.stringify({prompts,sub,subj:SUBJ,n,no});let r,er;
  for(let t=0;t<3&&!r;t++){try{r=await fetchT(window.ZEXA_URL+'/start',{method:'POST',headers:{'content-type':'application/json'},body},20000)}catch(x){er=x;if(t<2)await new Promise(z=>setTimeout(z,1500*(t+1)))}}
@@ -1409,6 +1413,21 @@ async function zxStart(text,n,no){
  const j=await r.json();if(!j.id)throw new Error('אין מזהה');
  S.job={id:j.id,subj:SUBJ,n,no,text,t:Date.now(),story:window._stG?text:''};save();zxIdb(S.job);
  T.loading=true;T.err='';T.prog='';render();zxPoll();return true;
+}
+/* משלים שאלות חסרות דרך השרת (לא דרך הטלפון): שולח בקשה חדשה וממתין לתשובה */
+async function zxMore(text,n,no){
+ const prompts=zxPrompts(text,n,no);
+ const r=await fetchT(window.ZEXA_URL+'/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompts,sub:null,subj:SUBJ,n,no})},20000);
+ if(!r.ok)throw new Error('שרת '+r.status);
+ const j=await r.json();if(!j.id)throw new Error('אין מזהה');
+ const t0=Date.now();
+ while(Date.now()-t0<100000){
+  await new Promise(z=>setTimeout(z,3000));
+  let v;try{const q=await fetchT(window.ZEXA_URL+'/job/'+j.id,{},15000);if(q.status==404)throw new Error('לא נמצא');v=await q.json()}catch(e){continue}
+  if(v.s=='error')throw new Error(v.why||'שגיאת AI');
+  if(v.s=='done'){let pool=[];for(const t of (v.texts||[])){let x;try{x=jparse(t)}catch(e){continue}pool=pool.concat(normQs(x).filter(okQ))}return pool}
+ }
+ throw new Error('השרת לא ענה בזמן');
 }
 async function zxIdb(j){try{const db=await exDB();try{db.transaction('rem','readwrite').objectStore('rem').put({base:window.ZEXA_URL},'zexa')}catch(e){}db.transaction('rem','readwrite').objectStore('rem').put(j?{id:j.id,base:window.ZEXA_URL,need:(j.n||0)+(j.no||0),subj:j.subj||''}:null,'job')}catch(e){}}
 let _zxT=0;
@@ -1451,11 +1470,22 @@ async function zxFinish(v){
     if(x.type!='open'){const ks=(x.options||[]).map(qKey);if(ks.some(z=>!z)||new Set(ks).size<ks.length)continue}
     seen.add(key(x));a.push(x)}
   }
-  if(a.length<total){/* משלימים בטלפון רק אם חסרות שאלות, עד שמגיעים למספר שביקשת (מקסימום 5 דקות) */
+  if(a.length<total){/* חסרות שאלות: מבקשים עוד מהשרת, עד 4 סבבים, ומראים כמה כבר יש */
+   let lastE=null;
+   for(let rd=0;rd<4&&a.length<total;rd++){
+    const hm=a.filter(x=>x.type!='open').length,ho=a.length-hm;
+    window._zxP={got:a.length,total};T.prog='יוצר עוד שאלות… '+a.length+' מתוך '+total;try{render()}catch(e){}
+    try{const p2=await zxMore(text,Math.max(0,n-hm),Math.max(0,no-ho));
+     let add=cleanQs(p2,a.concat(H));if(!add.length)add=cleanQs(p2,a);a=a.concat(add)}
+    catch(e){lastE=e;try{S.zxWhy=String(e&&e.message||e).slice(0,160)}catch(x){}break}
+   }
+  }
+  if(a.length<total){/* מוצא אחרון: בקשה ישירה מהטלפון, עד דקה */
    const got=a.slice();
-   try{a=await Promise.race([genBatches(text,n,no,null,0,got),new Promise((_,j)=>setTimeout(()=>j(new Error('slow')),300000))])}catch(e){if(e&&e.message=='cancel')throw e;if(!got.length)throw e;a=got}
+   try{a=await Promise.race([genBatches(text,n,no,null,0,got),new Promise((_,j)=>setTimeout(()=>j(new Error('slow')),60000))])}catch(e){if(e&&e.message=='cancel')throw e;a=got}
   }
   }
+  if(!a.length)throw new Error(S.zxWhy||'ה-AI לא החזיר שאלות');
   let padded=0;
   if(a.length<total){/* ה-AI לא הצליח ליצור מספיק: משלימים מהחומר בלי AI, כדי שיהיה בדיוק המספר שביקשת */
    try{const hm=a.filter(x=>x.type!='open').length,ho=a.length-hm,lr=cleanQs(localTest(text,Math.max(0,n-hm),Math.max(0,no-ho)),a);
