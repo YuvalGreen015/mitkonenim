@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.85.6 | קוד עדכון V-V6FN-957E -->
+<!-- מתכוננים | גרסה 4.85.7 | קוד עדכון V-W6KE-G8HJ -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=4.85.6">
+<link rel="manifest" href="manifest.json?v=4.85.7">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -224,8 +224,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = window.AI_URL || "";   /* הכתובת מגיעה מ-ai.js */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-V6FN-957E";   /* קוד העדכון של גרסה 4.85.6. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "4.85.6";
+window.UPDATE_CODE = "V-W6KE-G8HJ";   /* קוד העדכון של גרסה 4.85.7. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.85.7";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -602,7 +602,7 @@ async function groqModels(key){
  if(_GM)return _GM;
  try{const r=await fetchT('https://api.groq.com/openai/v1/models',{headers:{authorization:'Bearer '+key}},15000);
   if(r.ok){const j=await r.json(),ids=(j.data||[]).filter(m=>m.active!==false).map(m=>m.id).filter(id=>!/whisper|guard|tts|playai|orpheus|embed|distil|compound|safeguard|vision|prompt/i.test(id));
-   const sc=id=>(/llama-3\.3-70b/i.test(id)?-1:/70b|120b|405b|maverick|scout|kimi|qwen3-32b|gpt-oss/i.test(id)?0:/versatile|instant|llama|qwen/i.test(id)?1:2);
+   const sc=id=>(/qwen/i.test(id)?3:/llama-3\.3-70b/i.test(id)?-1:/70b|120b|405b|maverick|scout|kimi|gpt-oss/i.test(id)?0:/versatile|instant|llama/i.test(id)?1:2);
    ids.sort((a,b)=>sc(a)-sc(b));if(ids.length){_GM=ids.slice(0,6);return _GM}}
   else if(r.status==401||r.status==403){const x=new Error('badkey');throw x}}catch(e){if(e&&e.message=='badkey')throw e}
  return ['llama-3.3-70b-versatile','openai/gpt-oss-20b','llama-3.1-8b-instant'];

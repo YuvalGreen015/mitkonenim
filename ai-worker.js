@@ -1,4 +1,4 @@
-/* ZEXA - שרת מתכוננים (Cloudflare Worker) גרסה 6.4. אל תעלו את הקובץ הזה ל-GitHub: יש בו מפתחות סודיים. */
+/* ZEXA - שרת מתכוננים (Cloudflare Worker) גרסה 6.5. אל תעלו את הקובץ הזה ל-GitHub: יש בו מפתחות סודיים. */
 const GROQ_KEY="PASTE-YOUR-NEW-GROQ-KEY-HERE";
 const ALLOW="https://yuvalgreen015.github.io";
 const VAPID_PUB="BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR5tzV9dioUfur5Ebh0GIlhr2ZfTTF7VAHEblBmnJDqDLTTKb34";
@@ -72,7 +72,7 @@ export default{
    let msgs=[];try{msgs=JSON.parse(raw)}catch(e){}
    return J({msgs});
   }
-  return J({ok:true,name:"zexa",v:6.4});
+  return J({ok:true,name:"zexa",v:6.5});
  },
  async scheduled(event,env,ctx){ctx.waitUntil(runReminders(env))}
 };
@@ -158,7 +158,7 @@ async function getModels(){
   const r=await fetch("https://api.groq.com/openai/v1/models",{headers:{authorization:"Bearer "+GROQ_KEY},signal:ac.signal});clearTimeout(tm);
   if(r.ok){const j=await r.json();
    const ids=(j.data||[]).filter(m=>m.active!==false).map(m=>m.id).filter(id=>!/whisper|guard|tts|playai|orpheus|embed|distil|compound|safeguard|vision|prompt/i.test(id));
-   const sc=id=>/llama-3\.3-70b/i.test(id)?-1:/70b|120b|405b|maverick|scout|kimi|qwen3-32b|gpt-oss/i.test(id)?0:/versatile|instant|llama|qwen/i.test(id)?1:2;
+   const sc=id=>/qwen/i.test(id)?3:/llama-3\.3-70b/i.test(id)?-1:/70b|120b|405b|maverick|scout|kimi|gpt-oss/i.test(id)?0:/versatile|instant|llama/i.test(id)?1:2;
    ids.sort((a,b)=>sc(a)-sc(b));if(ids.length)return(_models=ids.slice(0,4));
   }
  }catch(e){}
