@@ -1,4 +1,4 @@
-/* ZEXA - שרת מתכוננים (Cloudflare Worker) גרסה 6.3. אל תעלו את הקובץ הזה ל-GitHub: יש בו מפתחות סודיים. */
+/* ZEXA - שרת מתכוננים (Cloudflare Worker) גרסה 6.6. אל תעלו את הקובץ הזה ל-GitHub: יש בו מפתחות סודיים. */
 const GROQ_KEY="PASTE-YOUR-NEW-GROQ-KEY-HERE";
 const ALLOW="https://yuvalgreen015.github.io";
 const VAPID_PUB="BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR5tzV9dioUfur5Ebh0GIlhr2ZfTTF7VAHEblBmnJDqDLTTKb34";
@@ -29,8 +29,9 @@ export default{
    const ps=Array.isArray(b.prompts)?b.prompts.filter(x=>typeof x==="string"&&x.length>20&&x.length<40000).slice(0,6):[];
    if(!ps.length)return J({error:"no prompts"},400);
    const id=crypto.randomUUID();
-   await env.KV.put("job:"+id,JSON.stringify({s:"work",t:Date.now()}),{expirationTtl:7200});
-   ctx.waitUntil(work(env,id,ps,b.sub));
+   const total=Math.max(0,Math.min(100,(+b.n||0)+(+b.no||0)));
+   await env.KV.put("job:"+id,JSON.stringify({s:"work",t:Date.now(),total,got:0}),{expirationTtl:7200});
+   ctx.waitUntil(work(env,id,ps,b.sub,total));
    return J({id});
   }
   if(req.method==="POST"&&url.pathname==="/ai"){
@@ -71,7 +72,7 @@ export default{
    let msgs=[];try{msgs=JSON.parse(raw)}catch(e){}
    return J({msgs});
   }
-  return J({ok:true,name:"zexa",v:6.3});
+  return J({ok:true,name:"zexa",v:6.6});
  },
  async scheduled(event,env,ctx){ctx.waitUntil(runReminders(env))}
 };
@@ -116,10 +117,11 @@ async function runReminders(env,nowMs,only){
  return sentCount;
 }
 
-async function work(env,id,prompts,sub){
+async function work(env,id,prompts,sub,total){
  let res;
- try{res=await generate(prompts)}catch(e){res={s:"error",why:String(e&&e.message||e).slice(0,300)}}
- try{await env.KV.put("job:"+id,JSON.stringify(res),{expirationTtl:7200})}catch(e){console.log("KV put failed",String(e))}
+ const onP=null;/* בלי כתיבות התקדמות: ל-KV מותרת כתיבה אחת בשנייה לאותו מפתח, וכתיבות מקבילות יכלו לאבד את התוצאה הסופית */
+ try{res=await generate(prompts,onP)}catch(e){res={s:"error",why:String(e&&e.message||e).slice(0,300)}}
+ for(let t=0;t<4;t++){try{await env.KV.put("job:"+id,JSON.stringify(res),{expirationTtl:7200});break}catch(e){console.log("KV put failed",String(e));await new Promise(z=>setTimeout(z,1100))}}
  console.log(JSON.stringify({job:id,state:res.s,cnt:res.cnt||0,why:res.why||""}));
  if(sub&&typeof sub.endpoint==="string"&&/^https:\/\//.test(sub.endpoint)){
   /* ההודעה נשמרת גם לפי המכשיר (לא רק לפי המבחן), כך שההתראה מגיעה בכל פעם גם אם האפליקציה לא זוכרת כלום */
@@ -137,10 +139,11 @@ async function work(env,id,prompts,sub){
  }
 }
 
-async function generate(prompts){
+async function generate(prompts,onP){
  if(!GROQ_KEY||/PASTE/.test(GROQ_KEY))throw new Error("לא הוכנס מפתח AI בשרת (שורה 2 בקוד השרת)");
  const end=Date.now()+WORK_MS,models=await getModels();
- const rs=await Promise.all(prompts.map(p=>ask(p,models,end)));
+ let got=0;
+ const rs=await Promise.all(prompts.map(async p=>{const r=await ask(p,models,end);if(r.text&&onP){got+=countQs(r.text);await onP(got)}return r}));
  const texts=[],errs=[];let cnt=0;
  for(const r of rs){if(r.text){const c=countQs(r.text);if(c){texts.push(r.text);cnt+=c}else errs.push("ה-AI החזיר תשובה בלי שאלות תקינות")}else errs.push(r.why||"שגיאה לא ידועה")}
  if(!cnt)return{s:"error",why:errs[0]||"ה-AI לא החזיר שאלות"};
@@ -155,7 +158,7 @@ async function getModels(){
   const r=await fetch("https://api.groq.com/openai/v1/models",{headers:{authorization:"Bearer "+GROQ_KEY},signal:ac.signal});clearTimeout(tm);
   if(r.ok){const j=await r.json();
    const ids=(j.data||[]).filter(m=>m.active!==false).map(m=>m.id).filter(id=>!/whisper|guard|tts|playai|orpheus|embed|distil|compound|safeguard|vision|prompt/i.test(id));
-   const sc=id=>/llama-3\.3-70b/i.test(id)?-1:/70b|120b|405b|maverick|scout|kimi|qwen3-32b|gpt-oss/i.test(id)?0:/versatile|instant|llama|qwen/i.test(id)?1:2;
+   const sc=id=>/qwen/i.test(id)?3:/llama-3\.3-70b/i.test(id)?-1:/70b|120b|405b|maverick|scout|kimi|gpt-oss/i.test(id)?0:/versatile|instant|llama/i.test(id)?1:2;
    ids.sort((a,b)=>sc(a)-sc(b));if(ids.length)return(_models=ids.slice(0,4));
   }
  }catch(e){}
