@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.85.8 | קוד עדכון V-MTAG-NAJZ -->
+<!-- מתכוננים | גרסה 4.85.9 | קוד עדכון V-GUQJ-R3ZT -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=4.85.8">
+<link rel="manifest" href="manifest.json?v=4.85.9">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -224,8 +224,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = window.AI_URL || "";   /* הכתובת מגיעה מ-ai.js */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-MTAG-NAJZ";   /* קוד העדכון של גרסה 4.85.8. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "4.85.8";
+window.UPDATE_CODE = "V-GUQJ-R3ZT";   /* קוד העדכון של גרסה 4.85.9. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.85.9";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1353,6 +1353,9 @@ async function gen(){
   }
   const a=await genBatches(text,n,no,topics,shortMat?total:0);
   if(window._genSubj&&SUBJ!==window._genSubj){T.loading=false;T.prog='';render();return}
+  {/* חותכים בדיוק למספר שביקשת (אמריקאיות ופתוחות לפי הבחירה) */
+   const mc=a.filter(x=>x.type!='open'),op=a.filter(x=>x.type=='open');let out=mc.slice(0,n).concat(op.slice(0,no));
+   if(out.length<total)out=out.concat(mc.slice(n).concat(op.slice(no)).slice(0,total-out.length));a=out}
   T.qs=shuffle(finalQs(a));saveTest(T.qs,'ai');T.i=0;T.score=0;T.pick=null;T.ans='';T.way='';T.skipped=0;T.fb=null;T.err='';
   if(a.length<total)toast('נוצרו '+a.length+' שאלות מתוך '+total+' (ה-AI לא הצליח ליצור שאלות תקינות ושונות נוספות). אפשר ללחוץ שוב על צור מבחן.');
  }catch(e){
@@ -1393,8 +1396,8 @@ function zxSplit(text,k){
  if(cur)out.push(cur);return out.length?out:[text];
 }
 async function zxStart(text,n,no){
- const total=n+no,k=Math.max(1,Math.min(6,Math.ceil(total/BATCH))),chunks=zxSplit(text,k),kk=chunks.length;
- const dist=x=>Array.from({length:kk},(_,i)=>Math.floor(x/kk)+(i<x%kk?1:0)),dm=dist(n?Math.ceil(n*1.3):0),dop=dist(no?Math.ceil(no*1.3):0);
+ const total=n+no,k=Math.max(1,Math.min(6,Math.ceil(total*1.8/12))),chunks=zxSplit(text,k),kk=chunks.length,OV=Math.max(1,Math.min(1.8,kk*14/total));/* מבקשים יותר שאלות ממה שצריך, כי חלק נפסלות (כפולות, לא תקינות) */
+ const dist=x=>Array.from({length:kk},(_,i)=>Math.floor(x/kk)+(i<x%kk?1:0)),dm=dist(n?Math.ceil(n*OV):0),dop=dist(no?Math.ceil(no*OV):0);
  const same=chunks.every(c=>c===chunks[0]);
  const prompts=chunks.map((c,i)=>(dm[i]||dop[i])?ONEPROMPT(c,dm[i],dop[i])+(same&&kk>1?'\nהתמקד בחלק '+(i+1)+' מתוך '+kk+' של החומר.':'')+(window._stG?'':NOREF):null).filter(Boolean);
  const sub=await zxSub();
@@ -1441,6 +1444,12 @@ async function zxFinish(v){
   }
   a=cleanQs(pool,H);
   if(a.length<total)a=cleanQs(pool,[]);/* שאלות שהופיעו במבחן קודם: עדיף לחזור עליהן מאשר להישאר בלי מבחן */
+  if(a.length<total){/* עדיין חסר: מחזירים שאלות שנפסלו רק כי הן דומות לאחרות (לא זהות) */
+   const key=x=>String(x.q).replace(/\s+/g,' ').trim(),seen=new Set(a.map(key));
+   for(const x of pool){if(a.length>=total+4)break;if(a.includes(x)||seen.has(key(x)))continue;
+    if(x.type!='open'){const ks=(x.options||[]).map(qKey);if(ks.some(z=>!z)||new Set(ks).size<ks.length)continue}
+    seen.add(key(x));a.push(x)}
+  }
   if(a.length<total){/* משלימים בטלפון רק אם חסרות שאלות, ולא יותר מ-25 שניות */
    const got=a.slice();
    try{a=await Promise.race([genBatches(text,n,no,null,0,got),new Promise((_,j)=>setTimeout(()=>j(new Error('slow')),25000))])}catch(e){if(e&&e.message=='cancel')throw e;if(!got.length)throw e;a=got}
