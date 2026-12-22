@@ -1,5 +1,5 @@
-/* ZEXA - שרת מתכוננים (Cloudflare Worker) גרסה 6.6. אל תעלו את הקובץ הזה ל-GitHub: יש בו מפתחות סודיים. */
-const GROQ_KEY="PASTE-YOUR-NEW-GROQ-KEY-HERE";
+/* ZEXA - שרת מתכוננים (Cloudflare Worker) גרסה 7.0. אל תעלו את הקובץ הזה ל-GitHub: יש בו מפתחות סודיים. */
+let GROQ_KEY="PASTE-YOUR-NEW-GROQ-KEY-HERE";/* או: בלי לערוך קוד, ב-Cloudflare: Settings > Variables and Secrets > Add > שם GROQ_KEY והערך הוא המפתח */
 const ALLOW="https://yuvalgreen015.github.io";
 const VAPID_PUB="BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR5tzV9dioUfur5Ebh0GIlhr2ZfTTF7VAHEblBmnJDqDLTTKb34";
 const VAPID_JWK={"kty": "EC", "crv": "P-256", "x": "hdbNf8HrnpCoI6-2AUlWngTyhkpAGTHIIupBHm3NX10", "y": "ioUfur5Ebh0GIlhr2ZfTTF7VAHEblBmnJDqDLTTKb34", "d": "lgKVY0W14tpxtne_-9iniJ2_JCiLVXCQBcs0OlhWss0"};
@@ -8,6 +8,7 @@ const WORK_MS=26000;
 
 export default{
  async fetch(req,env,ctx){
+  if(env&&typeof env.GROQ_KEY==="string"&&env.GROQ_KEY.length>10)GROQ_KEY=env.GROQ_KEY.trim();
   const url=new URL(req.url),origin=req.headers.get("Origin")||"";
   const cors={"Access-Control-Allow-Origin":ALLOW,"Access-Control-Allow-Methods":"GET,POST,OPTIONS","Access-Control-Allow-Headers":"content-type","Access-Control-Max-Age":"86400","Vary":"Origin","Cache-Control":"no-store"};
   const J=(o,st)=>new Response(JSON.stringify(o),{status:st||200,headers:Object.assign({},cors,{"content-type":"application/json; charset=utf-8"})});
@@ -33,6 +34,18 @@ export default{
    await env.KV.put("job:"+id,JSON.stringify({s:"work",t:Date.now(),total,got:0}),{expirationTtl:7200});
    ctx.waitUntil(work(env,id,ps,b.sub,total));
    return J({id});
+  }
+  if(req.method==="GET"&&url.pathname==="/diag"){
+   /* בדיקה לעין: פותחים את הכתובת הזאת בדפדפן. לא מציג שום מפתח */
+   const o={v:7.0,kv:!!env.KV,key:(!GROQ_KEY||/PASTE/.test(GROQ_KEY))?"MISSING (line 2 not filled)":"set, "+GROQ_KEY.length+" chars, starts "+GROQ_KEY.slice(0,4)};
+   if(o.key.startsWith("set")){
+    try{const r=await fetch("https://api.groq.com/openai/v1/models",{headers:{authorization:"Bearer "+GROQ_KEY}});o.groqModels=r.status;
+     if(r.ok){const j=await r.json();o.models=(j.data||[]).map(m=>m.id).slice(0,40)}else o.groqBody=(await r.text()).replace(/\s+/g," ").slice(0,160)}catch(e){o.groqModels="fetch failed: "+String(e&&e.message||e).slice(0,100)}
+    for(const m of (await getModels()).slice(0,3)){
+     try{const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+GROQ_KEY},body:JSON.stringify(Object.assign({model:m,max_tokens:200,messages:[{role:"user",content:"החזר JSON בלבד: [{\"ok\":true}]"}]},/gpt-oss/.test(m)?{reasoning_effort:"low"}:{}))});
+      const t=await r.text();(o.chat=o.chat||{})[m]=r.status+" "+t.replace(/\s+/g," ").slice(0,110)}catch(e){(o.chat=o.chat||{})[m]="fetch failed"}}
+   }
+   return J(o);
   }
   if(req.method==="POST"&&url.pathname==="/ai"){
    if(origin!==ALLOW)return J({error:"origin"},403);
@@ -72,9 +85,9 @@ export default{
    let msgs=[];try{msgs=JSON.parse(raw)}catch(e){}
    return J({msgs});
   }
-  return J({ok:true,name:"zexa",v:6.6});
+  return J({ok:true,name:"zexa",v:7.0});
  },
- async scheduled(event,env,ctx){ctx.waitUntil(runReminders(env))}
+ async scheduled(event,env,ctx){if(env&&typeof env.GROQ_KEY==="string"&&env.GROQ_KEY.length>10)GROQ_KEY=env.GROQ_KEY.trim();ctx.waitUntil(runReminders(env))}
 };
 
 const REM=[7,6,5,1,0];
@@ -143,7 +156,9 @@ async function generate(prompts,onP){
  if(!GROQ_KEY||/PASTE/.test(GROQ_KEY))throw new Error("לא הוכנס מפתח AI בשרת (שורה 2 בקוד השרת)");
  const end=Date.now()+WORK_MS,models=await getModels();
  let got=0;
- const rs=await Promise.all(prompts.map(async p=>{const r=await ask(p,models,end);if(r.text&&onP){got+=countQs(r.text);await onP(got)}return r}));
+ const rs=new Array(prompts.length);let nx=0;/* רק 2 בקשות במקביל: המכסה החינמית של Groq היא קטנה (טוקנים לדקה) ובקשות רבות במקביל נדחות */
+ const lane=async()=>{while(nx<prompts.length){const i=nx++;const r=await ask(prompts[i],models,end);rs[i]=r;if(r.text&&onP){got+=countQs(r.text);await onP(got)}}};
+ await Promise.all([lane(),lane()]);
  const texts=[],errs=[];let cnt=0;
  for(const r of rs){if(r.text){const c=countQs(r.text);if(c){texts.push(r.text);cnt+=c}else errs.push("ה-AI החזיר תשובה בלי שאלות תקינות")}else errs.push(r.why||"שגיאה לא ידועה")}
  if(!cnt)return{s:"error",why:errs[0]||"ה-AI לא החזיר שאלות"};
@@ -175,12 +190,13 @@ async function ask(prompt,models,end,raw){
    try{
     const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),Math.min(left,22000));
     r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",signal:ac.signal,headers:{"content-type":"application/json",authorization:"Bearer "+GROQ_KEY},
-     body:JSON.stringify(Object.assign({model,temperature:0.6,max_tokens:4000,messages:[{role:"system",content:"החזר JSON תקין בלבד, בלי הסברים ובלי גדרות קוד."},{role:"user",content:pr}]},/gpt-oss/.test(model)?{reasoning_effort:"low"}:{}))});
+     body:JSON.stringify(Object.assign({model,temperature:0.6,max_tokens:5000,messages:[{role:"system",content:"החזר JSON תקין בלבד, בלי הסברים ובלי גדרות קוד."},{role:"user",content:pr}]},/gpt-oss/.test(model)?{reasoning_effort:"low"}:{}))});
     clearTimeout(tm);
    }catch(e){why=model+" לא ענה בזמן";break}
    if(r.status===401||r.status===403)return{why:"מפתח ה-AI בשרת לא תקין (Invalid API Key). יש להחליף את המפתח בשורה 2 בקוד השרת"};
    if(r.status===429){
     why="מכסת ה-AI מלאה כרגע ("+model+")";
+    if(models.indexOf(model)<models.length-1)break;/* יש מודל אחר עם מכסה משלו: עוברים אליו מיד */
     const ra=Math.min(parseFloat(r.headers.get("retry-after"))||2,8);
     if(Date.now()+ra*1000+4000>end)break;
     await new Promise(z=>setTimeout(z,ra*1000));continue;
@@ -189,12 +205,25 @@ async function ask(prompt,models,end,raw){
    let j;try{j=await r.json()}catch(e){why=model+" תשובה לא קריאה";break}
    const text=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||"";
    if(raw?text.trim():countQs(text))return{text};
+   if(!raw){const fx=repairJson(text);if(fx&&countQs(fx))return{text:fx}}/* תשובה שנחתכה באמצע: שומרים את השאלות השלמות */
    why=model+" החזיר תשובה בלי שאלות תקינות";break;
   }
  }
  return{why:why||"ה-AI לא ענה"};
 }
 
+/* אם ה-AI נחתך באמצע, מחזיר מערך של כל האובייקטים השלמים שהספיק לכתוב */
+function repairJson(text){
+ const s=String(text||"").replace(/```(?:json)?/gi,""),a=s.indexOf("[");if(a<0)return "";
+ const out=[];let d=0,q=false,esc=false,st=-1;
+ for(let i=a+1;i<s.length;i++){const c=s[i];
+  if(q){if(esc)esc=false;else if(c==="\\")esc=true;else if(c==='"')q=false;continue}
+  if(c==='"'){q=true;continue}
+  if(c==="{"){if(d===0)st=i;d++}
+  else if(c==="}"){d--;if(d===0&&st>=0){out.push(s.slice(st,i+1));st=-1}}
+ }
+ return out.length?"["+out.join(",")+"]":"";
+}
 function countQs(text){
  let v=null,s=String(text||"").replace(/```(?:json)?/gi,"").trim();
  try{v=JSON.parse(s)}catch(e){const a=s.indexOf("["),z=s.lastIndexOf("]");if(a>=0&&z>a){try{v=JSON.parse(s.slice(a,z+1))}catch(e2){}}}
