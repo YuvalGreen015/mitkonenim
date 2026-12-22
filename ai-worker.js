@@ -1,4 +1,4 @@
-/* ZEXA - שרת מתכוננים (Cloudflare Worker) גרסה 6.5. אל תעלו את הקובץ הזה ל-GitHub: יש בו מפתחות סודיים. */
+/* ZEXA - שרת מתכוננים (Cloudflare Worker) גרסה 6.8. אל תעלו את הקובץ הזה ל-GitHub: יש בו מפתחות סודיים. */
 const GROQ_KEY="PASTE-YOUR-NEW-GROQ-KEY-HERE";
 const ALLOW="https://yuvalgreen015.github.io";
 const VAPID_PUB="BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR5tzV9dioUfur5Ebh0GIlhr2ZfTTF7VAHEblBmnJDqDLTTKb34";
@@ -33,6 +33,18 @@ export default{
    await env.KV.put("job:"+id,JSON.stringify({s:"work",t:Date.now(),total,got:0}),{expirationTtl:7200});
    ctx.waitUntil(work(env,id,ps,b.sub,total));
    return J({id});
+  }
+  if(req.method==="GET"&&url.pathname==="/diag"){
+   /* בדיקה לעין: פותחים את הכתובת הזאת בדפדפן. לא מציג שום מפתח */
+   const o={v:6.8,kv:!!env.KV,key:(!GROQ_KEY||/PASTE/.test(GROQ_KEY))?"MISSING (line 2 not filled)":"set, "+GROQ_KEY.length+" chars, starts "+GROQ_KEY.slice(0,4)};
+   if(o.key.startsWith("set")){
+    try{const r=await fetch("https://api.groq.com/openai/v1/models",{headers:{authorization:"Bearer "+GROQ_KEY}});o.groqModels=r.status;
+     if(r.ok){const j=await r.json();o.models=(j.data||[]).map(m=>m.id).slice(0,40)}else o.groqBody=(await r.text()).replace(/\s+/g," ").slice(0,160)}catch(e){o.groqModels="fetch failed: "+String(e&&e.message||e).slice(0,100)}
+    for(const m of (await getModels()).slice(0,3)){
+     try{const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+GROQ_KEY},body:JSON.stringify(Object.assign({model:m,max_tokens:200,messages:[{role:"user",content:"החזר JSON בלבד: [{\"ok\":true}]"}]},/gpt-oss/.test(m)?{reasoning_effort:"low"}:{}))});
+      const t=await r.text();(o.chat=o.chat||{})[m]=r.status+" "+t.replace(/\s+/g," ").slice(0,110)}catch(e){(o.chat=o.chat||{})[m]="fetch failed"}}
+   }
+   return J(o);
   }
   if(req.method==="POST"&&url.pathname==="/ai"){
    if(origin!==ALLOW)return J({error:"origin"},403);
@@ -72,7 +84,7 @@ export default{
    let msgs=[];try{msgs=JSON.parse(raw)}catch(e){}
    return J({msgs});
   }
-  return J({ok:true,name:"zexa",v:6.5});
+  return J({ok:true,name:"zexa",v:6.8});
  },
  async scheduled(event,env,ctx){ctx.waitUntil(runReminders(env))}
 };
@@ -119,9 +131,9 @@ async function runReminders(env,nowMs,only){
 
 async function work(env,id,prompts,sub,total){
  let res;
- const onP=async c=>{try{await env.KV.put("job:"+id,JSON.stringify({s:"work",t:Date.now(),total,got:total?Math.min(c,total):c}),{expirationTtl:7200})}catch(e){}};
+ const onP=null;/* בלי כתיבות התקדמות: ל-KV מותרת כתיבה אחת בשנייה לאותו מפתח, וכתיבות מקבילות יכלו לאבד את התוצאה הסופית */
  try{res=await generate(prompts,onP)}catch(e){res={s:"error",why:String(e&&e.message||e).slice(0,300)}}
- try{await env.KV.put("job:"+id,JSON.stringify(res),{expirationTtl:7200})}catch(e){console.log("KV put failed",String(e))}
+ for(let t=0;t<4;t++){try{await env.KV.put("job:"+id,JSON.stringify(res),{expirationTtl:7200});break}catch(e){console.log("KV put failed",String(e));await new Promise(z=>setTimeout(z,1100))}}
  console.log(JSON.stringify({job:id,state:res.s,cnt:res.cnt||0,why:res.why||""}));
  if(sub&&typeof sub.endpoint==="string"&&/^https:\/\//.test(sub.endpoint)){
   /* ההודעה נשמרת גם לפי המכשיר (לא רק לפי המבחן), כך שההתראה מגיעה בכל פעם גם אם האפליקציה לא זוכרת כלום */
@@ -175,7 +187,7 @@ async function ask(prompt,models,end,raw){
    try{
     const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),Math.min(left,22000));
     r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",signal:ac.signal,headers:{"content-type":"application/json",authorization:"Bearer "+GROQ_KEY},
-     body:JSON.stringify(Object.assign({model,temperature:0.6,max_tokens:4000,messages:[{role:"system",content:"החזר JSON תקין בלבד, בלי הסברים ובלי גדרות קוד."},{role:"user",content:pr}]},/gpt-oss/.test(model)?{reasoning_effort:"low"}:{}))});
+     body:JSON.stringify(Object.assign({model,temperature:0.6,max_tokens:7000,messages:[{role:"system",content:"החזר JSON תקין בלבד, בלי הסברים ובלי גדרות קוד."},{role:"user",content:pr}]},/gpt-oss/.test(model)?{reasoning_effort:"low"}:{}))});
     clearTimeout(tm);
    }catch(e){why=model+" לא ענה בזמן";break}
    if(r.status===401||r.status===403)return{why:"מפתח ה-AI בשרת לא תקין (Invalid API Key). יש להחליף את המפתח בשורה 2 בקוד השרת"};
@@ -189,12 +201,25 @@ async function ask(prompt,models,end,raw){
    let j;try{j=await r.json()}catch(e){why=model+" תשובה לא קריאה";break}
    const text=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||"";
    if(raw?text.trim():countQs(text))return{text};
+   if(!raw){const fx=repairJson(text);if(fx&&countQs(fx))return{text:fx}}/* תשובה שנחתכה באמצע: שומרים את השאלות השלמות */
    why=model+" החזיר תשובה בלי שאלות תקינות";break;
   }
  }
  return{why:why||"ה-AI לא ענה"};
 }
 
+/* אם ה-AI נחתך באמצע, מחזיר מערך של כל האובייקטים השלמים שהספיק לכתוב */
+function repairJson(text){
+ const s=String(text||"").replace(/```(?:json)?/gi,""),a=s.indexOf("[");if(a<0)return "";
+ const out=[];let d=0,q=false,esc=false,st=-1;
+ for(let i=a+1;i<s.length;i++){const c=s[i];
+  if(q){if(esc)esc=false;else if(c==="\\")esc=true;else if(c==='"')q=false;continue}
+  if(c==='"'){q=true;continue}
+  if(c==="{"){if(d===0)st=i;d++}
+  else if(c==="}"){d--;if(d===0&&st>=0){out.push(s.slice(st,i+1));st=-1}}
+ }
+ return out.length?"["+out.join(",")+"]":"";
+}
 function countQs(text){
  let v=null,s=String(text||"").replace(/```(?:json)?/gi,"").trim();
  try{v=JSON.parse(s)}catch(e){const a=s.indexOf("["),z=s.lastIndexOf("]");if(a>=0&&z>a){try{v=JSON.parse(s.slice(a,z+1))}catch(e2){}}}
