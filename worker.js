@@ -1,4 +1,4 @@
-/* ZEXA - שרת מתכוננים (Cloudflare Worker) גרסה 7.0. אל תעלו את הקובץ הזה ל-GitHub: יש בו מפתחות סודיים. */
+/* ZEXA - שרת מתכוננים (Cloudflare Worker) גרסה 7.1. אל תעלו את הקובץ הזה ל-GitHub: יש בו מפתחות סודיים. */
 let GROQ_KEY="PASTE-YOUR-NEW-GROQ-KEY-HERE";/* או: בלי לערוך קוד, ב-Cloudflare: Settings > Variables and Secrets > Add > שם GROQ_KEY והערך הוא המפתח */
 const ALLOW="https://yuvalgreen015.github.io";
 const VAPID_PUB="BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR5tzV9dioUfur5Ebh0GIlhr2ZfTTF7VAHEblBmnJDqDLTTKb34";
@@ -37,7 +37,7 @@ export default{
   }
   if(req.method==="GET"&&url.pathname==="/diag"){
    /* בדיקה לעין: פותחים את הכתובת הזאת בדפדפן. לא מציג שום מפתח */
-   const o={v:7.0,kv:!!env.KV,key:(!GROQ_KEY||/PASTE/.test(GROQ_KEY))?"MISSING (line 2 not filled)":"set, "+GROQ_KEY.length+" chars, starts "+GROQ_KEY.slice(0,4)};
+   const o={v:7.1,kv:!!env.KV,key:(!GROQ_KEY||/PASTE/.test(GROQ_KEY))?"MISSING (line 2 not filled)":"set, "+GROQ_KEY.length+" chars, starts "+GROQ_KEY.slice(0,4)};
    if(o.key.startsWith("set")){
     try{const r=await fetch("https://api.groq.com/openai/v1/models",{headers:{authorization:"Bearer "+GROQ_KEY}});o.groqModels=r.status;
      if(r.ok){const j=await r.json();o.models=(j.data||[]).map(m=>m.id).slice(0,40)}else o.groqBody=(await r.text()).replace(/\s+/g," ").slice(0,160)}catch(e){o.groqModels="fetch failed: "+String(e&&e.message||e).slice(0,100)}
@@ -85,7 +85,7 @@ export default{
    let msgs=[];try{msgs=JSON.parse(raw)}catch(e){}
    return J({msgs});
   }
-  return J({ok:true,name:"zexa",v:7.0});
+  return J({ok:true,name:"zexa",v:7.1});
  },
  async scheduled(event,env,ctx){if(env&&typeof env.GROQ_KEY==="string"&&env.GROQ_KEY.length>10)GROQ_KEY=env.GROQ_KEY.trim();ctx.waitUntil(runReminders(env))}
 };
@@ -205,6 +205,7 @@ async function ask(prompt,models,end,raw){
    let j;try{j=await r.json()}catch(e){why=model+" תשובה לא קריאה";break}
    const text=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||"";
    if(raw?text.trim():countQs(text))return{text};
+   if(!raw&&/&(quot|#34|#x22);/i.test(text)){const dc=text.replace(/&quot;|&#34;|&#x22;/gi,'"').replace(/&amp;/g,"&");if(countQs(dc))return{text:dc};const fd=repairJson(dc);if(fd&&countQs(fd))return{text:fd}}/* gpt-oss לפעמים כותב &quot; במקום גרשיים */
    if(!raw){const fx=repairJson(text);if(fx&&countQs(fx))return{text:fx}}/* תשובה שנחתכה באמצע: שומרים את השאלות השלמות */
    why=model+" החזיר תשובה בלי שאלות תקינות";break;
   }
