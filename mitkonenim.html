@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.87.0 | קוד עדכון V-4F6F-F4YK -->
+<!-- מתכוננים | גרסה 4.87.1 | קוד עדכון V-9NVQ-EN48 -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=4.87.0">
+<link rel="manifest" href="manifest.json?v=4.87.1">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -224,8 +224,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = window.AI_URL || "";   /* הכתובת מגיעה מ-ai.js */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-4F6F-F4YK";   /* קוד העדכון של גרסה 4.87.0. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "4.87.0";
+window.UPDATE_CODE = "V-9NVQ-EN48";   /* קוד העדכון של גרסה 4.87.1. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.87.1";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1471,7 +1471,12 @@ async function zxFinish(v){
     seen.add(key(x));a.push(x)}
   }
   window._zxWhy2='';
-  if(!a.length&&v.s=='error')throw new Error(v.why||'שגיאת AI');
+  if(!a.length&&v.s=='error'){/* השרת נכשל (למשל מפתח לא תקין). אם יש מפתח ב-ai.js, מנסים ישירות מהטלפון לפני שנכשלים */
+   let ok=false;
+   if(getKey()){try{T.prog='השרת לא זמין, מנסה דרך הטלפון…';try{render()}catch(e){}
+    a=await Promise.race([genBatches(text,n,no,null,0,[]),new Promise((_,j)=>setTimeout(()=>j(new Error('slow')),90000))]);ok=a.length>0}catch(e){a=[]}}
+   if(!ok)throw new Error(v.why||'שגיאת AI');
+  }
   if(a.length<total){/* חסרות שאלות: מבקשים עוד מהשרת, עד 6 סבבים, ומראים כמה כבר יש */
    let zWhy='',dry=0;
    for(let rd=0;rd<6&&a.length<total&&dry<2;rd++){
