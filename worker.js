@@ -1,4 +1,4 @@
-/* ZEXA - שרת מתכוננים (Cloudflare Worker) גרסה 7.2. אל תעלו את הקובץ הזה ל-GitHub: יש בו מפתחות סודיים. */
+/* ZEXA - שרת מתכוננים (Cloudflare Worker) גרסה 7.3. אל תעלו את הקובץ הזה ל-GitHub: יש בו מפתחות סודיים. */
 let GROQ_KEY="PASTE-YOUR-NEW-GROQ-KEY-HERE";/* או: בלי לערוך קוד, ב-Cloudflare: Settings > Variables and Secrets > Add > שם GROQ_KEY והערך הוא המפתח */
 const ALLOW="https://yuvalgreen015.github.io";
 const VAPID_PUB="BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR5tzV9dioUfur5Ebh0GIlhr2ZfTTF7VAHEblBmnJDqDLTTKb34";
@@ -37,7 +37,7 @@ export default{
   }
   if(req.method==="GET"&&url.pathname==="/diag"){
    /* בדיקה לעין: פותחים את הכתובת הזאת בדפדפן. לא מציג שום מפתח */
-   const o={v:7.2,kv:!!env.KV,key:(!GROQ_KEY||/PASTE/.test(GROQ_KEY))?"MISSING (line 2 not filled)":"set, "+GROQ_KEY.length+" chars, starts "+GROQ_KEY.slice(0,4)};
+   const o={v:7.3,kv:!!env.KV,key:(!GROQ_KEY||/PASTE/.test(GROQ_KEY))?"MISSING (line 2 not filled)":"set, "+GROQ_KEY.length+" chars, starts "+GROQ_KEY.slice(0,4)};
    if(o.key.startsWith("set")){
     try{const r=await fetch("https://api.groq.com/openai/v1/models",{headers:{authorization:"Bearer "+GROQ_KEY}});o.groqModels=r.status;
      if(r.ok){const j=await r.json();o.models=(j.data||[]).map(m=>m.id).slice(0,40)}else o.groqBody=(await r.text()).replace(/\s+/g," ").slice(0,160)}catch(e){o.groqModels="fetch failed: "+String(e&&e.message||e).slice(0,100)}
@@ -85,7 +85,7 @@ export default{
    let msgs=[];try{msgs=JSON.parse(raw)}catch(e){}
    return J({msgs});
   }
-  return J({ok:true,name:"zexa",v:7.2});
+  return J({ok:true,name:"zexa",v:7.3});
  },
  async scheduled(event,env,ctx){if(env&&typeof env.GROQ_KEY==="string"&&env.GROQ_KEY.length>10)GROQ_KEY=env.GROQ_KEY.trim();ctx.waitUntil(runReminders(env))}
 };
@@ -156,9 +156,9 @@ async function generate(prompts,onP){
  if(!GROQ_KEY||/PASTE/.test(GROQ_KEY))throw new Error("לא הוכנס מפתח AI בשרת (שורה 2 בקוד השרת)");
  const end=Date.now()+WORK_MS,models=await getModels();
  let got=0;
- const rs=new Array(prompts.length);let nx=0;/* רק 2 בקשות במקביל: המכסה החינמית של Groq היא קטנה (טוקנים לדקה) ובקשות רבות במקביל נדחות */
+ const rs=new Array(prompts.length);let nx=0;/* רק 3 בקשות במקביל: המכסה החינמית של Groq היא קטנה (טוקנים לדקה) ובקשות רבות במקביל נדחות */
  const lane=async()=>{while(nx<prompts.length){const i=nx++;const r=await ask(prompts[i],models,end);rs[i]=r;if(r.text&&onP){got+=countQs(r.text);await onP(got)}}};
- await Promise.all([lane(),lane()]);
+ await Promise.all([lane(),lane(),lane()]);
  const texts=[],errs=[];let cnt=0;
  for(const r of rs){if(r.text){const c=countQs(r.text);if(c){texts.push(r.text);cnt+=c}else errs.push("ה-AI החזיר תשובה בלי שאלות תקינות")}else errs.push(r.why||"שגיאה לא ידועה")}
  if(!cnt)return{s:"error",why:errs[0]||"ה-AI לא החזיר שאלות"};

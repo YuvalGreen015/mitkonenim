@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.86.0 | קוד עדכון V-4TMP-R7EX -->
+<!-- מתכוננים | גרסה 4.87.0 | קוד עדכון V-4F6F-F4YK -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=4.86.0">
+<link rel="manifest" href="manifest.json?v=4.87.0">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -224,8 +224,8 @@ select option{color:#14213d;background:#fff}
 window.AI_URL = window.AI_URL || "";   /* הכתובת מגיעה מ-ai.js */
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-4TMP-R7EX";   /* קוד העדכון של גרסה 4.86.0. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "4.86.0";
+window.UPDATE_CODE = "V-4F6F-F4YK";   /* קוד העדכון של גרסה 4.87.0. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.87.0";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1397,7 +1397,7 @@ function zxSplit(text,k){
  if(cur)out.push(cur);return out.length?out:[text];
 }
 function zxPrompts(text,n,no){
- const total=n+no,k=Math.max(1,Math.min(6,Math.ceil(total*1.8/12))),chunks=zxSplit(text,k),kk=chunks.length,OV=Math.max(1,Math.min(1.8,kk*14/total));/* מבקשים יותר שאלות ממה שצריך, כי חלק נפסלות (כפולות, לא תקינות) */
+ const total=n+no,k=Math.max(1,Math.min(6,Math.ceil(total*1.5/9))),chunks=zxSplit(text,k),kk=chunks.length,OV=Math.max(1,Math.min(1.5,kk*14/total));/* מבקשים יותר שאלות ממה שצריך, כי חלק נפסלות (כפולות, לא תקינות) */
  const dist=x=>Array.from({length:kk},(_,i)=>Math.floor(x/kk)+(i<x%kk?1:0)),dm=dist(n?Math.ceil(n*OV):0),dop=dist(no?Math.ceil(no*OV):0);
  const same=chunks.every(c=>c===chunks[0]);
  const prompts=chunks.map((c,i)=>(dm[i]||dop[i])?ONEPROMPT(c,dm[i],dop[i])+(same&&kk>1?'\nהתמקד בחלק '+(i+1)+' מתוך '+kk+' של החומר.':'')+(window._stG?'':NOREF):null).filter(Boolean);
@@ -1422,7 +1422,7 @@ async function zxMore(text,n,no){
  const j=await r.json();if(!j.id)throw new Error('אין מזהה');
  const t0=Date.now();
  while(Date.now()-t0<100000){
-  await new Promise(z=>setTimeout(z,3000));
+  await new Promise(z=>setTimeout(z,2000));
   let v;try{const q=await fetchT(window.ZEXA_URL+'/job/'+j.id,{},15000);if(q.status==404)throw new Error('לא נמצא');v=await q.json()}catch(e){continue}
   if(v.s=='error')throw new Error(v.why||'שגיאת AI');
   if(v.s=='done'){let pool=[];for(const t of (v.texts||[])){let x;try{x=jparse(t)}catch(e){continue}pool=pool.concat(normQs(x).filter(okQ))}return pool}
@@ -1443,7 +1443,7 @@ function zxPoll(){
    if(v.s=='done'||v.s=='error'){window._zxP=null;await zxFinish(v);return}
   }catch(e){}
   if(Date.now()-j.t>12*60000)return bad('השרת לא ענה. לחץ שוב על צור מבחן.');
-  _zxT=setTimeout(tick,4000);
+  _zxT=setTimeout(tick,2000);
  };
  tick();
 }
@@ -1470,35 +1470,27 @@ async function zxFinish(v){
     if(x.type!='open'){const ks=(x.options||[]).map(qKey);if(ks.some(z=>!z)||new Set(ks).size<ks.length)continue}
     seen.add(key(x));a.push(x)}
   }
-  if(a.length<total){/* חסרות שאלות: מבקשים עוד מהשרת, עד 4 סבבים, ומראים כמה כבר יש */
-   let lastE=null;
-   for(let rd=0;rd<4&&a.length<total;rd++){
+  window._zxWhy2='';
+  if(!a.length&&v.s=='error')throw new Error(v.why||'שגיאת AI');
+  if(a.length<total){/* חסרות שאלות: מבקשים עוד מהשרת, עד 6 סבבים, ומראים כמה כבר יש */
+   let zWhy='',dry=0;
+   for(let rd=0;rd<6&&a.length<total&&dry<2;rd++){
     const hm=a.filter(x=>x.type!='open').length,ho=a.length-hm;
     window._zxP={got:a.length,total};T.prog='יוצר עוד שאלות… '+a.length+' מתוך '+total;try{render()}catch(e){}
     try{const p2=await zxMore(text,Math.max(0,n-hm),Math.max(0,no-ho));
-     let add=cleanQs(p2,a.concat(H));if(!add.length)add=cleanQs(p2,a);a=a.concat(add)}
-    catch(e){lastE=e;try{S.zxWhy=String(e&&e.message||e).slice(0,160)}catch(x){}break}
+     let add=cleanQs(p2,a.concat(H));if(!add.length)add=cleanQs(p2,a);if(add.length)dry=0;else dry++;a=a.concat(add)}
+    catch(e){zWhy=String(e&&e.message||e).slice(0,160);break}
    }
+   if(a.length<total)window._zxWhy2=zWhy;
   }
-  if(a.length<total){/* מוצא אחרון: בקשה ישירה מהטלפון, עד דקה */
-   const got=a.slice();
-   try{a=await Promise.race([genBatches(text,n,no,null,0,got),new Promise((_,j)=>setTimeout(()=>j(new Error('slow')),60000))])}catch(e){if(e&&e.message=='cancel')throw e;a=got}
-  }
-  }
-  if(!a.length)throw new Error(S.zxWhy||'ה-AI לא החזיר שאלות');
-  let padded=0;
-  if(a.length<total){/* ה-AI לא הצליח ליצור מספיק: משלימים מהחומר בלי AI, כדי שיהיה בדיוק המספר שביקשת */
-   try{const hm=a.filter(x=>x.type!='open').length,ho=a.length-hm,lr=cleanQs(localTest(text,Math.max(0,n-hm),Math.max(0,no-ho)),a);
-    for(const x of lr){if(a.length>=total)break;a.push(x);padded++}}catch(e){}
+  if(a.length<total)throw new Error('נוצרו רק '+a.length+' שאלות מתוך '+total+(window._zxWhy2?' ('+window._zxWhy2+')':''));
   }
   {/* חותכים בדיוק למספר שביקשת (אמריקאיות ופתוחות לפי הבחירה) */
    const mc=a.filter(x=>x.type!='open'),op=a.filter(x=>x.type=='open');let out=mc.slice(0,n).concat(op.slice(0,no));
    if(out.length<total)out=out.concat(mc.slice(n).concat(op.slice(no)).slice(0,total-out.length));a=out}
   window._zxP=null;
   T.qs=shuffle(finalQs(a));saveTest(T.qs,'ai');T.i=0;T.score=0;T.pick=null;T.ans='';T.way='';T.skipped=0;T.fb=null;T.err='';T.prog='';
-  if(padded)toast('ה-AI יצר '+(a.length-padded)+' שאלות. עוד '+padded+' שאלות בסיסיות נוצרו מהחומר בלי AI, כדי שיהיו '+a.length+' כמו שביקשת.',9000);
-  else if(a.length<total)toast('נוצרו '+a.length+' שאלות מתוך '+total+'. אפשר ללחוץ שוב על צור מבחן.');
- }catch(e){T.prog='';useLocal(text,n,no,e);return}
+ }catch(e){T.prog='';window._zxP=null;T.loading=false;T.qs=[];T.err='❌ המבחן לא נוצר. '+String((e&&e.message)||e).slice(0,200)+' אפשר ללחוץ שוב על צור מבחן.';render();return}
  T.loading=false;render();
 }
 /* משאיר את האפליקציה "חיה" ברקע בזמן יצירת מבחן: שמע שקט + הודעת מדיה */
@@ -1514,6 +1506,7 @@ function keepOn(){try{
 function keepOff(){try{clearInterval(_kI);if(_kA)_kA.pause();if(navigator.mediaSession)navigator.mediaSession.metadata=null}catch(e){}}
 function testPing(){keepOff();try{if(document.hidden&&Notification.permission==='granted'){showNote('מתכוננים',{body:T.qs&&T.qs.length?'המבחן שלך מוכן ✅ ('+T.qs.length+' שאלות). לחץ כדי להתחיל.':'לא הצלחתי ליצור את המבחן. חזור לאפליקציה ונסה שוב.',tag:'test-ready',icon:IMG['icon-192.png'],lang:'he',dir:'rtl'}).catch(e=>bugAdd('התראת מבחן לא נשלחה: '+((e&&e.message)||'?')))}}catch(e){}}
 function useLocal(text,n,no,e){
+ if(window.ZEXA_URL&&!(e&&e.message=='local')){T.err='❌ המבחן לא נוצר. '+aiErr(e)+((e&&e.detail)?' ('+String(e.detail).slice(0,120)+')':'')+' אפשר ללחוץ שוב על צור מבחן.';T.loading=false;render();return}
  if(window._cG){T.err=aiErr(e);T.loading=false;render();return}
  if(e&&!e.detail&&window.LASTRAW)e.detail='תשובת AI: '+window.LASTRAW;
  const total=n+no;
