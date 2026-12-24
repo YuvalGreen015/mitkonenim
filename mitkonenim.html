@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.87.2 | קוד עדכון V-7RDC-4H2T -->
+<!-- מתכוננים | גרסה 4.87.3 | קוד עדכון V-VC2K-D7HQ -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=4.87.2">
+<link rel="manifest" href="manifest.json?v=4.87.3">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -221,11 +221,14 @@ select option{color:#14213d;background:#fff}
 <script src="images.js"></script>
 <script>
 /* ---- מתכוננים: ספירה ב-Firebase. ההגדרה של Firebase נכנסת רק בשורה FB_CONFIG למטה. ---- */
-window.AI_URL = window.AI_URL || "";   /* הכתובת מגיעה מ-ai.js */
+/* כתובת השרת (Cloudflare worker בשם zexa) בתוך הקובץ עצמו. אם ai.js מגדיר כתובת אחרת, היא מנצחת */
+window.ZEXA_URL = window.ZEXA_URL || "https://zexa.yuval-green015.workers.dev";
+window.ZEXA_VAPID = window.ZEXA_VAPID || "BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR5tzV9dioUfur5Ebh0GIlhr2ZfTTF7VAHEblBmnJDqDLTTKb34";
+window.AI_URL = window.AI_URL || (window.ZEXA_URL + "/ai");
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-7RDC-4H2T";   /* קוד העדכון של גרסה 4.87.2. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "4.87.2";
+window.UPDATE_CODE = "V-VC2K-D7HQ";   /* קוד העדכון של גרסה 4.87.3. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.87.3";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
