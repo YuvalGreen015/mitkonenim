@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.87.9 | קוד עדכון V-MH5A-EXNJ -->
+<!-- מתכוננים | גרסה 4.87.10 | קוד עדכון V-B2BT-T3CG -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=4.87.9">
+<link rel="manifest" href="manifest.json?v=4.87.10">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -227,8 +227,8 @@ window.ZEXA_VAPID = window.ZEXA_VAPID || "BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR
 window.AI_URL = window.AI_URL || (window.ZEXA_URL + "/ai");
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-MH5A-EXNJ";   /* קוד העדכון של גרסה 4.87.9. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "4.87.9";
+window.UPDATE_CODE = "V-B2BT-T3CG";   /* קוד העדכון של גרסה 4.87.10. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.87.10";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -2631,6 +2631,7 @@ function homeView(){
  +tile(5,IMG['tile-5.jpg'],'ציונים','ההתקדמות שלך','הציונים שלי','linear-gradient(135deg,#f59e0b,#fbbf24)');
  if(S.exams.some(e=>exDays(e.date)>=0))$('v').insertAdjacentHTML('beforeend',IMG['tile-exams.jpg']?`<button class="tile ex" data-go="7" aria-label="לוח מבחנים" style="background-image:url(${IMG['tile-exams.jpg']});position:relative"><span class="exc">${S.exams.filter(e=>exDays(e.date)>=0).length} קרובים</span></button>`:`<button class="tile" data-go="7" style="background:linear-gradient(135deg,#0ea5e9,#6366f1)"><div class="ti e">📅</div><div class="tt"><b>לוח מבחנים</b><small>הוסף מבחן וקבל תזכורת</small></div></button>`);
  $('v').insertAdjacentHTML('beforeend',`<p class="mute" id="verLine" style="text-align:center;margin:8px 0 0;cursor:pointer">גרסה ${VER} · תמונות ${window.IMG_VER||'לא נטענו'} · 🔄 לחץ לרענון</p>`+(/^data:/.test(IMG['tile-1.jpg']||'')?'':'<button class="btn sec" id="imgchk" style="margin-top:8px">התמונות לא נטענו. לחץ לבדיקה</button>'));
+ {const ab=document.createElement('p');ab.className='mute';ab.style.cssText='text-align:center;margin:6px 0 0;font-size:12px;opacity:.6;cursor:pointer';ab.textContent='🔑';ab.onclick=()=>{try{if(localStorage.zxAdmin==='1'){localStorage.removeItem('zxAdmin');alert('מצב מנהל כבוי');render();return}const c=prompt('קוד מנהל');if(c==='4729'){localStorage.zxAdmin='1';render();setTimeout(()=>{const k=document.getElementById('akey');if(k)k.scrollIntoView({block:'center'})},200)}else if(c!==null)alert('קוד שגוי')}catch(e){}};const vl9=$('verLine');if(vl9)vl9.insertAdjacentElement('afterend',ab)}
  {const vl0=$('verLine');if(vl0){let tm=0;const st=()=>{tm=setTimeout(()=>{tm=0;try{const on=localStorage.zxAdmin==='1';on?localStorage.removeItem('zxAdmin'):localStorage.zxAdmin='1';alert(on?'מצב מנהל כבוי':'מצב מנהל פועל. הגדרות המפתח מופיעות עכשיו רק אצלך')}catch(e){}},1500)},cl=()=>{if(tm){clearTimeout(tm);tm=0}};vl0.addEventListener('touchstart',st,{passive:true});vl0.addEventListener('touchend',cl);vl0.addEventListener('touchmove',cl);vl0.addEventListener('mousedown',st);vl0.addEventListener('mouseup',cl)}}
  {const vl=$('verLine');if(vl)vl.onclick=async()=>{vl.textContent='מרענן…';try{if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){}try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.update().catch(()=>{})))}catch(e){}const u=new URL(location.href);u.searchParams.set('r',Date.now());location.replace(u.toString())}}
  if($('imgchk'))$('imgchk').onclick=async()=>{$('imgchk').textContent='בודק…';alert(await imgDiag())};
