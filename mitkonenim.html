@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.87.10 | קוד עדכון V-B2BT-T3CG -->
+<!-- מתכוננים | גרסה 4.87.11 | קוד עדכון V-8WWT-4F88 -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=4.87.10">
+<link rel="manifest" href="manifest.json?v=4.87.11">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -227,8 +227,8 @@ window.ZEXA_VAPID = window.ZEXA_VAPID || "BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR
 window.AI_URL = window.AI_URL || (window.ZEXA_URL + "/ai");
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-B2BT-T3CG";   /* קוד העדכון של גרסה 4.87.10. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "4.87.10";
+window.UPDATE_CODE = "V-8WWT-4F88";   /* קוד העדכון של גרסה 4.87.11. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.87.11";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1454,7 +1454,7 @@ async function zxStart(text,n,no){
  await zxProbe();
  const prompts=zxPrompts(text,n,no);
  let sub=null;if(zxPush()){try{sub=await zxSub()}catch(e){sub=null}}
- const body=JSON.stringify({prompts,sub,subj:SUBJ,n,no});let r,er;
+ const body=JSON.stringify({prompts,sub,subj:SUBJ,n,no,key:(()=>{try{return localStorage.zxAdmin==='1'?(getKey()||''):''}catch(e){return''}})()});let r,er;
  for(let t=0;t<3&&!r;t++){try{r=await fetchT(window.ZEXA_URL+'/start',{method:'POST',headers:{'content-type':'application/json'},body},20000)}catch(x){er=x;if(t<2)await new Promise(z=>setTimeout(z,1500*(t+1)))}}
  if(!r)throw er||new Error('אין תשובה מהשרת');
  if(!r.ok)throw new Error('שרת '+r.status);
@@ -1466,7 +1466,7 @@ async function zxStart(text,n,no){
 async function zxMore(text,n,no){
  await zxProbe();
  const prompts=zxPrompts(text,n,no);
- const r=await fetchT(window.ZEXA_URL+'/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompts,sub:null,subj:SUBJ,n,no})},20000);
+ const r=await fetchT(window.ZEXA_URL+'/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompts,sub:null,subj:SUBJ,n,no,key:(()=>{try{return localStorage.zxAdmin==='1'?(getKey()||''):''}catch(e){return''}})()})},20000);
  if(!r.ok)throw new Error('שרת '+r.status);
  const j=await r.json();if(!j.id)throw new Error('אין מזהה');
  const t0=Date.now();

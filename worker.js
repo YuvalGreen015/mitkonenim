@@ -1,4 +1,4 @@
-/* ZEXA - שרת מתכוננים (Cloudflare Worker) גרסה 7.3. אל תעלו את הקובץ הזה ל-GitHub: יש בו מפתחות סודיים. */
+/* ZEXA - שרת מתכוננים (Cloudflare Worker) גרסה 7.4. אל תעלו את הקובץ הזה ל-GitHub: יש בו מפתחות סודיים. */
 let GROQ_KEY="PASTE-YOUR-NEW-GROQ-KEY-HERE";/* או: בלי לערוך קוד, ב-Cloudflare: Settings > Variables and Secrets > Add > שם GROQ_KEY והערך הוא המפתח */
 const ALLOW="https://yuvalgreen015.github.io";
 const VAPID_PUB="BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR5tzV9dioUfur5Ebh0GIlhr2ZfTTF7VAHEblBmnJDqDLTTKb34";
@@ -29,6 +29,7 @@ export default{
    let b;try{const t=await req.text();if(t.length>400000)return J({error:"big"},413);b=JSON.parse(t)}catch(e){return J({error:"bad json"},400)}
    const ps=Array.isArray(b.prompts)?b.prompts.filter(x=>typeof x==="string"&&x.length>20&&x.length<40000).slice(0,6):[];
    if(!ps.length)return J({error:"no prompts"},400);
+   if(typeof b.key==="string"&&/^gsk_[A-Za-z0-9]{20,}$/.test(b.key.trim()))GROQ_KEY=b.key.trim();/* מפתח מהאפליקציה של בעל האתר: נשמר רק בזיכרון, לא נשמר בשום מקום */
    const id=crypto.randomUUID();
    const total=Math.max(0,Math.min(100,(+b.n||0)+(+b.no||0)));
    await env.KV.put("job:"+id,JSON.stringify({s:"work",t:Date.now(),total,got:0}),{expirationTtl:7200});
@@ -37,7 +38,7 @@ export default{
   }
   if(req.method==="GET"&&url.pathname==="/diag"){
    /* בדיקה לעין: פותחים את הכתובת הזאת בדפדפן. לא מציג שום מפתח */
-   const o={v:7.3,kv:!!env.KV,key:(!GROQ_KEY||/PASTE/.test(GROQ_KEY))?"MISSING (line 2 not filled)":"set, "+GROQ_KEY.length+" chars, starts "+GROQ_KEY.slice(0,4)};
+   const o={v:7.4,kv:!!env.KV,key:(!GROQ_KEY||/PASTE/.test(GROQ_KEY))?"MISSING (line 2 not filled)":"set, "+GROQ_KEY.length+" chars, starts "+GROQ_KEY.slice(0,4)};
    if(o.key.startsWith("set")){
     try{const r=await fetch("https://api.groq.com/openai/v1/models",{headers:{authorization:"Bearer "+GROQ_KEY}});o.groqModels=r.status;
      if(r.ok){const j=await r.json();o.models=(j.data||[]).map(m=>m.id).slice(0,40)}else o.groqBody=(await r.text()).replace(/\s+/g," ").slice(0,160)}catch(e){o.groqModels="fetch failed: "+String(e&&e.message||e).slice(0,100)}
@@ -85,7 +86,7 @@ export default{
    let msgs=[];try{msgs=JSON.parse(raw)}catch(e){}
    return J({msgs});
   }
-  return J({ok:true,name:"zexa",v:7.3});
+  return J({ok:true,name:"zexa",v:7.4});
  },
  async scheduled(event,env,ctx){if(env&&typeof env.GROQ_KEY==="string"&&env.GROQ_KEY.length>10)GROQ_KEY=env.GROQ_KEY.trim();ctx.waitUntil(runReminders(env))}
 };
