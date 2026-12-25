@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.87.3 | קוד עדכון V-VC2K-D7HQ -->
+<!-- מתכוננים | גרסה 4.87.4 | קוד עדכון V-3Q64-WGHP -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=4.87.3">
+<link rel="manifest" href="manifest.json?v=4.87.4">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -227,8 +227,8 @@ window.ZEXA_VAPID = window.ZEXA_VAPID || "BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR
 window.AI_URL = window.AI_URL || (window.ZEXA_URL + "/ai");
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-VC2K-D7HQ";   /* קוד העדכון של גרסה 4.87.3. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "4.87.3";
+window.UPDATE_CODE = "V-3Q64-WGHP";   /* קוד העדכון של גרסה 4.87.4. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.87.4";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -562,7 +562,7 @@ function jparse0(t){
    if(ch=='['||ch=='{')d++;else if(ch==']'||ch=='}'){d--;if(d==0){try{const v=JSON.parse(t.slice(i,j+1));if(v&&typeof v=='object'&&(Array.isArray(v)?v.length&&typeof v[0]=='object':Object.keys(v).length>1))return v}catch(e){}break}}}
  }
  const x=new Error('parse');x.detail='parse: '+t.replace(/\s+/g,' ').slice(0,160);throw x}
-const getProxy=()=>{try{return (localStorage.getItem('aiproxy')||DEFAULT_PROXY).trim()}catch(e){return DEFAULT_PROXY}};
+const getProxy=()=>{try{return (localStorage.getItem('aiproxy')||window.AI_URL||DEFAULT_PROXY).trim()}catch(e){return window.AI_URL||DEFAULT_PROXY}};
 async function aiProxy(prompt,files){
  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),90000);
  try{
@@ -1395,9 +1395,26 @@ async function gen(){
  T.loading=false;render();testPing();
 }
 /* ===== שרת ZEXA: יוצר את המבחן גם כשהאפליקציה סגורה, ושולח התראה ===== */
+/* בוחר לבד שרת שעובד: קודם החדש (zexa), ואם אין אותו, השרת הישן. כך האפליקציה לא נשברת אם אחד מהם לא קיים */
+const ZX_CAND=['https://zexa.yuval-green015.workers.dev','https://restless-bread-06ad.yuval-green015.workers.dev'];
+function zxProbe(force){
+ if(window._zxProbeP&&!force)return window._zxProbeP;
+ return window._zxProbeP=(async()=>{
+  const list=ZX_CAND.slice();if(window.ZEXA_URL&&list.indexOf(window.ZEXA_URL)<0)list.unshift(window.ZEXA_URL);
+  const res=await Promise.all(list.map(async u=>{try{
+   const r=await fetchT(u+'/',{cache:'no-store'},7000),t=await r.text();let v=null;try{v=JSON.parse(t)}catch(e){}
+   if(v&&v.name==='zexa'&&+v.v>=6)return{u,sc:3,v:v.v};
+   if(r.ok&&/zexa/i.test(t))return{u,sc:1,v:0};
+   return{u,sc:0}}catch(e){return{u,sc:0}}}));
+  let best=res[0];for(const x of res)if(x.sc>best.sc)best=x;
+  if(best.sc>0){window.ZEXA_URL=best.u;window.AI_URL=best.u+'/ai'}
+  window._zxPick=best;return best})();
+}
+setTimeout(()=>{try{zxProbe()}catch(e){}},300);
 async function zxStatus(id){
  const w=m=>{const x=$(id);if(x)x.textContent='☁️ שרת: '+m};
  try{
+  await zxProbe();if(window._zxPick&&window._zxPick.sc===0)return w('לא נגיש. שני השרתים (zexa ו-restless-bread) לא ענו');
   if(!window.ZEXA_URL)return w('לא מחובר (הקובץ ai.js ישן או חסר את הכתובת)');
   if(!window.ZEXA_VAPID)return w('לא מחובר (חסר מפתח התראות ב-ai.js)');
   if(!('serviceWorker' in navigator)||!('PushManager' in window))return w('הדפדפן לא תומך בהתראות מהשרת');
@@ -1405,7 +1422,7 @@ async function zxStatus(id){
   const reg=await navigator.serviceWorker.getRegistration();
   if(!reg||!reg.active)return w('שירות ההתראות (zexa-sw.js) לא פעיל. '+(window._swErr?'סיבה: '+window._swErr:'ייתכן שהקובץ לא הועלה בשם המדויק zexa-sw.js'));
   let r;try{r=await fetchT(window.ZEXA_URL+'/job/00000000-0000-0000-0000-000000000000',{},10000)}catch(e1){w('בודק שוב… (הקליטה איטית?)');r=await fetchT(window.ZEXA_URL+'/job/00000000-0000-0000-0000-000000000000',{},20000)}
-  w((r.status==404?'מחובר ומוכן ✓':'השרת ענה '+r.status+(r.status==403?' (כתובת האתר לא מאושרת בשרת)':''))+(S.zxWhy?' | ניסיון אחרון נכשל בשרת: '+S.zxWhy:''));
+  w((r.status==404?'מחובר ומוכן ✓':'השרת ענה '+r.status+(r.status==403?' (כתובת האתר לא מאושרת בשרת)':''))+(window._zxPick?(window._zxPick.sc===3?' · שרת חדש '+window._zxPick.v:' · שרת ישן (צריך להחליף אותו בחדש כדי שה-AI בשרת יעבוד)'):'')+(S.zxWhy?' | ניסיון אחרון נכשל בשרת: '+S.zxWhy:''));
  }catch(e){const m=String((e&&e.message)||e);w(/abort/i.test(m)?'השרת לא ענה בזמן. כנראה קליטה חלשה, נסה שוב או עבור ל-Wi-Fi':'השרת לא נגיש ('+m+')')}
 }
 const zxPush=()=>{try{return !!(window.ZEXA_VAPID&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&Notification.permission==='granted')}catch(e){return false}};
@@ -1432,6 +1449,7 @@ function zxPrompts(text,n,no){
  return prompts;
 }
 async function zxStart(text,n,no){
+ await zxProbe();
  const prompts=zxPrompts(text,n,no);
  let sub=null;if(zxPush()){try{sub=await zxSub()}catch(e){sub=null}}
  const body=JSON.stringify({prompts,sub,subj:SUBJ,n,no});let r,er;
@@ -1444,6 +1462,7 @@ async function zxStart(text,n,no){
 }
 /* משלים שאלות חסרות דרך השרת (לא דרך הטלפון): שולח בקשה חדשה וממתין לתשובה */
 async function zxMore(text,n,no){
+ await zxProbe();
  const prompts=zxPrompts(text,n,no);
  const r=await fetchT(window.ZEXA_URL+'/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompts,sub:null,subj:SUBJ,n,no})},20000);
  if(!r.ok)throw new Error('שרת '+r.status);
@@ -1933,6 +1952,7 @@ let _exSrv=0;
 function exStat(t){try{const e=$('xsrv');if(e)e.textContent=t}catch(x){}}
 async function exServer(test){/* שולח לשרת את רשימת המבחנים, כדי שהשרת ישלח תזכורות גם כשהאפליקציה סגורה */
  try{
+  await zxProbe();
   if(!window.ZEXA_URL||!window.ZEXA_VAPID){exStat('חסר כתובת שרת (ai.js)');return}
   if(!('Notification' in window)||Notification.permission!=='granted'){exStat('ההתראות לא מופעלות במכשיר');return}
   try{const db=await exDB();db.transaction('rem','readwrite').objectStore('rem').put({base:window.ZEXA_URL},'zexa')}catch(e){}
