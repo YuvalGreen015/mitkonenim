@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.87.5 | קוד עדכון V-CRNF-3R5G -->
+<!-- מתכוננים | גרסה 4.87.6 | קוד עדכון V-9BX3-FPZZ -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=4.87.5">
+<link rel="manifest" href="manifest.json?v=4.87.6">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -227,8 +227,8 @@ window.ZEXA_VAPID = window.ZEXA_VAPID || "BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR
 window.AI_URL = window.AI_URL || (window.ZEXA_URL + "/ai");
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-CRNF-3R5G";   /* קוד העדכון של גרסה 4.87.5. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "4.87.5";
+window.UPDATE_CODE = "V-9BX3-FPZZ";   /* קוד העדכון של גרסה 4.87.6. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.87.6";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1404,7 +1404,7 @@ function zxProbe(force){
   const res=await Promise.all(list.map(async u=>{
    let ok=false,v=0;
    /* כתובת הבדיקה שהאפליקציה כבר השתמשה בה בהצלחה (השרת עונה 404 כשאין מבחן כזה, וזה אומר שהוא חי) */
-   try{const r=await fetchT(u+'/job/00000000-0000-0000-0000-000000000000',{cache:'no-store'},9000);let t='';try{t=await r.text()}catch(e){}ok=(r.status===200||(r.status===404&&/"s"/.test(t)))}catch(e){}
+   try{const r=await fetchT(u+'/job/00000000-0000-0000-0000-000000000000',{cache:'no-store'},9000);let t='';try{t=await r.text()}catch(e){}let j=null;try{j=JSON.parse(t)}catch(e){}ok=!!(j&&typeof j==='object')/* כל תשובת JSON מהשרת (גם 404 או forbidden) אומרת שהוא חי */}catch(e){}
    /* גרסת השרת (אם הדפדפן מאפשר לקרוא אותה) */
    if(ok){try{const r=await fetchT(u+'/',{cache:'no-store'},6000),j=await r.json();if(j&&j.name==='zexa')v=+j.v||0}catch(e){}}
    return{u,sc:!ok?0:(v>=6?3:1),v}}));
