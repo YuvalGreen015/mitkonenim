@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.87.4 | קוד עדכון V-3Q64-WGHP -->
+<!-- מתכוננים | גרסה 4.87.5 | קוד עדכון V-CRNF-3R5G -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=4.87.4">
+<link rel="manifest" href="manifest.json?v=4.87.5">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -227,8 +227,8 @@ window.ZEXA_VAPID = window.ZEXA_VAPID || "BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR
 window.AI_URL = window.AI_URL || (window.ZEXA_URL + "/ai");
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-3Q64-WGHP";   /* קוד העדכון של גרסה 4.87.4. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "4.87.4";
+window.UPDATE_CODE = "V-CRNF-3R5G";   /* קוד העדכון של גרסה 4.87.5. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.87.5";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1401,11 +1401,13 @@ function zxProbe(force){
  if(window._zxProbeP&&!force)return window._zxProbeP;
  return window._zxProbeP=(async()=>{
   const list=ZX_CAND.slice();if(window.ZEXA_URL&&list.indexOf(window.ZEXA_URL)<0)list.unshift(window.ZEXA_URL);
-  const res=await Promise.all(list.map(async u=>{try{
-   const r=await fetchT(u+'/',{cache:'no-store'},7000),t=await r.text();let v=null;try{v=JSON.parse(t)}catch(e){}
-   if(v&&v.name==='zexa'&&+v.v>=6)return{u,sc:3,v:v.v};
-   if(r.ok&&/zexa/i.test(t))return{u,sc:1,v:0};
-   return{u,sc:0}}catch(e){return{u,sc:0}}}));
+  const res=await Promise.all(list.map(async u=>{
+   let ok=false,v=0;
+   /* כתובת הבדיקה שהאפליקציה כבר השתמשה בה בהצלחה (השרת עונה 404 כשאין מבחן כזה, וזה אומר שהוא חי) */
+   try{const r=await fetchT(u+'/job/00000000-0000-0000-0000-000000000000',{cache:'no-store'},9000);let t='';try{t=await r.text()}catch(e){}ok=(r.status===200||(r.status===404&&/"s"/.test(t)))}catch(e){}
+   /* גרסת השרת (אם הדפדפן מאפשר לקרוא אותה) */
+   if(ok){try{const r=await fetchT(u+'/',{cache:'no-store'},6000),j=await r.json();if(j&&j.name==='zexa')v=+j.v||0}catch(e){}}
+   return{u,sc:!ok?0:(v>=6?3:1),v}}));
   let best=res[0];for(const x of res)if(x.sc>best.sc)best=x;
   if(best.sc>0){window.ZEXA_URL=best.u;window.AI_URL=best.u+'/ai'}
   window._zxPick=best;return best})();
