@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.87.7 | קוד עדכון V-JG8V-2KCC -->
+<!-- מתכוננים | גרסה 4.87.8 | קוד עדכון V-Y46N-Q8BZ -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=4.87.7">
+<link rel="manifest" href="manifest.json?v=4.87.8">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -227,8 +227,8 @@ window.ZEXA_VAPID = window.ZEXA_VAPID || "BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR
 window.AI_URL = window.AI_URL || (window.ZEXA_URL + "/ai");
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-JG8V-2KCC";   /* קוד העדכון של גרסה 4.87.7. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "4.87.7";
+window.UPDATE_CODE = "V-Y46N-Q8BZ";   /* קוד העדכון של גרסה 4.87.8. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.87.8";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1428,7 +1428,7 @@ async function zxStatus(id){
  }catch(e){const m=String((e&&e.message)||e);w(/abort/i.test(m)?'השרת לא ענה בזמן. כנראה קליטה חלשה, נסה שוב או עבור ל-Wi-Fi':'השרת לא נגיש ('+m+')')}
 }
 const zxPush=()=>{try{return !!(window.ZEXA_VAPID&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&Notification.permission==='granted')}catch(e){return false}};
-const zxOn=()=>!!window.ZEXA_URL;/* השרת יוצר את המבחן גם בלי הרשאת התראות (רק ההודעה דורשת הרשאה) */
+const zxOn=()=>{if(!window.ZEXA_URL)return false;/* שרת ישן עם מפתח לא תקין: אם יש מפתח AI בטלפון, יוצרים את המבחן ישירות ממנו */try{if(window._zxPick&&window._zxPick.sc===1&&getKey())return false}catch(e){}return true};/* השרת יוצר את המבחן גם בלי הרשאת התראות (רק ההודעה דורשת הרשאה) */
 async function zxSub(){
  const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(new Error('אין שירות התראות')),5000))]);
  const k=String(window.ZEXA_VAPID).replace(/-/g,'+').replace(/_/g,'/'),raw=atob(k+'='.repeat((4-k.length%4)%4)),key=Uint8Array.from(raw,c=>c.charCodeAt(0));
