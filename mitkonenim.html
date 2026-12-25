@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.87.6 | קוד עדכון V-9BX3-FPZZ -->
+<!-- מתכוננים | גרסה 4.87.7 | קוד עדכון V-JG8V-2KCC -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=4.87.6">
+<link rel="manifest" href="manifest.json?v=4.87.7">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -227,8 +227,8 @@ window.ZEXA_VAPID = window.ZEXA_VAPID || "BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR
 window.AI_URL = window.AI_URL || (window.ZEXA_URL + "/ai");
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-9BX3-FPZZ";   /* קוד העדכון של גרסה 4.87.6. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "4.87.6";
+window.UPDATE_CODE = "V-JG8V-2KCC";   /* קוד העדכון של גרסה 4.87.7. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.87.7";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1544,8 +1544,8 @@ async function zxFinish(v){
    if(out.length<total)out=out.concat(mc.slice(n).concat(op.slice(no)).slice(0,total-out.length));a=out}
   window._zxP=null;
   T.qs=shuffle(finalQs(a));saveTest(T.qs,'ai');T.i=0;T.score=0;T.pick=null;T.ans='';T.way='';T.skipped=0;T.fb=null;T.err='';T.prog='';
- }catch(e){T.prog='';window._zxP=null;T.loading=false;T.qs=[];T.err='❌ המבחן לא נוצר. '+String((e&&e.message)||e).slice(0,200)+' אפשר ללחוץ שוב על צור מבחן.';render();return}
- T.loading=false;render();
+ }catch(e){T.prog='';window._zxP=null;T.loading=false;T.qs=[];T.err='❌ המבחן לא נוצר. '+String((e&&e.message)||e).slice(0,200)+' אפשר ללחוץ שוב על צור מבחן.';render();testPing();return}
+ T.loading=false;render();testPing();
 }
 /* משאיר את האפליקציה "חיה" ברקע בזמן יצירת מבחן: שמע שקט + הודעת מדיה */
 let _kA=null,_kI=null;
