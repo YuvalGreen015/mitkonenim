@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.87.11 | קוד עדכון V-8WWT-4F88 -->
+<!-- מתכוננים | גרסה 4.88.0 | קוד עדכון V-R2RB-X6ED -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=4.87.11">
+<link rel="manifest" href="manifest.json?v=4.88.0">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -227,8 +227,8 @@ window.ZEXA_VAPID = window.ZEXA_VAPID || "BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR
 window.AI_URL = window.AI_URL || (window.ZEXA_URL + "/ai");
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-8WWT-4F88";   /* קוד העדכון של גרסה 4.87.11. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "4.87.11";
+window.UPDATE_CODE = "V-R2RB-X6ED";   /* קוד העדכון של גרסה 4.88.0. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.88.0";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1410,6 +1410,10 @@ function zxProbe(force){
    return{u,sc:!ok?0:(v>=6?3:1),v}}));
   let best=res[0];for(const x of res)if(x.sc>best.sc)best=x;
   if(best.sc>0){window.ZEXA_URL=best.u;window.AI_URL=best.u+'/ai'}
+  /* שרת מקומי בתוך האפליקציה (service worker): עובד גם כשהאפליקציה סגורה, עם המפתח שבטלפון */
+  window.ZXJ='';let lok=false;
+  try{if(navigator.serviceWorker&&navigator.serviceWorker.controller&&getKey()){const r=await fetchT(location.origin+'/__zx/job/00000000-0000-0000-0000-000000000000',{cache:'no-store'},5000);const j=await r.json();lok=!!(j&&typeof j==='object')}}catch(e){}
+  if(best.sc>=3)window.ZXJ=best.u;else if(lok)window.ZXJ=location.origin+'/__zx';else if(best.sc>0)window.ZXJ=best.u;
   window._zxPick=best;return best})();
 }
 setTimeout(()=>{try{zxProbe()}catch(e){}},300);
@@ -1428,7 +1432,9 @@ async function zxStatus(id){
  }catch(e){const m=String((e&&e.message)||e);w(/abort/i.test(m)?'השרת לא ענה בזמן. כנראה קליטה חלשה, נסה שוב או עבור ל-Wi-Fi':'השרת לא נגיש ('+m+')')}
 }
 const zxPush=()=>{try{return !!(window.ZEXA_VAPID&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&Notification.permission==='granted')}catch(e){return false}};
-const zxOn=()=>{if(!window.ZEXA_URL)return false;/* שרת ישן עם מפתח לא תקין: אם יש מפתח AI בטלפון, יוצרים את המבחן ישירות ממנו */try{if(window._zxPick&&window._zxPick.sc===1&&getKey())return false}catch(e){}return true};/* השרת יוצר את המבחן גם בלי הרשאת התראות (רק ההודעה דורשת הרשאה) */
+const zxB=()=>window.ZXJ||window.ZEXA_URL;
+const zxLoc=()=>/\/__zx$/.test(window.ZXJ||'');
+const zxOn=()=>{if(!window.ZEXA_URL)return false;/* שרת ישן עם מפתח לא תקין: אם יש מפתח AI בטלפון, יוצרים את המבחן ישירות ממנו */try{if(window._zxPick&&window._zxPick.sc===1&&getKey()&&!zxLoc())return false}catch(e){}return true};/* השרת יוצר את המבחן גם בלי הרשאת התראות (רק ההודעה דורשת הרשאה) */
 async function zxSub(){
  const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(new Error('אין שירות התראות')),5000))]);
  const k=String(window.ZEXA_VAPID).replace(/-/g,'+').replace(/_/g,'/'),raw=atob(k+'='.repeat((4-k.length%4)%4)),key=Uint8Array.from(raw,c=>c.charCodeAt(0));
@@ -1450,12 +1456,16 @@ function zxPrompts(text,n,no){
  const prompts=chunks.map((c,i)=>(dm[i]||dop[i])?ONEPROMPT(c,dm[i],dop[i])+(same&&kk>1?'\nהתמקד בחלק '+(i+1)+' מתוך '+kk+' של החומר.':'')+(window._stG?'':NOREF):null).filter(Boolean);
  return prompts;
 }
+async function zxLocalCheck(){
+ try{if(zxLoc()||!(navigator.serviceWorker&&navigator.serviceWorker.controller&&getKey()))return;if(window._zxPick&&window._zxPick.sc>=3)return;
+  const r=await fetchT(location.origin+'/__zx/job/00000000-0000-0000-0000-000000000000',{cache:'no-store'},4000);const j=await r.json();if(j&&typeof j==='object')window.ZXJ=location.origin+'/__zx'}catch(e){}
+}
 async function zxStart(text,n,no){
- await zxProbe();
+ await zxProbe();await zxLocalCheck();
  const prompts=zxPrompts(text,n,no);
- let sub=null;if(zxPush()){try{sub=await zxSub()}catch(e){sub=null}}
- const body=JSON.stringify({prompts,sub,subj:SUBJ,n,no,key:(()=>{try{return localStorage.zxAdmin==='1'?(getKey()||''):''}catch(e){return''}})()});let r,er;
- for(let t=0;t<3&&!r;t++){try{r=await fetchT(window.ZEXA_URL+'/start',{method:'POST',headers:{'content-type':'application/json'},body},20000)}catch(x){er=x;if(t<2)await new Promise(z=>setTimeout(z,1500*(t+1)))}}
+ let sub=null;if(zxPush()&&!zxLoc()){try{sub=await zxSub()}catch(e){sub=null}}
+ const body=JSON.stringify({prompts,sub,subj:SUBJ,n,no,key:(()=>{try{return (zxLoc()||localStorage.zxAdmin==='1')?(getKey()||''):''}catch(e){return''}})()});let r,er;
+ for(let t=0;t<3&&!r;t++){try{r=await fetchT(zxB()+'/start',{method:'POST',headers:{'content-type':'application/json'},body},20000)}catch(x){er=x;if(t<2)await new Promise(z=>setTimeout(z,1500*(t+1)))}}
  if(!r)throw er||new Error('אין תשובה מהשרת');
  if(!r.ok)throw new Error('שרת '+r.status);
  const j=await r.json();if(!j.id)throw new Error('אין מזהה');
@@ -1464,28 +1474,28 @@ async function zxStart(text,n,no){
 }
 /* משלים שאלות חסרות דרך השרת (לא דרך הטלפון): שולח בקשה חדשה וממתין לתשובה */
 async function zxMore(text,n,no){
- await zxProbe();
+ await zxProbe();await zxLocalCheck();
  const prompts=zxPrompts(text,n,no);
- const r=await fetchT(window.ZEXA_URL+'/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompts,sub:null,subj:SUBJ,n,no,key:(()=>{try{return localStorage.zxAdmin==='1'?(getKey()||''):''}catch(e){return''}})()})},20000);
+ const r=await fetchT(zxB()+'/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompts,sub:null,subj:SUBJ,n,no,key:(()=>{try{return (zxLoc()||localStorage.zxAdmin==='1')?(getKey()||''):''}catch(e){return''}})()})},20000);
  if(!r.ok)throw new Error('שרת '+r.status);
  const j=await r.json();if(!j.id)throw new Error('אין מזהה');
  const t0=Date.now();
  while(Date.now()-t0<100000){
   await new Promise(z=>setTimeout(z,2000));
-  let v;try{const q=await fetchT(window.ZEXA_URL+'/job/'+j.id,{},15000);if(q.status==404)throw new Error('לא נמצא');v=await q.json()}catch(e){continue}
+  let v;try{const q=await fetchT(zxB()+'/job/'+j.id,{},15000);if(q.status==404)throw new Error('לא נמצא');v=await q.json()}catch(e){continue}
   if(v.s=='error')throw new Error(v.why||'שגיאת AI');
   if(v.s=='done'){let pool=[];for(const t of (v.texts||[])){let x;try{x=jparse(t)}catch(e){continue}pool=pool.concat(normQs(x).filter(okQ))}return pool}
  }
  throw new Error('השרת לא ענה בזמן');
 }
-async function zxIdb(j){try{const db=await exDB();try{db.transaction('rem','readwrite').objectStore('rem').put({base:window.ZEXA_URL},'zexa')}catch(e){}db.transaction('rem','readwrite').objectStore('rem').put(j?{id:j.id,base:window.ZEXA_URL,need:(j.n||0)+(j.no||0),subj:j.subj||''}:null,'job')}catch(e){}}
+async function zxIdb(j){try{const db=await exDB();try{db.transaction('rem','readwrite').objectStore('rem').put({base:window.ZEXA_URL},'zexa')}catch(e){}db.transaction('rem','readwrite').objectStore('rem').put(j?{id:j.id,base:zxB(),need:(j.n||0)+(j.no||0),subj:j.subj||''}:null,'job')}catch(e){}}
 let _zxT=0;
 function zxPoll(){
  clearTimeout(_zxT);if(!S.job||!window.ZEXA_URL)return;
  const bad=m=>{S.job=null;save();zxIdb(null);T.loading=false;T.err=m;render()};
  const tick=async()=>{
   const j=S.job;if(!j)return;
-  try{const r=await fetchT(window.ZEXA_URL+'/job/'+j.id,{},15000);
+  try{const r=await fetchT(zxB()+'/job/'+j.id,{},15000);
    if(r.status==404)return bad('המבחן לא נמצא בשרת. לחץ שוב על צור מבחן.');
    const v=await r.json();
    if(v.s=='work'&&v.total){const g=v.got||0;if(!window._zxP||window._zxP.got!==g){window._zxP={got:g,total:v.total};if(T.loading&&tab==3&&!T.qs.length)try{render()}catch(e){}}}
