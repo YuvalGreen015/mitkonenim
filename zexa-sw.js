@@ -178,7 +178,16 @@ async function lzRun(id,b){
   if(!/^gsk_[A-Za-z0-9]{20,}$/.test(key))throw new Error('אין מפתח AI תקין');
   var ps=Array.isArray(b.prompts)?b.prompts.filter(function(x){return typeof x==='string'&&x.length>20&&x.length<40000}).slice(0,6):[];
   if(!ps.length)throw new Error('אין שאלות לשלוח');
-  res=await lzEngine(key).generate(ps);
+  var need=+b.need||0,rounds=[ps].concat(Array.isArray(b.more)?b.more.slice(0,2):[]),texts=[],cnt=0,why='',t0=Date.now();
+  for(var ri=0;ri<rounds.length;ri++){
+   var pr=(rounds[ri]||[]).filter(function(x){return typeof x==='string'&&x.length>20&&x.length<40000}).slice(0,6);if(!pr.length)continue;
+   var rr=await lzEngine(key).generate(pr);
+   if(rr.s==='done'){texts=texts.concat(rr.texts);cnt+=rr.cnt}else why=rr.why||why;
+   if(why&&/Invalid API|מפתח/.test(why))break;
+   if(cnt>=need*1.15||Date.now()-t0>120000)break;
+   LJ[id]={s:'work',got:cnt,total:need};
+  }
+  res=cnt?{s:'done',cnt:cnt,texts:texts,t:Date.now()}:{s:'error',why:why||'ה-AI לא החזיר שאלות'};
  }catch(x){res={s:'error',why:String(x&&x.message||x).slice(0,200)}}
  LJ[id]=res;await writeKey('ljob:'+id,res);
  try{
