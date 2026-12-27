@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.88.1 | קוד עדכון V-RJ55-4RQ6 -->
+<!-- מתכוננים | גרסה 4.96.2 | קוד עדכון V-K4UU-B34H -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=4.88.1">
+<link rel="manifest" href="manifest.json?v=4.96.2">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -227,8 +227,8 @@ window.ZEXA_VAPID = window.ZEXA_VAPID || "BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR
 window.AI_URL = window.AI_URL || (window.ZEXA_URL + "/ai");
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-RJ55-4RQ6";   /* קוד העדכון של גרסה 4.88.1. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "4.88.1";
+window.UPDATE_CODE = "V-K4UU-B34H";   /* קוד העדכון של גרסה 4.96.2. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.96.2";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -363,10 +363,12 @@ const isTopic=t=>{t=String(t||'').trim();return t.length>=3&&t.length<=40&&!/[\n
 const mx=s=>esc(s).replace(/[\d(√][\d\s.,+\-×÷*\/=():²³√%]*[\d)²³%]/g,m=>/[+\-×÷*\/=]/.test(m)?'<span dir="ltr" style="unicode-bidi:isolate">'+m+'</span>':m);
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function render(){
+ try{if(tab==8&&!showSet&&window.gActive&&gActive())return;const vv=document.getElementById('v');if(vv)vv.classList.toggle('games',tab==8&&!showSet);if(tab!=8&&window.gStop)gStop()}catch(e){}
  document.body.classList.add('tbg');
  navDraw();histSync();
  if(showSet){settingsView();kbSync();return}
- tab==0?homeView():tab==7?examsView():tab==5?gradesView():tab==4?subjectsView():tab==3?testView():tab==6?podView():tab==1?cardsView():wordsView();
+ tab==0?homeView():tab==8?(window.gamesView?gamesView():homeView()):tab==7?examsView():tab==5?gradesView():tab==4?subjectsView():tab==3?testView():tab==6?podView():tab==1?cardsView():wordsView();
+ try{if(tab==0&&!showSet&&window.homeExQuick)homeExQuick()}catch(e){}
  kbSync();
 }
 let hp=0,hgn=0;
@@ -733,7 +735,7 @@ function aiAppDlg(prompt,files){
 }
 const aiJsonA=(p,f)=>aiJson(p,f);
 const MATHQ=()=>SUBJ=='מתמטיקה'?'בשאלות חשבון עם תרגיל (שברים, מספרים, משוואות) נסח את השאלה קצר מאוד: "פתור:" ואחריו התרגיל עצמו בלבד, למשל "פתור: 3/4 - 5/12 = ?" או "פתור: 2x + 5 = 11". בלי מילים מיותרות כמו "חסר את", "הצג את התוצאה" או "כשבר מצומצם". אפשר לבקש במפורש רק כשצריך, למשל "פתור וצמצם:". ':'';
-const ONEPROMPT=(text,n,no)=>`המקצוע: ${SUBJ}. ${MATHQ()}צור מבחן בעברית על בסיס תוכן הלימוד שלהלן בלבד. קרא את כל החומר מההתחלה ועד הסוף (גם את סופו), חלק אותו לנושאים, ופזר את השאלות כך שכל נושא, הגדרה וכלל ייבדקו לפחות פעם אחת. אל תשאל פעמיים על אותו נושא. כתוב בעברית תקנית וללא שגיאות כתיב (למשל "איזה מהבאים", לא "איזה מהבנים"). בכל שאלה פתוחה, שדה model חייב לענות בדיוק על מה שהשאלה שואלת (אם נשאל על גזירות, התשובה היא הגזירות עצמן ולא נושא קרוב אחר), ולכלול את כל הפרטים שהשאלה מבקשת. שאלות פתוחות צריכות להיות ממוקדות עם תשובה קצרה וברורה (עובדה אחת עד שלוש נקודות, בניסוח פשוט כמו שתלמיד היה כותב), לא שאלות כלליות לדיון ולא תשובות מורכבות ומנופחות. אל תשאל שאלה שמניחה דבר שלא היה נכון (כמו "איזו זכות הייתה ל..." כשלא הייתה), והתשובה המצופה לעולם לא מתחילה ב"לא" או "אין": נסח את השאלה כך שיש לה תשובה חיובית אחת ברורה מתוך החומר. שדה "t" בכל שאלה הוא מספר הנושא (לפי סדר הופעתו בחומר, מ-0). אם המקצוע הוא מתמטיקה, כל שאלה פתוחה היא תרגיל שתשובתו הסופית קצרה (מספר או שבר מצומצם), ושדה model מכיל רק את התשובה הסופית. סה"כ ${n} שאלות אמריקאיות ו-${no} שאלות פתוחות, בסדר מעורב. ${SKIPINFO}${ENNOTE(text)}${window._cG?` אין חומר לימוד מהתלמיד: צור שאלות תרגול לפי תוכנית הלימודים של כיתה ${window._cG} במקצוע ${SUBJ} בישראל, על הנושאים: ${window._cH}. רמת הקושי מתאימה בדיוק לכיתה (לא קלה מדי ולא קשה מדי), השאלות מגוונות ולא חוזרות על עצמן, והן כוללות את סוגי התרגילים האופייניים לכיתה. אם אינך בטוח בעובדה, אל תשאל עליה: שאל רק על עובדות מדויקות.${SUBJ=='אנגלית'?' שאלת תרגום כוללת את המשפט המלא בשאלה (למשל: תרגם לעברית: Dad walked to the shop), ובשאלה מעברית לאנגלית האפשרויות באנגלית.':''} אם יש מתמטיקה: כתוב את התרגילים עם המספרים בתוך השאלה.`:''}${window._stG?` החומר הוא קטע קריאה לכיתה ${window._stG}.${SUBJ=='אנגלית'?' הקטע באנגלית, ולכן כל השאלות, האפשרויות, התשובות המצופות וההסברים חייבים להיות באנגלית בלבד (בלי עברית בכלל). שאלות הבנה והסקה, וגם שאלות שפה: אוצר מילים בהקשר, מילה נרדפת או הפוכה, זמן הפועל, דקדוק, צורת רבים, בחירת המילה הנכונה.':''} שאל שאלות הבנה (מה, מי, למה, הסקה, דעה) וגם שאלות לשון (משמעות מילה בהקשר, שורש, זמן הפועל, מילה נרדפת או הפוכה, כתיב, ניקוד). כל שאלה חייבת להתבסס על הקטע: צטט בתוך השאלה את המשפט או המילה הרלוונטיים מהקטע, כך שהשאלה ברורה ומובנת. אסור לשאול שאלות כלליות שאינן קשורות לקטע.`:''} כתוב נוסחאות ושברים בטקסט פשוט בלבד (למשל 2/5 או 3 2/5 או 7×8), בלי LaTeX ובלי סימני \\ או $.\nהחזר JSON בלבד: מערך. שאלה אמריקאית: {"type":"mc","t":0,"q":"השאלה","options":["א","ב","ג","ד"],"answer":0,"why":"משפט אחד: למה התשובה הנכונה נכונה","exp":["עד 12 מילים: למה א נכונה או שגויה","...ב","...ג","...ד"]} כש-answer הוא אינדקס (0-3) של התשובה הנכונה, ו-exp מסביר לכל אפשרות, לפי הסדר, למה היא נכונה או למה היא שגויה. כל ארבע האפשרויות שונות זו מזו ובאורך ובפירוט דומים (הפרש של עד כ-25% במילים), האפשרות הנכונה אינה הארוכה או המפורטת ביותר והשגויות נשמעות סבירות, רק אחת נכונה, ההסבר חייב להתאים בדיוק לאפשרות שסומנה, ואסור לחזור על אותה שאלה או על אותה תשובה בשאלות שונות. שאלה פתוחה: {"type":"open","t":0,"q":"השאלה","model":"תשובה מצופה קצרה ומלאה","why":"הסבר קצר למה זו התשובה"}.\n\nהחומר:\n${text.slice(0,30000)}`;
+const ONEPROMPT=(text,n,no)=>`המקצוע: ${SUBJ}. ${MATHQ()}${window.DIFFQ?DIFFQ():''}צור מבחן בעברית על בסיס תוכן הלימוד שלהלן בלבד. קרא את כל החומר מההתחלה ועד הסוף (גם את סופו), חלק אותו לנושאים, ופזר את השאלות כך שכל נושא, הגדרה וכלל ייבדקו לפחות פעם אחת. אל תשאל פעמיים על אותו נושא. כתוב בעברית תקנית וללא שגיאות כתיב (למשל "איזה מהבאים", לא "איזה מהבנים"). בכל שאלה פתוחה, שדה model חייב לענות בדיוק על מה שהשאלה שואלת (אם נשאל על גזירות, התשובה היא הגזירות עצמן ולא נושא קרוב אחר), ולכלול את כל הפרטים שהשאלה מבקשת. שאלות פתוחות צריכות להיות ממוקדות עם תשובה קצרה וברורה (עובדה אחת עד שלוש נקודות, בניסוח פשוט כמו שתלמיד היה כותב), לא שאלות כלליות לדיון ולא תשובות מורכבות ומנופחות. אל תשאל שאלה שמניחה דבר שלא היה נכון (כמו "איזו זכות הייתה ל..." כשלא הייתה), והתשובה המצופה לעולם לא מתחילה ב"לא" או "אין": נסח את השאלה כך שיש לה תשובה חיובית אחת ברורה מתוך החומר. שדה "t" בכל שאלה הוא מספר הנושא (לפי סדר הופעתו בחומר, מ-0). אם המקצוע הוא מתמטיקה, כל שאלה פתוחה היא תרגיל שתשובתו הסופית קצרה (מספר או שבר מצומצם), ושדה model מכיל רק את התשובה הסופית. סה"כ ${n} שאלות אמריקאיות ו-${no} שאלות פתוחות, בסדר מעורב. ${SKIPINFO}${ENNOTE(text)}${window._cG?` אין חומר לימוד מהתלמיד: צור שאלות תרגול לפי תוכנית הלימודים של כיתה ${window._cG} במקצוע ${SUBJ} בישראל, על הנושאים: ${window._cH}. רמת הקושי מתאימה בדיוק לכיתה (לא קלה מדי ולא קשה מדי), השאלות מגוונות ולא חוזרות על עצמן, והן כוללות את סוגי התרגילים האופייניים לכיתה. אם אינך בטוח בעובדה, אל תשאל עליה: שאל רק על עובדות מדויקות.${SUBJ=='אנגלית'?' שאלת תרגום כוללת את המשפט המלא בשאלה (למשל: תרגם לעברית: Dad walked to the shop), ובשאלה מעברית לאנגלית האפשרויות באנגלית.':''} אם יש מתמטיקה: כתוב את התרגילים עם המספרים בתוך השאלה.`:''}${window._stG?` החומר הוא קטע קריאה לכיתה ${window._stG}.${SUBJ=='אנגלית'?' הקטע באנגלית, ולכן כל השאלות, האפשרויות, התשובות המצופות וההסברים חייבים להיות באנגלית בלבד (בלי עברית בכלל). שאלות הבנה והסקה, וגם שאלות שפה: אוצר מילים בהקשר, מילה נרדפת או הפוכה, זמן הפועל, דקדוק, צורת רבים, בחירת המילה הנכונה.':''} שאל שאלות הבנה (מה, מי, למה, הסקה, דעה) וגם שאלות לשון (משמעות מילה בהקשר, שורש, זמן הפועל, מילה נרדפת או הפוכה, כתיב, ניקוד). כל שאלה חייבת להתבסס על הקטע: צטט בתוך השאלה את המשפט או המילה הרלוונטיים מהקטע, כך שהשאלה ברורה ומובנת. אסור לשאול שאלות כלליות שאינן קשורות לקטע.`:''} כתוב נוסחאות ושברים בטקסט פשוט בלבד (למשל 2/5 או 3 2/5 או 7×8), בלי LaTeX ובלי סימני \\ או $.\nהחזר JSON בלבד: מערך. שאלה אמריקאית: {"type":"mc","t":0,"q":"השאלה","options":["א","ב","ג","ד"],"answer":0,"why":"משפט אחד: למה התשובה הנכונה נכונה","exp":["עד 12 מילים: למה א נכונה או שגויה","...ב","...ג","...ד"]} כש-answer הוא אינדקס (0-3) של התשובה הנכונה, ו-exp מסביר לכל אפשרות, לפי הסדר, למה היא נכונה או למה היא שגויה. כל ארבע האפשרויות שונות זו מזו ובאורך ובפירוט דומים (הפרש של עד כ-25% במילים), האפשרות הנכונה אינה הארוכה או המפורטת ביותר והשגויות נשמעות סבירות, רק אחת נכונה, ההסבר חייב להתאים בדיוק לאפשרות שסומנה, ואסור לחזור על אותה שאלה או על אותה תשובה בשאלות שונות. שאלה פתוחה: {"type":"open","t":0,"q":"השאלה","model":"תשובה מצופה קצרה ומלאה","why":"הסבר קצר למה זו התשובה"}.\n\nהחומר:\n${text.slice(0,30000)}`;
 async function genViaApp(text,n,no){
  const total=n+no;
  try{
@@ -1420,7 +1422,13 @@ setTimeout(()=>{try{zxProbe()}catch(e){}},300);
 async function zxStatus(id){
  const w=m=>{const x=$(id);if(x)x.textContent='☁️ שרת: '+m};
  try{
-  await zxProbe();if(window._zxPick&&window._zxPick.sc===0)return w('לא נגיש. שני השרתים (zexa ו-restless-bread) לא ענו');
+  await zxProbe();if(window._zxPick&&window._zxPick.sc===0){let hk=false;try{hk=!!localStorage.getItem('gkey')}catch(e){}
+   if(hk)return w('שני השרתים לא ענו, אז המבחן ייווצר ישירות מהטלפון עם המפתח שלך ✓');
+   w('שני השרתים לא ענו, ואין בטלפון מפתח AI שהכנסת (המפתח שבקובץ כנראה פג). ');
+   const x=$(id);if(x){const b=document.createElement('button');b.textContent='🔑 הכנס מפתח AI';b.style.cssText='display:block;margin:10px auto 0;padding:14px 22px;font:700 18px inherit;font-family:inherit;border:0;border-radius:12px;background:#f59e0b;color:#fff';
+    b.onclick=()=>{try{if(localStorage.zxAdmin!=='1'){const c=prompt('קוד מנהל');if(c!=='4729')return;localStorage.zxAdmin='1'}
+     const k=(prompt('הדבק כאן את מפתח ה-AI (gsk_...)')||'').trim();if(!k)return;setKey(k);toast('המפתח נשמר ✓ נסה ליצור מבחן');zxStatus(id)}catch(e){}};x.appendChild(b)}
+   return}
   if(!window.ZEXA_URL)return w('לא מחובר (הקובץ ai.js ישן או חסר את הכתובת)');
   if(!window.ZEXA_VAPID)return w('לא מחובר (חסר מפתח התראות ב-ai.js)');
   if(!('serviceWorker' in navigator)||!('PushManager' in window))return w('הדפדפן לא תומך בהתראות מהשרת');
@@ -1681,7 +1689,7 @@ function testView(){
  if(T.reading&&T.story&&T.qs.length){document.body.classList.add('tbg');v.innerHTML=`<div class="card"><div class="big">📖 קראו את הקטע</div><div class="mute" style="text-align:center">אחרי הקריאה יש ${T.qs.length} שאלות עליו</div><div class="tstory" style="margin:12px 0"><div style="margin:0;font-size:16px">${esc(T.story)}</div></div><button class="btn" id="rd">${T.started?'חזרה לשאלה ›':'התחל שאלות ›'}</button></div>`;$('rd').onclick=()=>{T.reading=false;T.started=true;render();window.scrollTo(0,0)};return}
  if(T.qs.length){document.body.classList.add('tbg');
   const sk=T.skipped||0,tot=Math.max(0,T.qs.length-sk);
-  const hdr=tag=>`<div class="thd"><img src="${IM[SUBJ]||''}" alt=""><div><small>המבחן ייערך ב${esc(SUBJ)}</small><b>${esc(SUBJ)}</b>${T.src?`<small>${srcLbl(T.src)}</small>`:''}${(T.src=='local'&&T.why)?`<small dir="ltr" style="user-select:text;-webkit-user-select:text;opacity:.95;word-break:break-all">${esc(T.why).slice(0,300)}</small>`:''}</div><span style="margin-inline-start:auto;display:flex;flex-direction:column;gap:4px;align-items:flex-end"><span class="ttag" style="margin:0">${tag}</span><span class="ttag" id="tmr" style="margin:0">⏱ ${fmtT(T.dur||Date.now()-T.t0)}</span></span></div><div class="tpb"><i style="width:${Math.round(100*Math.min(T.i,T.qs.length)/T.qs.length)}%"></i></div>${T.story?`<div style="padding:10px 16px 0"><button class="tbtn sec" style="width:100%" onclick="T.reading=true;render();window.scrollTo(0,0)">📖 חזרה לקטע</button></div>`:''}`;
+  const hdr=tag=>`<div class="thd"><img src="${IM[SUBJ]||''}" alt=""><div><small>המבחן ייערך ב${esc(SUBJ)}${window.diffChip?diffChip(SUBJ):''}</small><b>${esc(SUBJ)}</b>${T.src?`<small>${srcLbl(T.src)}</small>`:''}${(T.src=='local'&&T.why)?`<small dir="ltr" style="user-select:text;-webkit-user-select:text;opacity:.95;word-break:break-all">${esc(T.why).slice(0,300)}</small>`:''}</div><span style="margin-inline-start:auto;display:flex;flex-direction:column;gap:4px;align-items:flex-end"><span class="ttag" style="margin:0">${tag}</span><span class="ttag" id="tmr" style="margin:0">⏱ ${fmtT(T.dur||Date.now()-T.t0)}</span></span></div><div class="tpb"><i style="width:${Math.round(100*Math.min(T.i,T.qs.length)/T.qs.length)}%"></i></div>${T.story?`<div style="padding:10px 16px 0"><button class="tbtn sec" style="width:100%" onclick="T.reading=true;render();window.scrollTo(0,0)">📖 חזרה לקטע</button></div>`:''}`;
   clearInterval(window._tmr);
   if(T.i<T.qs.length&&!T.dur)window._tmr=setInterval(()=>{const e=$('tmr');if(e&&T.t0)e.textContent='⏱ '+fmtT(Date.now()-T.t0);else clearInterval(window._tmr)},1000);
   if(T.i>=T.qs.length){
@@ -2633,12 +2641,13 @@ async function upRun(id,files){
  if(add&&id=='mat'&&ta.value.trim().length>=20&&typeof gen=='function'&&!T.loading){try{toast('קראתי את הטקסט, יוצר שאלות עליו…')}catch(e){}gen()}
 }
 function homeView(){
- const EMO={4:'📝',1:'🗂️',2:'🎧',5:'🏆',6:'🎙️'};
+ const EMO={4:'📝',1:'🗂️',2:'🎧',5:'🏆',6:'🎙️',8:'▶'};
  const tile=(k,ic,t,sub,cnt,grad)=>/^data:|^images\//.test(ic||'')&&/^data:/.test(ic)?`<button class="tile ex" aria-label="${t}" data-go="${k}" style="background-image:url(${ic})"></button>`:`<button class="tile" aria-label="${t}" data-go="${k}" style="background:${grad||'linear-gradient(135deg,#2a6df4,#6b9bff)'}"><div class="ti e">${EMO[k]||'📚'}</div><div class="tt"><b>${t}</b><small>${sub||''}</small></div></button>`;
  $('v').innerHTML=instBanner()+`<p class="mute" style="margin:0 0 12px;font-size:16px">במה נתאמן היום? 🎯</p>`+exBoard()
  +tile(4,IMG['tile-4.jpg'],'מבחנים','בחר מקצוע ותתאמן',S.subjects.length+' מקצועות','linear-gradient(135deg,#2a6df4,#5b8cff)')
  +tile(1,IMG['tile-1.jpg'],'פתקיות','שאלה בצד אחד, תשובה בצד השני',S.cards.length+' פתקיות','linear-gradient(135deg,#8b5cf6,#b794f6)')
  +tile(2,IMG['tile-2.jpg'],'הכתבות','שמע, כתוב ותרגם',S.words.length+' מילים','linear-gradient(135deg,#10a37f,#34d399)')
+ +tile(8,'','משחקים','יורים במפלצות ודו-קרב נגד בוט','2 משחקים','linear-gradient(135deg,#2b2a33,#3d3b47)')
  +tile(5,IMG['tile-5.jpg'],'ציונים','ההתקדמות שלך','הציונים שלי','linear-gradient(135deg,#f59e0b,#fbbf24)');
  if(S.exams.some(e=>exDays(e.date)>=0))$('v').insertAdjacentHTML('beforeend',IMG['tile-exams.jpg']?`<button class="tile ex" data-go="7" aria-label="לוח מבחנים" style="background-image:url(${IMG['tile-exams.jpg']});position:relative"><span class="exc">${S.exams.filter(e=>exDays(e.date)>=0).length} קרובים</span></button>`:`<button class="tile" data-go="7" style="background:linear-gradient(135deg,#0ea5e9,#6366f1)"><div class="ti e">📅</div><div class="tt"><b>לוח מבחנים</b><small>הוסף מבחן וקבל תזכורת</small></div></button>`);
  $('v').insertAdjacentHTML('beforeend',`<p class="mute" id="verLine" style="text-align:center;margin:8px 0 0;cursor:pointer">גרסה ${VER} · תמונות ${window.IMG_VER||'לא נטענו'} · 🔄 לחץ לרענון</p>`+(/^data:/.test(IMG['tile-1.jpg']||'')?'':'<button class="btn sec" id="imgchk" style="margin-top:8px">התמונות לא נטענו. לחץ לבדיקה</button>'));
@@ -2656,7 +2665,7 @@ function subjectsView(){
  $('v').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{SUBJ=S.subjects[+b.dataset.s];T.qs=[];tab=3;render()});
 }
 const fmtT=ms=>{const t=Math.max(0,Math.round(ms/1000)),m=Math.floor(t/60),x=t%60;return (m<10?'0':'')+m+':'+(x<10?'0':'')+x};
-function rec(k,s,t,sub,dur){if(!t)return;try{window.trackFeature&&trackFeature(({test:'practice_test',trans:'word_translate',dict:'dictation',cards:'flashcards'})[k]||String(k))}catch(e){}S.scores=S.scores||[];S.scores.push({k,s,t,sub:sub||'',d:Date.now(),dur:dur||0});if(S.scores.length>300)S.scores.shift();save()}
+function rec(k,s,t,sub,dur){if(!t)return;try{window.trackFeature&&trackFeature(({test:'practice_test',trans:'word_translate',dict:'dictation',cards:'flashcards'})[k]||String(k))}catch(e){}S.scores=S.scores||[];S.scores.push({k,s,t,sub:sub||'',d:Date.now(),dur:dur||0});if(S.scores.length>300)S.scores.shift();try{if(k=='test'&&window.adaptRec)adaptRec(k,s,t,sub,dur)}catch(e){}save()}
 let gConfirm=false,GS='';
 function gradesView(){
  const v=$('v'),sc=S.scores||[],pc=x=>Math.round(100*x.s/x.t);
@@ -2865,6 +2874,407 @@ try {
   }
   var t; function go() { if (!/diag/.test(location.hash)) return; show(); clearInterval(t); t = setInterval(show, 1500); }
   window.fbDiag = go; window.addEventListener("hashchange", go); setTimeout(go, 1500);
+})();
+</script>
+<script id="zx-games">
+/* מתכוננים: מודול משחקים, רצועת שנת לימודים ורמת קושי לפי מקצוע (v4.89). עובד בלי רשת. */
+(function(){
+'use strict';
+const G$=id=>document.getElementById(id);
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+if(!window.__zxVib){window.__zxVib=1;document.addEventListener('click',e=>{try{if(e.target.closest('button,.tile,.chip,select'))vib(14)}catch(_){}},true)}
+const sv=()=>{try{save()}catch(e){}};
+/* ================= עיצוב: משחקים וכפתורים גדולים ================= */
+(function(){const st=document.createElement('style');st.id='zx-gcss';st.textContent=`
+.btn{min-height:60px;font-size:20px;border-radius:16px;padding:16px 18px}
+.navb{min-height:34px;font:700 15px inherit;font-family:inherit;padding:6px 14px;border-radius:10px;margin-bottom:8px}
+input,textarea,select{font-size:19px;padding:15px}
+#v.games .card{background:rgba(12,16,44,.88);color:#e8ecff;border:1px solid rgba(124,92,255,.5);box-shadow:0 0 18px rgba(124,92,255,.25)}
+#v.games .mute{color:#9fb0ff}
+#v.games select{background:#0d1233;color:#fff;border-color:#4b3fd6}
+.gwrap{display:flex;flex-direction:column;gap:10px}
+.gcv{width:100%;aspect-ratio:360/260;height:auto;border-radius:18px;border:2px solid #7c5cff;box-shadow:0 0 22px rgba(124,92,255,.55);touch-action:none;background:#05071a;display:block}
+.gui{min-height:42vh}
+.gidle{text-align:center;padding:26px 10px;border-radius:18px;background:rgba(12,16,44,.88);border:2px dashed rgba(124,92,255,.6);color:#e8ecff}
+.gidle .gi1{font-size:20px;opacity:.85}.gidle .gi2{font-size:72px;font-weight:800;line-height:1.1;color:#22d3ee;text-shadow:0 0 18px #22d3ee}.gidle .gi3{font-size:15px;opacity:.7}
+.gpop{border-radius:20px;padding:14px;background:linear-gradient(180deg,#141a4d,#0b0f33);border:2px solid #22d3ee;box-shadow:0 0 26px rgba(34,211,238,.45);color:#fff}
+.gpop .gsrc{text-align:center;color:#9fb0ff;font-size:14px;margin-bottom:8px}
+.gpop .tm{height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:12px}
+.gpop .tm i{display:block;height:100%;background:linear-gradient(90deg,#ff4d6d,#ffd60a,#4ade80);transition:width .12s linear}
+.gpop .q{font-size:30px;font-weight:800;line-height:1.3;text-align:center;margin:6px 0 16px;min-height:76px;display:flex;align-items:center;justify-content:center}
+.gpop .q.long{font-size:22px}
+.gpop .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gpop .opts button{min-height:76px;border:0;border-radius:16px;color:#fff;font:700 22px inherit;font-family:inherit;background:linear-gradient(135deg,#6d28d9,#4338ca);box-shadow:0 4px 0 #2e1f86;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px;word-break:break-word}
+.gpop .opts button.bad{background:#5b1a2a;box-shadow:0 4px 0 #2d0b14;opacity:.45}
+.gpop .opts button:active{transform:translateY(3px);box-shadow:0 1px 0 #2e1f86}
+.gpop .opts button b{background:rgba(255,255,255,.2);border-radius:10px;min-width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:17px}
+.gpop .opts button span{flex:1;text-align:center}
+.glose{border-radius:20px;padding:16px;background:linear-gradient(180deg,#3a0d2b,#150a24);border:2px solid #ff4d6d;box-shadow:0 0 24px rgba(255,77,109,.45);color:#fff}
+.glose.win{background:linear-gradient(180deg,#0d3a2b,#0a2416);border-color:#4ade80;box-shadow:0 0 24px rgba(74,222,128,.45)}
+.glose h2{margin:0 0 6px;font-size:34px;text-align:center}.glose .gsc{text-align:center;font-size:20px}.glose .gsub{margin:10px 0 4px;font-weight:700}
+.glose .rv{background:rgba(255,255,255,.08);border-radius:12px;padding:10px;margin:6px 0;font-size:16px}
+.glose .btn{margin-top:10px}
+.gback{margin-top:12px}
+.gbtn{display:flex;align-items:center;gap:14px;width:100%;margin-bottom:14px;padding:20px;border:0;border-radius:20px;color:#fff;text-align:right;font-family:inherit;font-size:24px;font-weight:800;background:linear-gradient(135deg,#6d28d9,#db2777);box-shadow:0 0 22px rgba(168,85,247,.5);min-height:104px}
+.gbtn:nth-of-type(2){background:linear-gradient(135deg,#0891b2,#4338ca)}
+.gbtn .gn{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:28px;flex:none}
+.gbtn small{display:block;font-size:15px;font-weight:400;opacity:.9;margin-top:4px}
+.gdchip{display:inline-block;font-size:13px;padding:3px 9px;border-radius:10px;background:rgba(124,92,255,.25);color:#cfd6ff}
+#v.games .chip{min-width:56px;min-height:48px;justify-content:center;font-size:22px;background:#1b2160;color:#fff;border-color:#4b3fd6}
+.dlv{display:flex;justify-content:space-between;font-size:22px;color:#fff;margin:6px 0;letter-spacing:3px}
+.dlog{min-height:140px;max-height:34vh;overflow:auto;border-radius:16px;padding:10px;background:rgba(12,16,44,.88);border:1px solid #4b3fd6;color:#fff;font-size:18px}
+.dlog>div{padding:6px 8px;margin:4px 0;border-radius:10px;background:rgba(255,255,255,.07)}.dlog .me{border-right:4px solid #22d3ee}.dlog .bot{border-right:4px solid #e879f9}.dlog .bad{color:#ff8fa3}
+.gtm{height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:8px}.gtm i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff4d6d,#ffd60a,#4ade80)}
+.gwrap #din{font-size:22px;min-height:64px;margin:0}
+.gwrap #dgo{min-height:64px}
+.tile,.tile.ph,.tile.ex{border-radius:18px!important;border:0;box-shadow:0 4px 12px rgba(0,0,0,.25)!important}
+.tile:active{transform:scale(.98)}
+.tile,.tile.ph,.tile.ex{height:calc((100dvh - 270px)/6 - 8px)!important;min-height:66px!important;max-height:104px;aspect-ratio:auto!important;margin-bottom:8px!important;padding-top:6px!important;padding-bottom:6px!important;overflow:hidden}
+.tile.ph,.tile.ex{background-size:cover!important;background-position:right center!important}
+.tile.ph .tt b{font-size:22px!important}.tile.ph .tt small,.tile .tt small{font-size:13px!important}
+.tile .tt b{font-size:20px}
+.tile .ti{width:56px!important;height:56px!important;font-size:30px!important}.tile .ti img{width:100%;height:100%;object-fit:contain}
+`;document.head.appendChild(st)})();
+
+
+/* ================= 1. רמת קושי לפי מקצוע ================= */
+const LV_NAME=['','קל מאוד','קל','בינוני','מאתגר','קשה'];
+const dgS=()=>{S.dg=S.dg||{};if(!S.dg.grade)S.dg.grade=6;S.dg.best=S.dg.best||{};return S.dg};
+const lvS=sub=>{S.lvl=S.lvl||{};return S.lvl[sub]=S.lvl[sub]||{auto:3,man:0,acc:null,spd:null,n:0,since:0}};
+const effLv=sub=>{const l=lvS(sub||'');return l.man||l.auto};
+/* עדכון אחרי מבחן/תשובה: ממוצע נע של דיוק ומהירות. רמה משתנה צעד אחד, ורק אחרי לפחות 3 רישומים */
+function adaptRec(k,s,t,sub,dur){
+ try{
+  if(!sub||!t)return;const l=lvS(sub),a=clamp(s/t,0,1),single=t<3,al=single?.15:.4;
+  const sp=dur?(dur>1000?dur/1000:dur)/t:null;
+  l.acc=l.acc==null?a:l.acc*(1-al)+a*al;if(sp!=null)l.spd=l.spd==null?sp:l.spd*(1-al)+sp*al;
+  l.n++;l.since+=single?1/3:1;
+  if(l.n>=3&&l.since>=2){
+   const strong=l.acc>=.85&&(l.spd==null||l.spd<30),weak=l.acc<.55||(l.acc<.7&&l.spd!=null&&l.spd>60);
+   if(strong&&l.auto<5){l.auto++;l.since=0}else if(weak&&l.auto>1){l.auto--;l.since=0}
+  }
+  sv();
+ }catch(e){}
+}
+const DIFFQ=()=>{try{const L=effLv(SUBJ);return L==3?'':'רמת הקושי של התלמיד/ה במקצוע הזה: '+L+' מתוך 5 ('+LV_NAME[L]+'). '+(L<=2?'שאל שאלות בסיסיות וברורות על עובדות ומושגים מרכזיים. ':L>=4?'שאל שאלות מאתגרות שדורשות הבנה, חשיבה וחיבור בין נושאים. ':'')}catch(e){return''}};
+function diffChip(sub){try{const L=effLv(sub),m=lvS(sub).man;return '<span class="gdchip" title="רמת קושי">'+(m?'ידני · ':'')+'רמה '+L+'/5 · '+LV_NAME[L]+'</span>'}catch(e){return''}}
+window.adaptRec=adaptRec;window.DIFFQ=DIFFQ;window.diffChip=diffChip;window.effLv=effLv;
+
+/* ================= 3. מאגר שאלות: מכל החומר שכתבת ================= */
+function mathQ(L){
+ let a,b,c,q,ans;
+ if(L<=1){a=rnd(2,15);b=rnd(2,15);q=a+' + '+b;ans=a+b}
+ else if(L==2){if(Math.random()<.5){a=rnd(20,90);b=rnd(10,a);q=a+' − '+b;ans=a-b}else{a=rnd(2,6);b=rnd(2,9);q=a+' × '+b;ans=a*b}}
+ else if(L==3){if(Math.random()<.5){a=rnd(3,10);b=rnd(3,10);q=a+' × '+b;ans=a*b}else{a=rnd(100,400);b=rnd(20,99);q=a+' + '+b;ans=a+b}}
+ else if(L==4){if(Math.random()<.5){a=rnd(6,12);b=rnd(6,12);q=a+' × '+b;ans=a*b}else{b=rnd(3,12);ans=rnd(4,15);a=b*ans;q=a+' ÷ '+b}}
+ else{a=rnd(3,12);b=rnd(3,12);c=rnd(5,60);if(Math.random()<.5){q=a+' × '+b+' + '+c;ans=a*b+c}else{q=a+' × '+b+' − '+c;ans=a*b-c}}
+ const set=new Set([ans]);let g=0;while(set.size<4&&g++<60){const d=pick([1,2,3,10,-1,-2,-10,5,-5,11])*(Math.random()<.5?1:-1);const x=ans+d;if(x>=0)set.add(x)}
+ const opts=shuf([...set].map(String));return{q:'כמה זה '+q+' ?',a:String(ans),opts,src:'חשבון'}
+}
+function mangle(w){
+ const out=new Set();let g=0;while(out.size<3&&g++<40){const ch=w.split('');const i=rnd(0,ch.length-2);const t=rnd(0,2);
+  if(t==0&&ch.length>2){[ch[i],ch[i+1]]=[ch[i+1],ch[i]]}else if(t==1&&ch.length>3){ch.splice(i,1)}else ch.splice(i,0,ch[i]);const s=ch.join('');if(s!==w)out.add(s)}
+ return[...out];
+}
+const stripW=w=>String(w).replace(/[^\p{L}\p{N}]/gu,'');
+/* כל מה שהתלמיד העלה/כתב: שאלות ממבחנים, פתקיות, חומר לימוד, מילים להכתבה. לא תלוי במקצוע שנבחר. */
+function buildPool(){
+ const items=[];
+ try{Object.keys(S.seen||{}).forEach(s=>(S.seen[s]||[]).forEach(x=>{if(x&&x.q&&x.a)items.push({q:String(x.q),a:String(x.a).slice(0,60),src:s})}))}catch(e){}
+ try{(S.cards||[]).forEach(x=>{if(x&&x.q&&x.a)items.push({q:String(x.q),a:String(x.a).slice(0,60),src:'פתקיות'})})}catch(e){}
+ return items;
+}
+function matSents(){
+ const out=[];try{Object.keys(S.mats||{}).forEach(s=>{String(S.mats[s]||'').split(/[.!?\n;]+/).forEach(t=>{t=t.trim();if(t.length>=22&&t.length<=170&&t.split(/\s+/).length>=4)out.push({t,s})})})}catch(e){}return out;
+}
+function clozeQ(sents){
+ if(!sents.length)return null;
+ const all=[...new Set([].concat(...sents.map(x=>x.t.split(/\s+/).map(stripW).filter(w=>w.length>=3))))];
+ for(let tr=0;tr<14;tr++){
+  const it=pick(sents),ws=it.t.split(/\s+/),ix=[];ws.forEach((w,i)=>{if(stripW(w).length>=4)ix.push(i)});if(!ix.length)continue;
+  const i=pick(ix),core=stripW(ws[i]);
+  const opts=[...new Set(shuf(all.filter(w=>w!==core&&Math.abs(w.length-core.length)<=3)))].slice(0,3);if(opts.length<3)continue;
+  const sh=ws.slice();sh[i]=ws[i].replace(core,'_____');
+  return{q:'השלם: '+sh.join(' '),a:core,opts:shuf([core].concat(opts)),src:'מהחומר שלך · '+it.s};
+ }
+ return null;
+}
+function nextQ(L,pool,sents,words){
+ const gens=[];
+ if(sents.length)gens.push([4,()=>clozeQ(sents)]);
+ if(pool.length>=4)gens.push([4,()=>{const it=pick(pool),others=shuf([...new Set(pool.map(x=>x.a).filter(a=>a!==it.a))]).slice(0,3);return others.length>=3?{q:it.q,a:it.a,opts:shuf([it.a].concat(others)),src:it.src}:null}]);
+ if(words.length)gens.push([2,()=>{const w=pick(words),mm=mangle(w);return mm.length>=3?{q:'איך כותבים נכון?',a:w,opts:shuf([w].concat(mm)),src:'הכתבות',ltr:true}:null}]);
+ gens.push([gens.length?1:10,()=>mathQ(L)]);
+ const bag=[];gens.forEach(g=>{for(let i=0;i<g[0];i++)bag.push(g)});
+ for(let t=0;t<8;t++){const g=pick(bag),q=g[1]();if(q)return q}
+ return mathQ(L);
+}
+
+/* ================= 4. משחק א': יורה המפלצות ================= */
+let GM=null,raf=0;
+function gStop(){cancelAnimationFrame(raf);raf=0;if(GM){GM.dead=true}GM=null}
+window.gStop=gStop;window.gActive=()=>!!(GM||DU);
+const SPR=[['..xxxx..','.xxxxxx.','xx.xx.xx','xxxxxxxx','.x.xx.x.','x.x..x.x'],['x......x','.x....x.','xxxxxxxx','xx.xx.xx','xxxxxxxx','.x....x.'],['..x..x..','.xxxxxx.','xxxxxxxx','x.xxxx.x','x.x..x.x','...xx...']],SC=['#ff4d6d','#4cc9f0','#ffd60a'];
+function drawMon(ctx,m,tt){
+ const k=(m.e|0)%3,col=SC[k],s=m.big?1.3:1,bob=Math.sin(tt*4+m.x)*2;
+ ctx.save();ctx.translate(m.x,m.y+bob);ctx.scale(s,s);ctx.globalAlpha=m.flash>0?.6:1;
+ const bg=ctx.createLinearGradient(0,6,0,24);bg.addColorStop(0,col+'99');bg.addColorStop(1,col+'00');ctx.fillStyle=bg;ctx.beginPath();ctx.moveTo(-6,6);ctx.lineTo(6,6);ctx.lineTo(14,24);ctx.lineTo(-14,24);ctx.fill();
+ ctx.shadowColor=col;ctx.shadowBlur=m.flash>0?26:14;
+ ctx.fillStyle='#7cff6b';ctx.beginPath();ctx.ellipse(0,-4,4.6,5.6,0,0,7);ctx.fill();
+ ctx.shadowBlur=0;ctx.fillStyle='#111';ctx.beginPath();ctx.ellipse(-2,-4.5,1.4,2.2,.4,0,7);ctx.ellipse(2,-4.5,1.4,2.2,-.4,0,7);ctx.fill();
+ ctx.fillStyle='rgba(190,247,255,.42)';ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(0,-1,10.5,11,0,Math.PI,0);ctx.fill();ctx.stroke();
+ const dg=ctx.createLinearGradient(0,-3,0,8);dg.addColorStop(0,'#f1f3fb');dg.addColorStop(.5,'#8e93ad');dg.addColorStop(1,'#464b66');
+ ctx.shadowColor=col;ctx.shadowBlur=8;ctx.fillStyle=dg;ctx.beginPath();ctx.ellipse(0,2,20,6.5,0,0,7);ctx.fill();ctx.shadowBlur=0;
+ ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(0,3.2,19.4,3.2,0,0,Math.PI);ctx.fill();
+ for(let q=0;q<5;q++){ctx.fillStyle=((Math.floor(tt*6)+q)%2)?'#fff':'#ffe066';ctx.beginPath();ctx.arc(-13+q*6.5,2,1.5,0,7);ctx.fill()}
+ m.flash-=.016;ctx.restore();
+}
+function drawShip(ctx,x,y,tt,boost){
+ ctx.save();
+ const fl=6+Math.random()*7;const gr=ctx.createLinearGradient(0,y+8,0,y+8+fl+8);gr.addColorStop(0,'#fff');gr.addColorStop(.4,boost?'#22d3ee':'#ffb703');gr.addColorStop(1,'rgba(255,80,0,0)');
+ ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(x-5,y+8);ctx.lineTo(x,y+16+fl);ctx.lineTo(x+5,y+8);ctx.fill();
+ ctx.shadowColor=boost?'#22d3ee':'#a78bfa';ctx.shadowBlur=16;
+ const bg=ctx.createLinearGradient(x-16,0,x+16,0);bg.addColorStop(0,'#7c3aed');bg.addColorStop(.5,'#e0e7ff');bg.addColorStop(1,'#7c3aed');
+ ctx.fillStyle=bg;ctx.beginPath();ctx.moveTo(x,y-22);ctx.lineTo(x+7,y-4);ctx.lineTo(x+18,y+12);ctx.lineTo(x+7,y+8);ctx.lineTo(x,y+12);ctx.lineTo(x-7,y+8);ctx.lineTo(x-18,y+12);ctx.lineTo(x-7,y-4);ctx.closePath();ctx.fill();
+ ctx.shadowBlur=0;ctx.fillStyle='#22d3ee';ctx.beginPath();ctx.ellipse(x,y-5,3.5,6,0,0,7);ctx.fill();
+ ctx.restore();
+}
+function shooterStart(sub,view){
+ gStop();dgS();const L=effLv(sub||''),W=360,H=260,PY0=212,PYMIN=125,PYMAX=244;
+ const pool=buildPool(),sents=matSents(),words=(S.words||[]).filter(w=>typeof w==='string'&&w.length>2&&w.length<14);
+ const g=GM={sub,L,W,H,px:W/2,py:PY0,mons:[],bul:[],fx:[],tx:[],t:0,spawn:.6,fire:0,wave:1,killed:0,score:0,boost:0,combo:0,pop:null,popAt:2.5,over:null,missed:[],pool,words,last:0,shake:0,stars:Array.from({length:46},(_,i)=>({x:(i*97)%W,y:(i*53)%H,s:.3+(i%5)*.25}))};
+ view.innerHTML=`<div class="gwrap"><canvas id="gcv" class="gcv" width="${W}" height="${H}"></canvas><div id="gui" class="gui"></div></div><button class="btn sec gback" id="gback">חזרה למשחקים</button>`;
+ const cv=G$('gcv'),ctx=cv.getContext('2d');
+ const bgG=ctx.createLinearGradient(0,0,0,H);bgG.addColorStop(0,'#05071a');bgG.addColorStop(.6,'#1a1147');bgG.addColorStop(1,'#3b1170');
+ const mv=e=>{if(g.pop){e.preventDefault&&e.preventDefault();return}const r=cv.getBoundingClientRect(),t=e.touches?e.touches[0]:e;g.px=clamp((t.clientX-r.left)/r.width*W,20,W-20);e.preventDefault&&e.preventDefault()};
+ cv.addEventListener('touchstart',mv,{passive:false});cv.addEventListener('touchmove',mv,{passive:false});cv.addEventListener('mousemove',mv);
+ G$('gback').onclick=()=>{gStop();gamesView()};
+ const total=25,ui=G$('gui');
+ ui.innerHTML=`<div class="gidle" id="gidle"><div class="gi1">השאלה הבאה בעוד</div><div class="gi2" id="gin">3</div><div class="gi3">כשיש שאלה הספינה קופאת, והמפלצות ממשיכות</div></div><div class="gpop" id="gpq" style="display:none"></div>`;
+ const spawnM=()=>{const hp=1+Math.floor(g.wave/2)+(Math.random()<.3?1:0)+(L>=4?1:0);g.mons.push({x:rnd(30,W-30),y:-20,hp,mhp:hp,sp:9+g.wave*1.5+L*1.2,tm:rnd(6,10),e:rnd(0,2),big:hp>=3})};
+ const boom=(x,y,c,n)=>{for(let i=0;i<n;i++){const a=Math.random()*6.3,s=30+Math.random()*90;g.fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.5+Math.random()*.4,c})}};
+ const say=(t,c)=>g.tx.push({x:g.px,y:g.py-34,t,c,life:1});
+ const popup=()=>{
+  const q=nextQ(L,pool,sents,words),lim=[0,16,14,12,10,9][L];g.pop={q,lim,t0:performance.now()};
+  G$('gidle').style.display='none';const p=G$('gpq');p.style.display='block';
+  p.innerHTML=`<div class="gsrc">${E(q.src)}</div><div class="tm"><i id="gtm" style="width:100%"></i></div><div class="q${q.q.length>40?' long':''}" ${q.ltr?'dir="rtl"':''}>${E(q.q)}</div><div class="opts">${q.opts.map((o,i)=>`<button data-i="${i}" ${q.ltr?'dir="ltr"':''}><b>${'אבגד'[i]}</b><span>${E(o)}</span></button>`).join('')}</div>`;
+  p.querySelectorAll('button').forEach(b=>b.onclick=()=>answer(q.opts[+b.dataset.i]));
+ };
+ const closePop=()=>{const p=G$('gpq');if(p){p.style.display='none';p.innerHTML=''}const i=G$('gidle');if(i)i.style.display='block'};
+ const answer=choice=>{
+  if(!g.pop||g.over)return;const q=g.pop.q,sec=(performance.now()-g.pop.t0)/1000,ok=choice===q.a,fast=ok&&!g.pop.wrong&&sec<=g.pop.lim*.5;
+  if(!ok){
+   /* טעות: הספינה נשארת קפואה עד תשובה נכונה */
+   if(!g.pop.wrong){g.pop.wrong=1;g.combo=0;adaptRec('game',0,1,sub||'',sec*1000);g.missed.push({q:q.q,a:q.a,you:choice===null?'לא ענית':choice});try{S.miss=S.miss||{};const k=sub||'כללי',l=S.miss[k]=S.miss[k]||[];l.push(String(q.q).slice(0,70));if(l.length>8)l.shift();sv()}catch(e){}}
+   spawnM();g.mons[g.mons.length-1].y=rnd(0,50);g.shake=.4;say('טעות! נסה שוב','#ff4d6d');vib([70,40,70]);
+   const bs=document.querySelectorAll('#gpq .opts button');bs.forEach((b,i)=>{if(q.opts[i]===choice){b.disabled=true;b.classList.add('bad')}});
+   return;
+  }
+  const first=!g.pop.wrong;g.pop=null;closePop();vib(25);
+  if(first)adaptRec('game',1,1,sub||'',sec*1000);
+  g.combo+=first?1:0;g.py=Math.max(PYMIN,g.py-(fast?16:9));g.score+=fast?30:(first?15:5);if(fast)g.boost=6;say(fast?'מהיר! +30':'נכון! +'+(first?15:5),'#a3e635');boom(g.px,g.py,'#a3e635',14);
+  if(g.combo>=3){g.mons.forEach(m=>m.y=Math.max(-20,m.y-30));say('קומבו x'+g.combo,'#22d3ee')}
+  g.popAt=g.t+rnd(4,6);
+ };
+ const endUi=(html)=>{ui.innerHTML=html;G$('gretry').onclick=()=>shooterStart(sub,view);G$('gb2').onclick=()=>{gStop();gamesView()}};
+ const lose=()=>{
+  g.over='lose';vib([200,80,200]);const d=dgS();d.best.shooter=Math.max(d.best.shooter||0,g.score);sv();g.pop=null;
+  setTimeout(()=>{if(!G$('gui'))return;endUi(`<div class="glose"><h2>הפסדת</h2><div class="gsc">ניקוד: ${g.score} · שיא: ${d.best.shooter||0}</div>${g.missed.length?'<div class="gsub">חזרה על מה שפספסת:</div>'+g.missed.slice(-4).map(m=>`<div class="rv">${E(m.q)}<br>התשובה: <b>${E(m.a)}</b> <span style="opacity:.7">(ענית: ${E(m.you)})</span></div>`).join(''):'<div class="rv" style="text-align:center">המפלצות הגיעו אליך. אפשר שוב!</div>'}<button class="btn" id="gretry">נסה שוב</button><button class="btn sec" id="gb2">חזרה</button></div>`)},900);
+ };
+ const win=()=>{g.over='win';vib([40,40,40,40,160]);g.pop=null;const d=dgS();d.best.shooter=Math.max(d.best.shooter||0,g.score);sv();endUi(`<div class="glose win"><h2>ניצחת</h2><div class="gsc">ניקוד: ${g.score}</div><button class="btn" id="gretry">שחק שוב</button><button class="btn sec" id="gb2">חזרה</button></div>`)};
+ let lastN=-1;
+ const step=now=>{
+  if(g.dead||GM!==g)return;
+  const dt=Math.min(.05,(now-(g.last||now))/1000);g.last=now;
+  if(!g.over){
+   g.t+=dt;g.spawn-=dt;g.fire-=dt;if(g.boost>0)g.boost-=dt;
+   if(g.pop){const f=1-(now-g.pop.t0)/1000/g.pop.lim;const tm=G$('gtm');if(tm)tm.style.width=Math.max(0,f*100)+'%';}
+   else{const n=Math.max(0,Math.ceil(g.popAt-g.t));if(n!==lastN){lastN=n;const e=G$('gin');if(e)e.textContent=n}}
+   if(g.spawn<=0&&g.killed+g.mons.length<total+6){spawnM();g.spawn=Math.max(1.1,2.3-g.wave*.15)}
+   if(g.fire<=0&&!g.pop){g.bul.push({x:g.px,y:g.py-22});if(g.boost>0){g.bul.push({x:g.px-9,y:g.py-18});g.bul.push({x:g.px+9,y:g.py-18})}g.fire=g.boost>0?.16:.34}
+   g.bul.forEach(b=>b.y-=380*dt);g.bul=g.bul.filter(b=>b.y>-10);
+   for(const m of g.mons){m.y+=m.sp*dt;m.tm-=dt;if(m.tm<=0){m.y+=16;m.tm=rnd(6,10)}}
+   for(const b of g.bul)for(const m of g.mons){if(!b.h&&Math.abs(b.x-m.x)<(m.big?22:17)&&Math.abs(b.y-m.y)<18){b.h=1;m.hp--;m.flash=.1;boom(b.x,b.y,SC[m.e%3],3)}}
+   g.bul=g.bul.filter(b=>!b.h);
+   const alive=[];for(const m of g.mons){if(m.hp<=0){g.killed++;g.score+=10;boom(m.x,m.y,SC[m.e%3],16)}else alive.push(m)}g.mons=alive;
+   g.wave=1+Math.floor(g.killed/6);
+   if(!g.pop&&g.t>=g.popAt)popup();
+   if(g.mons.some(m=>m.y>=g.py-18)||g.py>=PYMAX)lose();
+   else if(g.killed>=total)win();
+   if(g.shake>0)g.shake-=dt;
+  }
+  g.fx.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt});g.fx=g.fx.filter(p=>p.life>0);
+  g.tx.forEach(t=>{t.y-=24*dt;t.life-=dt});g.tx=g.tx.filter(t=>t.life>0);
+  /* ציור */
+  ctx.save();if(g.shake>0)ctx.translate(rnd(-3,3),rnd(-3,3));
+  ctx.fillStyle=bgG;ctx.fillRect(0,0,W,H);
+  const neb=ctx.createRadialGradient(W*.75,H*.3,5,W*.75,H*.3,120);neb.addColorStop(0,'rgba(232,121,249,.22)');neb.addColorStop(1,'rgba(232,121,249,0)');ctx.fillStyle=neb;ctx.fillRect(0,0,W,H);
+  g.stars.forEach(s=>{s.y+=s.s*20*dt;if(s.y>H)s.y=0;ctx.fillStyle='rgba(255,255,255,'+(.3+s.s*.5)+')';ctx.fillRect(s.x,s.y,s.s*2.2,s.s*2.2)});
+  for(const m of g.mons){drawMon(ctx,m,g.t);
+   ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(m.x-15,m.y-27,30,5);ctx.fillStyle=m.hp/m.mhp>.5?'#4ade80':'#ff4d6d';ctx.fillRect(m.x-15,m.y-27,30*Math.max(0,m.hp)/m.mhp,5)}
+  ctx.save();ctx.shadowColor='#fde047';ctx.shadowBlur=10;ctx.fillStyle='#fff7b0';for(const b of g.bul){ctx.fillRect(b.x-2,b.y-9,4,14)}ctx.restore();
+  g.fx.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life*1.6);ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,3,3)});ctx.globalAlpha=1;
+  ctx.globalAlpha=g.over=='lose'?.3:1;drawShip(ctx,g.px,g.py,g.t,g.boost>0);ctx.globalAlpha=1;
+  if(g.boost>0){ctx.strokeStyle='rgba(34,211,238,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(g.px,g.py,26,0,7);ctx.stroke()}
+  ctx.save();ctx.shadowColor='#ff4d6d';ctx.shadowBlur=8;ctx.strokeStyle='rgba(255,77,109,.55)';ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(0,g.py-18);ctx.lineTo(W,g.py-18);ctx.stroke();ctx.restore();
+  ctx.textAlign='center';ctx.font='700 15px sans-serif';g.tx.forEach(t=>{ctx.globalAlpha=Math.min(1,t.life*2);ctx.fillStyle=t.c;ctx.fillText(t.t,clamp(t.x,50,W-50),t.y)});ctx.globalAlpha=1;
+  ctx.fillStyle='#fff';ctx.font='700 14px sans-serif';ctx.textAlign='right';ctx.fillText('ניקוד '+g.score+' · '+g.killed+'/'+total,W-8,16);ctx.textAlign='left';ctx.fillStyle='#9fb0ff';ctx.fillText(effLvTxt(sub)+(g.combo>1?' · קומבו '+g.combo:''),8,16);
+  ctx.restore();
+  raf=requestAnimationFrame(step);
+ };
+ raf=requestAnimationFrame(step);
+ window.__g=g;window.__gAnswer=answer;window.__gPopup=popup;
+}
+const effLvTxt=sub=>'רמה '+effLv(sub||'')+'/5';
+
+/* ================= 5. משחק ב': דו-קרב נגד בוט ================= */
+const CATS={
+ places:{name:'מקומות בארץ',hint:'ערים, יישובים ואתרים בישראל',
+  ok:'ירושלים,תל אביב,חיפה,באר שבע,אילת,נתניה,אשדוד,אשקלון,גדרה,רחובות,ראשון לציון,פתח תקווה,חולון,בת ים,רמת גן,בני ברק,הרצליה,כפר סבא,רעננה,הוד השרון,מודיעין,לוד,רמלה,נצרת,עכו,נהריה,טבריה,צפת,קרית שמונה,עפולה,בית שאן,כרמיאל,מעלות,טירת הכרמל,קיסריה,זכרון יעקב,חדרה,נס ציונה,יבנה,קרית גת,שדרות,נתיבות,אופקים,דימונה,ערד,מצפה רמון,ירוחם,עין גדי,ים המלח,מצדה,הכנרת,הכינרת,הנגב,הגליל,הגולן,הכרמל,יפו,רמת השרון,גבעתיים,אור יהודה,יהוד,קרית אונו,שוהם,אלעד,בית שמש,מעלה אדומים,אריאל,קרית שמונה,קרית ביאליק,קרית מוצקין,קרית אתא,קרית טבעון,נשר,יקנעם,מגדל העמק,שפרעם,סחנין,אום אל פחם,טייבה,טירה,קלנסוואה,רהט,תל שבע,כפר קאסם,גן יבנה,גדרה,באר יעקב,מזכרת בתיה,קרית עקרון,מבשרת ציון,אבו גוש,עין כרם,עין גדי,קיבוץ דגניה,דגניה,נהלל,דגניה,בית לחם הגלילית,ראש פינה,מטולה,רמת הגולן,קצרין,מג׳דל שמס,אילת,חצור הגלילית,בית שערים,זיכרון יעקב,פרדס חנה,כרכור,אור עקיבא,בנימינה,גבעת עדה,עתלית,שפיים,כפר שמריהו,קיבוץ יגור,הר תבור,הר מירון,הר הכרמל,הר הצופים,הר הזיתים,כותל,הכותל,מערת המכפלה,נחל עמוד,נחל בשור,מכתש רמון,חוף הכרמל,עין גדי,עין בוקק,ים סוף,הים התיכון,נחל חדרה,נהר הירדן,הירדן,ערבה,הערבה,שרון,השרון,שפלה,השפלה,עמק יזרעאל,עמק החולה,החולה'.split(','),
+  decoy:['פריז','לונדון','רומא','צרפת','ניו יורק','מדריד','קהיר','ברלין','אמסטרדם','אתונה','דובאי','טוקיו','מוסקבה','אמריקה','אנגליה','איטליה','ספרד','גרמניה']},
+ animals:{name:'חיות',hint:'שמות של בעלי חיים',
+  ok:'כלב,חתול,סוס,פרה,כבשה,עז,חמור,גמל,אריה,נמר,פיל,ג׳ירפה,זברה,קוף,שימפנזה,גורילה,דוב,זאב,שועל,ארנב,עכבר,חולדה,סנאי,קיפוד,צב,נחש,לטאה,תנין,צפרדע,דג,כריש,דולפין,לוויתן,תמנון,סרטן,מדוזה,כוכב ים,ציפור,נשר,עיט,ינשוף,תוכי,יונה,עורב,ברווז,אווז,תרנגול,תרנגולת,חסידה,פלמינגו,פינגווין,יען,טווס,דבורה,נמלה,פרפר,עכביש,יתוש,זבוב,חיפושית,ג׳וק,חגב,צרצר,קנגרו,קואלה,פנדה,היפופוטם,קרנף,צבי,יעל,איל,שור,חזיר,תן,צבוע,כלב ים,לוטרה,בונה,שממית,זיקית,עטלף,ברבור,דורבן,נמייה,ברדלס,יגואר,פומה,לינקס,אייל'.split(','),
+  decoy:['שולחן','כיסא','מכונית','תפוח','עיפרון','ירושלים','ספר','טלפון','כדור','ענן']},
+ food:{name:'פירות וירקות',hint:'פירות או ירקות',
+  ok:'תפוח,בננה,תפוז,אשכולית,לימון,אבטיח,מלון,ענבים,תות,דובדבן,אגס,שזיף,אפרסק,נקטרינה,משמש,תאנה,רימון,מנגו,אננס,קיווי,אבוקדו,תמר,אפרסמון,פומלה,קלמנטינה,מנדרינה,עגבנייה,מלפפון,גזר,בצל,שום,תפוח אדמה,בטטה,חסה,כרוב,כרובית,ברוקולי,פלפל,חציל,קישוא,דלעת,סלק,צנון,צנונית,פטרוזיליה,כוסברה,תירס,אפונה,שעועית,פטריות,קולרבי,סלרי,שומר,לפת,דלורית,עלי בייבי,תרד,מנגולד'.split(','),
+  decoy:['פיצה','שוקולד','כיסא','כלב','עוגה','חולצה','פריז','מכונית','שולחן','גלידה']}
+};
+const norm=s=>String(s||'').replace(/["'׳״`]/g,'').replace(/[-־_]+/g,' ').replace(/\s+/g,' ').trim().replace(/^ה(?=\S{3,})/,'');
+let DU=null;
+function botP(){const d=dgS(),base=clamp(.74+.04*(d.grade-6),.45,.92);return base+(d.botAdj||0)}
+function duelStart(view,catKey){
+ gStop();const cat=CATS[catKey||'places'],okSet=new Map();cat.ok.forEach(x=>{const n=norm(x);if(n)okSet.set(n,x)});
+ const bank=[...okSet.keys()];
+ const D=DU={cat,catKey:catKey||'places',okSet,bank,used:new Set(),lives:{me:3,bot:3},log:[],over:null,turn:'me',t0:0,jokers:2,ts:Date.now()};
+ const draw=()=>{
+  const heart=n=>'■'.repeat(Math.max(0,n))+'□'.repeat(Math.max(0,3-n));
+  view.innerHTML=`<div class="gwrap"><div style="font:700 24px Georgia,'Times New Roman',serif;color:#fff;text-align:right">דו-קרב · ${E(cat.name)}</div><div class="mute" style="text-align:center;font-size:13px">${E(cat.hint)} · הבוט ברמת כיתה ${dgS().grade}'</div>
+  <div class="dlv"><span>אתה ${heart(D.lives.me)}</span><span>${heart(D.lives.bot)} הבוט</span></div>
+  <div class="dlog" id="dlog">${D.log.map(l=>`<div class="${l.who}${l.ok?'':' bad'}">${l.who=='me'?'אתה':'הבוט'}: ${E(l.w)} ${l.ok?'✓':'✗ '+E(l.why)}</div>`).join('')||'<div class="mute">תורך! כתוב משהו מהקטגוריה</div>'}</div>
+  ${D.over?`<div class="card" style="text-align:center;font-size:22px;font-weight:800">${D.over=='me'?'ניצחת':'הבוט ניצח'}</div><button class="btn" id="drm">משחק חוזר</button>`:`<div style="display:flex;gap:8px"><input id="din" placeholder="${D.turn=='me'?'התור שלך...':'הבוט חושב...'}" ${D.turn=='me'?'':'disabled'} autocomplete="off"><button class="btn" id="dgo" style="width:auto;padding:0 18px">שלח</button></div><div class="gtm"><i id="dtb"></i></div><div class="mute" id="dtm" style="font-size:12px;margin-top:4px">יש לך 20 שניות לתור</div><button class="btn" id="djk" style="display:none;margin-top:8px">ג׳וקר: אני לא יודע (נשארו ${D.jokers})</button>`}
+  <button class="btn sec" id="dbk" style="margin-top:10px">חזרה למשחקים</button></div>`;
+  const lg=G$('dlog');if(lg)lg.scrollTop=1e5;
+  G$('dbk').onclick=()=>{clearTimeout(D.tmr);clearInterval(D.iv);DU=null;gamesView()};
+  clearInterval(D.iv);if(G$('dtb')&&D.turn=='me'&&!D.over)D.iv=setInterval(()=>{if(DU!==D||D.over||D.turn!='me'){clearInterval(D.iv);return}const s=(Date.now()-D.ts)/1000,b=G$('dtb'),t=G$('dtm'),j=G$('djk');if(b)b.style.width=Math.max(0,100-s*5)+'%';if(t)t.textContent='נשארו '+Math.max(0,Math.ceil(20-s))+' שניות'+(s<5&&D.jokers>0?' · הג׳וקר יופיע בעוד '+Math.ceil(5-s)+' שנ׳':'');if(j)j.style.display=(s>=5&&D.jokers>0&&D.turn=='me')?'block':'none'},250);
+  if(G$('djk'))G$('djk').onclick=joker;
+  if(G$('drm'))G$('drm').onclick=()=>duelStart(view,catKey);
+  if(G$('dgo')){const go=()=>{if(D.turn!='me'||D.over)return;submit(G$('din').value)};G$('dgo').onclick=go;G$('din').onkeydown=e=>{if(e.key=='Enter')go()};if(D.turn=='me')try{G$('din').focus()}catch(e){}}
+ };
+ const judge=w=>{const n=norm(w);if(!n)return{ok:false,why:'כתוב משהו'};if(D.used.has(n))return{ok:false,why:'כבר נאמר'};
+  if(D.okSet.has(n))return{ok:true,n};
+  if(cat.decoy.some(x=>norm(x)==n))return{ok:false,why:catKey=='places'?'"'+w+'" לא נמצא בישראל':'לא מתאים לקטגוריה'};
+  return{ok:false,why:'לא מוכר ברשימה'}};
+ const endCheck=()=>{if(D.lives.me<=0)D.over='bot';else if(D.lives.bot<=0)D.over='me';
+  if(D.over){clearTimeout(D.tmr);const d=dgS();d.botAdj=clamp((d.botAdj||0)+(D.over=='me'?.04:-.03),-.25,.2);d.best.duel=(d.best.duel||0)+(D.over=='me'?1:0);sv()}return!!D.over};
+ const botTurn=()=>{
+  D.turn='bot';draw();
+  setTimeout(()=>{
+   if(D.over||DU!==D)return;
+   const diff=D.lives.me-D.lives.bot,p=clamp(botP()+.07*diff,.4,.97);
+   const free=D.bank.filter(n=>!D.used.has(n));let w,res;
+   if(free.length&&Math.random()<p){const k=Math.max(3,Math.floor(free.length*clamp(p+.1,.4,1))),ix=Math.min(k,free.length)-1;w=D.okSet.get(free[Math.floor(Math.pow(Math.random(),1.4)*(ix+1))]);res={ok:true,n:norm(w)}}
+   else{const bad=Math.random()<.6?pick(cat.decoy):(D.used.size?D.okSet.get(pick([...D.used])):pick(cat.decoy));w=bad;res=judge(bad)}
+   if(res.ok)D.used.add(res.n);else D.lives.bot--;
+   D.log.push({who:'bot',w,ok:res.ok,why:res.why});
+   if(endCheck()){draw();return}
+   D.turn='me';D.ts=Date.now();draw();arm();
+  },900);
+ };
+ const arm=()=>{clearTimeout(D.tmr);D.tmr=setTimeout(()=>{if(D.turn=='me'&&!D.over&&DU===D){D.lives.me--;D.log.push({who:'me',w:'(לא ענית)',ok:false,why:'נגמר הזמן'});if(endCheck()){draw();return}botTurn()}},20000)};
+ const joker=()=>{
+  if(D.turn!='me'||D.over||D.jokers<=0||Date.now()-D.ts<5000)return;
+  const free=D.bank.filter(n=>!D.used.has(n));if(!free.length)return;
+  clearTimeout(D.tmr);D.jokers--;const n=free[Math.floor(Math.pow(Math.random(),1.4)*Math.min(free.length,40))],w=D.okSet.get(n);D.used.add(n);
+  D.log.push({who:'me',w:w+' (ג׳וקר)',ok:true});if(endCheck()){draw();return}botTurn();
+ };
+ const submit=w=>{
+  const res=judge(w);if(res.why=='כתוב משהו')return;
+  clearTimeout(D.tmr);if(res.ok)D.used.add(res.n);else D.lives.me--;
+  D.log.push({who:'me',w:String(w).trim(),ok:res.ok,why:res.why});
+  adaptRec('game',res.ok?1:0,1,'');
+  if(endCheck()){draw();return}botTurn();
+ };
+ window.__duel=D;window.__duelSubmit=submit;window.__duelJoker=joker;
+ draw();arm();
+}
+
+/* ================= 6. טאב המשחקים ================= */
+function gamesView(){
+ gStop();DU&&clearTimeout(DU.tmr);DU=null;
+ const v=G$('v');v.classList.add('games');const _unused=0,d=dgS(),subs=(S.subjects||[]).slice();
+ const sel=window.__gSub!=null?window.__gSub:(subs[0]||'');
+ v.innerHTML=`<p style="font-size:26px;font-weight:700;margin:0 0 12px;color:#fff;font-family:Georgia,'Times New Roman',serif">משחקים</p>
+ <div class="card"><label class="mute" for="gsub">רמת הקושי לפי המקצוע (השאלות מכל החומר שלך):</label><select id="gsub"><option value="">כל המקצועות</option>${subs.map(s=>`<option ${s==sel?'selected':''}>${E(s)}</option>`).join('')}</select></div>
+ <button class="gbtn" id="g1"><span class="gn">1</span><span>יורה המפלצות<small>יורים במפלצות, ושאלות מהירות מקדמות אותך. שיא: ${d.best.shooter||0}</small></span></button>
+ <button class="gbtn" id="g2"><span class="gn">2</span><span>דו-קרב נגד בוט<small>תור אחרי תור, מי שטועה מאבד לב. ניצחונות: ${d.best.duel||0}</small></span></button>
+ <div class="card"><div style="font-weight:700;margin-bottom:6px">קטגוריה לדו-קרב</div><select id="gcat">${Object.keys(CATS).map(k=>`<option value="${k}">${E(CATS[k].name)}</option>`).join('')}</select>
+ <div style="font-weight:700;margin:12px 0 6px">כיתה של הבוט</div><select id="ggr">${[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>`<option value="${n}" ${n==d.grade?'selected':''}>כיתה ${'אבגדהוזחטיבגד'.length&&['','א','ב','ג','ד','ה','ו','ז','ח','ט','י','יא','יב'][n]}'</option>`).join('')}</select></div>
+ <div class="card"><div style="font-weight:700;margin-bottom:4px">רמת קושי לפי מקצוע</div><div class="mute" style="font-size:12px;margin-bottom:8px">עולה כשהציונים והמהירות טובים, יורדת כשקשה. אפשר לקבוע ידנית.</div>
+ ${subs.length?subs.map((s,i)=>`<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><b style="flex:1">${E(s)}</b>${diffChip(s)}<button class="chip" data-m="${i}" data-d="-1">➖</button><button class="chip" data-m="${i}" data-d="1">➕</button><button class="chip" data-m="${i}" data-d="0">אוטו</button></div>`).join(''):'<span class="mute">הוסף מקצועות במבחנים</span>'}</div>`;
+ G$('gsub').onchange=()=>{window.__gSub=G$('gsub').value};
+ G$('ggr').onchange=()=>{d.grade=+G$('ggr').value;sv()};
+ G$('g1').onclick=()=>shooterStart(G$('gsub').value,v);
+ G$('g2').onclick=()=>duelStart(v,G$('gcat').value);
+ v.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const s=subs[+b.dataset.m],l=lvS(s),k=+b.dataset.d;if(k==0)l.man=0;else l.man=clamp((l.man||l.auto)+k,1,5);sv();gamesView()});
+}
+window.gamesView=gamesView;window.__games={shooterStart,duelStart,CATS,norm,mathQ,buildPool,botP,lvS};
+
+
+/* ============ חיבור לאפליקציה ============ */
+try{if(typeof render==='function')render()}catch(e){}
+})();
+
+</script>
+<script id="zx-exq">
+/* חלון קטן להוספת מבחן מלוח המבחנים שבמסך הראשי */
+(function(){
+const G=id=>document.getElementById(id),E=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st=document.createElement('style');st.textContent=`#exqm{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl}
+#exqm .exb{background:#fff;color:#14213d;border-radius:18px;width:100%;max-width:380px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#exqm .exh b{display:block;font-size:20px;margin-bottom:4px}#exqm .exh span{display:block;font-size:13px;color:#5d6b85;line-height:1.45;margin-bottom:10px}
+#exqm select,#exqm input{display:block;width:100%;box-sizing:border-box;margin:0 0 8px}
+#exqm .exm{color:#d64545;font-size:13px;min-height:16px;margin-bottom:6px}
+#exqm .exr{display:flex;gap:8px}#exqm .exr .btn{flex:1;margin:0}`;document.head.appendChild(st);
+function exqOpen(){
+ const old=G('exqm');if(old)old.remove();
+ const subs=(S.subjects||[]);
+ const w=document.createElement('div');w.id='exqm';
+ w.innerHTML=`<div class="exb"><div class="exh"><b>הוסף מבחן ללוח</b><span>💡 הידעת? אם תשים באפליקציה את לוח המבחנים תוכל לקבל הודעות לפני המבחן</span></div>
+ <select id="exk"><option>מבחן</option><option>בוחן</option><option>הכתבה</option></select><input id="exs" list="exsl" placeholder="מקצוע" autocomplete="off"><datalist id="exsl">${subs.map(x=>`<option value="${E(x)}">`).join('')}</datalist><input id="exd" type="date" dir="ltr">
+ <div id="exm" class="exm"></div><div class="exr"><button class="btn" id="exa">הוסף</button><button class="btn sec" id="exc">ביטול</button></div></div>`;
+ document.body.appendChild(w);
+ const close=()=>w.remove();
+ w.onclick=e=>{if(e.target===w)close()};G('exc').onclick=close;
+ const msg=t=>{const x=G('exm');if(x)x.textContent=t};
+ G('exa').onclick=()=>{
+  const sub=G('exs').value.trim(),date=G('exd').value,kind=G('exk').value||'מבחן';
+  if(!sub)return msg('כתוב מקצוע');
+  if(!date)return msg('בחר תאריך');
+  const d=new Date(date+'T00:00:00'),t=new Date();t.setHours(0,0,0,0);
+  if(isNaN(d)||d<t)return msg('התאריך כבר עבר');
+  S.exams=S.exams||[];
+  if(S.exams.some(e=>e.subject===sub&&e.date===date&&(e.kind||'מבחן')===kind))return msg('המבחן הזה כבר בלוח');
+  S.exams.push({id:String(Date.now()),subject:sub,date:date,note:'',photo:false,kind:kind});save();
+  try{exNotify()}catch(e){}
+  close();try{toast('נוסף ללוח המבחנים ✓')}catch(e){}
+  render();
+ };
+ setTimeout(()=>{try{G('exs').focus()}catch(e){}},50);
+}
+/* הלוח התחתון (תמונה "הוסף מבחן וקבל תזכורת") פותח את החלון הקטן. אם אין מבחנים קרובים, גם הלוח העליון */
+window.homeExQuick=function(){
+ const v=G('v');if(!v)return;
+ const t=v.querySelector('button.tile.ex[data-go="7"]');if(t)t.onclick=exqOpen;
+ const bd=v.querySelector('button.tile[data-go="7"]:not(.ex)');
+ let up=0;try{up=(S.exams||[]).filter(e=>exDays(e.date)>=0).length}catch(e){}
+ if(bd&&!up)bd.onclick=exqOpen;
+};
+try{render()}catch(e){}
 })();
 </script>
 </body>
