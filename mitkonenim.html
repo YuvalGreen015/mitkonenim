@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 4.96.5 | קוד עדכון V-Q8XE-2WFE -->
+<!-- מתכוננים | גרסה 4.96.8 | קוד עדכון V-C76Q-WH9M -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=4.96.5">
+<link rel="manifest" href="manifest.json?v=4.96.8">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -227,8 +227,8 @@ window.ZEXA_VAPID = window.ZEXA_VAPID || "BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR
 window.AI_URL = window.AI_URL || (window.ZEXA_URL + "/ai");
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-Q8XE-2WFE";   /* קוד העדכון של גרסה 4.96.5. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "4.96.5";
+window.UPDATE_CODE = "V-C76Q-WH9M";   /* קוד העדכון של גרסה 4.96.8. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "4.96.8";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -2934,10 +2934,10 @@ input,textarea,select{font-size:19px;padding:15px}
 .gwrap #dgo{min-height:64px}
 .tile,.tile.ph,.tile.ex{border-radius:18px!important;border:0;box-shadow:0 4px 12px rgba(0,0,0,.25)!important}
 .tile:active{transform:scale(.98)}
-.tile,.tile.ph,.tile.ex{height:calc((100dvh - 270px - var(--bh,80px))/var(--n,5) - 8px)!important;min-height:66px!important;max-height:104px;aspect-ratio:auto!important;margin-bottom:8px!important;padding-top:6px!important;padding-bottom:6px!important;overflow:hidden}
+.tile,.tile.ph,.tile.ex{height:var(--th,calc((100dvh - 232px - var(--bh,80px))/var(--n,5) - 8px))!important;min-height:66px!important;max-height:300px;aspect-ratio:auto!important;margin-bottom:8px!important;padding-top:6px!important;padding-bottom:6px!important;overflow:hidden}
 .tile.ph,.tile.ex{background-size:cover!important;background-position:right center!important}
-.tile.ph .tt b{font-size:22px!important}.tile.ph .tt small,.tile .tt small{font-size:13px!important}
-.tile .tt b{font-size:20px}
+.tile.ph .tt b{font-size:clamp(22px,3.8dvh,32px)!important}.tile.ph .tt small,.tile .tt small{font-size:13px!important}
+.tile .tt b{font-size:clamp(20px,3.6dvh,30px)}
 .tile[data-go="8"]{background:linear-gradient(0deg,rgba(10,6,2,.28),rgba(10,6,2,.28)),url(${(window.IMG&&window.IMG["tile-games.jpg"])||""}) center/cover,linear-gradient(135deg,#2b2a33,#3d3b47)!important;color:#fff;justify-content:center!important;text-align:center!important}
 .tile[data-go="8"] .tt{text-align:center!important;flex:0 1 auto}
 .tile[data-go="8"] .tt b{font-size:30px!important}.tile[data-go="8"] .tt small{text-shadow:0 1px 6px #000,0 0 3px #000}
@@ -2945,7 +2945,36 @@ input,textarea,select{font-size:19px;padding:15px}
 .tile.ex[data-go="7"]{display:none!important}
 .tile.bd{height:auto!important;min-height:0!important;max-height:none!important;padding:10px 14px!important;overflow:visible}
 .tile.bd .tt b{font-size:22px!important}
-.tile .ti{width:56px!important;height:56px!important;font-size:30px!important}.tile .ti img{width:100%;height:100%;object-fit:contain}
+.tile .ti{width:clamp(56px,8dvh,76px)!important;height:clamp(56px,8dvh,76px)!important;font-size:34px!important}.tile .ti img{width:100%;height:100%;object-fit:contain}
+
+/* --- כפתור "התמונות לא נטענו": נשאר בגודל המקורי --- */
+#imgchk{min-height:0!important;width:auto!important;display:block;margin:6px auto 0!important;font:600 12px inherit!important;font-family:inherit!important;padding:5px 12px!important;border-radius:10px!important}
+/* --- כל החלונות באפליקציה: גדולים יותר --- */
+.card{padding:22px 18px!important;border-radius:20px!important;margin-bottom:16px!important}
+.card p,.card li,.card label{font-size:18px}
+.mute{font-size:16px!important}
+.item{padding:16px 0!important;font-size:18px}
+.opt{padding:20px 14px!important;font-size:21px!important;border-radius:16px!important;margin-bottom:12px!important}
+.big{font-size:32px!important;min-height:36vh!important;line-height:1.35}
+.chip{padding:10px 16px!important;font-size:18px;border-radius:14px!important}
+textarea{min-height:150px}
+/* --- משחקים: פלטת צבעים וגופן אחידים --- */
+#v.games,.gwrap,.gpop,.gidle,.glose,.dlog,.gbtn{font-family:inherit;--gA:#22d3ee;--gB:#7c5cff;--gP:#10143f;--gT:#eef2ff;--gM:#a9b4ff}
+.gbtn,.gbtn:nth-of-type(2){background:linear-gradient(135deg,#5b3fe0,#3b2fb0)!important;box-shadow:0 0 18px rgba(124,92,255,.45)!important;color:var(--gT);font-weight:800}
+.gbtn .gn{background:rgba(34,211,238,.22);color:#22d3ee}
+.gpop,.gidle,.dlog{background:var(--gP)!important;border:2px solid var(--gB)!important;box-shadow:0 0 20px rgba(124,92,255,.4)!important;color:var(--gT)}
+.gpop .opts button{background:linear-gradient(135deg,#5b3fe0,#3b2fb0)!important;box-shadow:0 4px 0 #261c78!important;font-weight:700}
+.gpop .opts button b{background:rgba(34,211,238,.25);color:#22d3ee}
+.gpop .gsrc,.gidle .gi1,.gidle .gi3,#v.games .mute{color:var(--gM)!important}
+.gpop .q,.gidle .gi1,.glose h2,.glose .gsc,.dlog,.dlv{color:var(--gT)}
+.gidle .gi2{color:var(--gA)}
+.gcv{border-color:var(--gB)!important}
+.glose{background:var(--gP)!important;border-color:#ff6b81!important}.glose.win{border-color:#4ade80!important}
+#v.games .card{background:var(--gP)!important;border:2px solid var(--gB)!important;color:var(--gT)!important}
+#v.games .card p,#v.games .card label,#v.games .card b{color:var(--gT)}
+#v.games .chip{background:#1b1f63!important;border:2px solid var(--gB)!important;color:var(--gT)!important}
+#v.games .chip.on,#v.games .chip.sel{background:var(--gB)!important}
+#v.games select{background:#0b0f33!important;color:var(--gT)!important;border:2px solid var(--gB)!important}
 `;document.head.appendChild(st)})();
 
 
@@ -3281,8 +3310,14 @@ window.homeExQuick=function(){
  let up=0;try{up=(S.exams||[]).filter(e=>exDays(e.date)>=0).length}catch(e){}
  if(bd&&!up)bd.onclick=exqOpen;
  if(bd)bd.classList.add('bd');
- const fit=()=>{try{const all=v.querySelectorAll('button.tile'),n=Math.max(1,[...all].filter(x=>x!==bd&&x.offsetParent!==null).length);document.documentElement.style.setProperty('--n',n);document.documentElement.style.setProperty('--bh',(bd?bd.offsetHeight+8:0)+'px')}catch(e){}};
- fit();setTimeout(fit,60);
+ const fit=()=>{try{const R=document.documentElement.style,all=[...v.querySelectorAll('button.tile')].filter(x=>x.offsetParent!==null),ts=all.filter(x=>x!==bd),n=Math.max(1,ts.length);
+  R.setProperty('--n',n);R.setProperty('--bh',(bd?bd.offsetHeight+8:0)+'px');
+  const first=bd||ts[0],last=ts[ts.length-1];if(!first||!last)return;
+  const top=first.getBoundingClientRect().top+window.scrollY,lb=last.getBoundingClientRect().bottom+window.scrollY;
+  let foot=0;for(let e=last.nextElementSibling;e;e=e.nextElementSibling){const c=getComputedStyle(e);if(c.position==='fixed'||c.display==='none')continue;foot+=e.offsetHeight+(parseFloat(c.marginTop)||0)+(parseFloat(c.marginBottom)||0)}
+  const avail=window.innerHeight-top-(bd?bd.offsetHeight+8:0)-foot-14;
+  R.setProperty('--th',Math.max(66,Math.floor(avail/n)-8)+'px')}catch(e){}};
+ fit();setTimeout(fit,60);setTimeout(fit,400);if(!window.__zxFitR){window.__zxFitR=1;addEventListener('resize',()=>{try{if(tab==0)homeExQuick()}catch(e){}})}
 };
 try{render()}catch(e){}
 })();
