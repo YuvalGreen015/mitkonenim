@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 5.0.4 | קוד עדכון V-7J9H-WKD2 -->
+<!-- מתכוננים | גרסה 5.0.6 | קוד עדכון V-RYTF-SMD7 -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=5.0.4">
+<link rel="manifest" href="manifest.json?v=5.0.6">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -227,8 +227,8 @@ window.ZEXA_VAPID = window.ZEXA_VAPID || "BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR
 window.AI_URL = window.AI_URL || (window.ZEXA_URL + "/ai");
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-7J9H-WKD2";   /* קוד העדכון של גרסה 5.0.4. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "5.0.4";
+window.UPDATE_CODE = "V-RYTF-SMD7";   /* קוד העדכון של גרסה 5.0.6. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "5.0.6";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -2928,6 +2928,7 @@ input,textarea,select{font-size:19px;padding:15px}
 #v.games .chip{min-width:56px;min-height:48px;justify-content:center;font-size:22px;background:#1b2160;color:#fff;border-color:#4b3fd6}
 .dlv{display:flex;justify-content:space-between;font-size:22px;color:#fff;margin:6px 0;letter-spacing:3px}
 .dlog{min-height:140px;max-height:34vh;overflow:auto;border-radius:16px;padding:10px;background:rgba(12,16,44,.88);border:1px solid #4b3fd6;color:#fff;font-size:18px}
+.dlog .sys{background:rgba(34,211,238,.18)!important;color:#22d3ee;font-weight:700;text-align:center}
 .dlog>div{padding:6px 8px;margin:4px 0;border-radius:10px;background:rgba(255,255,255,.07)}.dlog .me{border-right:4px solid #22d3ee}.dlog .bot{border-right:4px solid #e879f9}.dlog .bad{color:#ff8fa3}
 .gtm{height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:8px}.gtm i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff4d6d,#ffd60a,#4ade80)}
 .gwrap #din{font-size:22px;min-height:64px;margin:0}
@@ -3096,14 +3097,14 @@ function shooterStart(sub,view){
  const boom=(x,y,c,n)=>{for(let i=0;i<n;i++){const a=Math.random()*6.3,s=30+Math.random()*90;g.fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.5+Math.random()*.4,c})}};
  const say=(t,c)=>g.tx.push({x:g.px,y:g.py-34,t,c,life:1});
  const popup=()=>{
-  const q=nextQ(L,pool,sents,words),lim=[0,16,14,12,10,9][L];g.pop={q,lim,t0:performance.now()};
+  const q=mathQ(Math.min(Math.max(L,1),2)),lim=[0,16,14,12,10,9][L];g.pop={q,lim,t0:performance.now()};
   G$('gidle').style.display='none';const p=G$('gpq');p.style.display='block';
-  p.innerHTML=`<div class="gsrc">${E(q.src)}</div><div class="tm"><i id="gtm" style="width:100%"></i></div><div class="q${q.q.length>40?' long':''}" ${q.ltr?'dir="rtl"':''}>${E(q.q)}</div><div class="opts">${q.opts.map((o,i)=>`<button data-i="${i}" ${q.ltr?'dir="ltr"':''}><b>${'אבגד'[i]}</b><span>${E(o)}</span></button>`).join('')}</div>`;
+  p.innerHTML=`<div class="gsrc">פתור כדי להמשיך</div><div class="q${q.q.length>40?' long':''}" ${q.ltr?'dir="rtl"':''}>${E(q.q)}</div><div class="opts">${q.opts.map((o,i)=>`<button data-i="${i}" ${q.ltr?'dir="ltr"':''}><b>${'אבגד'[i]}</b><span>${E(o)}</span></button>`).join('')}</div>`;
   p.querySelectorAll('button').forEach(b=>b.onclick=()=>answer(q.opts[+b.dataset.i]));
  };
  const closePop=()=>{const p=G$('gpq');if(p){p.style.display='none';p.innerHTML=''}const i=G$('gidle');if(i)i.style.display='block'};
  const answer=choice=>{
-  if(!g.pop||g.over)return;const q=g.pop.q,sec=(performance.now()-g.pop.t0)/1000,ok=choice===q.a,fast=ok&&!g.pop.wrong&&sec<=g.pop.lim*.5;
+  if(!g.pop||g.over)return;const q=g.pop.q,sec=(performance.now()-g.pop.t0)/1000,ok=choice===q.a,fast=false;
   if(!ok){
    /* טעות: הספינה נשארת קפואה עד תשובה נכונה */
    if(!g.pop.wrong){g.pop.wrong=1;g.combo=0;adaptRec('game',0,1,sub||'',sec*1000);g.missed.push({q:q.q,a:q.a,you:choice===null?'לא ענית':choice});try{S.miss=S.miss||{};const k=sub||'כללי',l=S.miss[k]=S.miss[k]||[];l.push(String(q.q).slice(0,70));if(l.length>8)l.shift();sv()}catch(e){}}
@@ -3113,7 +3114,7 @@ function shooterStart(sub,view){
   }
   const first=!g.pop.wrong;g.pop=null;closePop();vib(25);
   if(first)adaptRec('game',1,1,sub||'',sec*1000);
-  g.combo+=first?1:0;g.py=Math.max(PYMIN,g.py-(fast?16:9));g.score+=fast?30:(first?15:5);if(fast)g.boost=6;say(fast?'מהיר! +30':'נכון! +'+(first?15:5),'#a3e635');boom(g.px,g.py,'#a3e635',14);
+  g.combo+=first?1:0;g.py=Math.max(PYMIN,g.py-(fast?16:9));g.score+=fast?30:(first?15:5);if(first&&g.combo%3==0)g.boost=6;say(fast?'מהיר! +30':'נכון! +'+(first?15:5),'#a3e635');boom(g.px,g.py,'#a3e635',14);
   if(g.combo>=3){g.mons.forEach(m=>m.y=Math.max(-20,m.y-30));say('קומבו x'+g.combo,'#22d3ee')}
   g.popAt=g.t+rnd(4,6);
  };
@@ -3170,6 +3171,7 @@ const effLvTxt=sub=>'רמה '+effLv(sub||'')+'/5';
 
 /* ================= 5. משחק ב': דו-קרב נגד בוט ================= */
 const CATS={
+ mix:{name:'מעורב (כל סבב קטגוריה אחרת)',hint:'',ok:[],decoy:[]},
  places:{name:'מקומות בארץ',hint:'ערים, יישובים ואתרים בישראל',
   ok:'ירושלים,תל אביב,חיפה,באר שבע,אילת,נתניה,אשדוד,אשקלון,גדרה,רחובות,ראשון לציון,פתח תקווה,חולון,בת ים,רמת גן,בני ברק,הרצליה,כפר סבא,רעננה,הוד השרון,מודיעין,לוד,רמלה,נצרת,עכו,נהריה,טבריה,צפת,קרית שמונה,עפולה,בית שאן,כרמיאל,מעלות,טירת הכרמל,קיסריה,זכרון יעקב,חדרה,נס ציונה,יבנה,קרית גת,שדרות,נתיבות,אופקים,דימונה,ערד,מצפה רמון,ירוחם,עין גדי,ים המלח,מצדה,הכנרת,הכינרת,הנגב,הגליל,הגולן,הכרמל,יפו,רמת השרון,גבעתיים,אור יהודה,יהוד,קרית אונו,שוהם,אלעד,בית שמש,מעלה אדומים,אריאל,קרית שמונה,קרית ביאליק,קרית מוצקין,קרית אתא,קרית טבעון,נשר,יקנעם,מגדל העמק,שפרעם,סחנין,אום אל פחם,טייבה,טירה,קלנסוואה,רהט,תל שבע,כפר קאסם,גן יבנה,גדרה,באר יעקב,מזכרת בתיה,קרית עקרון,מבשרת ציון,אבו גוש,עין כרם,עין גדי,קיבוץ דגניה,דגניה,נהלל,דגניה,בית לחם הגלילית,ראש פינה,מטולה,רמת הגולן,קצרין,מג׳דל שמס,אילת,חצור הגלילית,בית שערים,זיכרון יעקב,פרדס חנה,כרכור,אור עקיבא,בנימינה,גבעת עדה,עתלית,שפיים,כפר שמריהו,קיבוץ יגור,הר תבור,הר מירון,הר הכרמל,הר הצופים,הר הזיתים,כותל,הכותל,מערת המכפלה,נחל עמוד,נחל בשור,מכתש רמון,חוף הכרמל,עין גדי,עין בוקק,ים סוף,הים התיכון,נחל חדרה,נהר הירדן,הירדן,ערבה,הערבה,שרון,השרון,שפלה,השפלה,עמק יזרעאל,עמק החולה,החולה'.split(','),
   decoy:['פריז','לונדון','רומא','צרפת','ניו יורק','מדריד','קהיר','ברלין','אמסטרדם','אתונה','דובאי','טוקיו','מוסקבה','אמריקה','אנגליה','איטליה','ספרד','גרמניה']},
@@ -3178,32 +3180,40 @@ const CATS={
   decoy:['שולחן','כיסא','מכונית','תפוח','עיפרון','ירושלים','ספר','טלפון','כדור','ענן']},
  food:{name:'פירות וירקות',hint:'פירות או ירקות',
   ok:'תפוח,בננה,תפוז,אשכולית,לימון,אבטיח,מלון,ענבים,תות,דובדבן,אגס,שזיף,אפרסק,נקטרינה,משמש,תאנה,רימון,מנגו,אננס,קיווי,אבוקדו,תמר,אפרסמון,פומלה,קלמנטינה,מנדרינה,עגבנייה,מלפפון,גזר,בצל,שום,תפוח אדמה,בטטה,חסה,כרוב,כרובית,ברוקולי,פלפל,חציל,קישוא,דלעת,סלק,צנון,צנונית,פטרוזיליה,כוסברה,תירס,אפונה,שעועית,פטריות,קולרבי,סלרי,שומר,לפת,דלורית,עלי בייבי,תרד,מנגולד'.split(','),
-  decoy:['פיצה','שוקולד','כיסא','כלב','עוגה','חולצה','פריז','מכונית','שולחן','גלידה']}
+  decoy:['פיצה','שוקולד','כיסא','כלב','עוגה','חולצה','פריז','מכונית','שולחן','גלידה']},
+ world:{name:'מקומות בעולם',hint:'מדינות וערים בעולם (לא בישראל)',
+  ok:'פריז,לונדון,רומא,מדריד,ברלין,אמסטרדם,אתונה,קהיר,דובאי,טוקיו,מוסקבה,ניו יורק,וושינגטון,לוס אנג׳לס,פראג,וינה,בודפשט,ורשה,ליסבון,דבלין,אוסלו,סטוקהולם,הלסינקי,בריסל,ציריך,ג׳נבה,איסטנבול,ריו דה ז׳נירו,בואנוס איירס,מקסיקו סיטי,טורונטו,סידני,בייג׳ינג,שנחאי,סיאול,בנגקוק,דלהי,מומבאי,קייפטאון,נאירובי,מרקש,צרפת,אנגליה,איטליה,ספרד,גרמניה,הולנד,יוון,מצרים,ירדן,טורקיה,רוסיה,יפן,סין,הודו,ארצות הברית,אמריקה,קנדה,מקסיקו,ברזיל,ארגנטינה,אוסטרליה,בלגיה,שוויץ,אוסטריה,פולין,פורטוגל,אירלנד,נורווגיה,שוודיה,דנמרק,פינלנד,תאילנד,קוריאה,דרום אפריקה,מרוקו,קניה,צ׳כיה,הונגריה,רומניה,אוקראינה,לונדון,ונציה,מילאנו,ברצלונה,מינכן,פלורידה,לאס וגאס,מיאמי,שיקגו,בוסטון,אפריקה,אסיה,אירופה'.split(','),
+  decoy:['חיפה','באר שבע','אילת','נתניה','תפוח','כלב','כיסא','עיפרון','קובייה','משולש']},
+ shapes:{name:'גופים וצורות',hint:'צורות וגופים בגיאומטריה ובמתמטיקה',
+  ok:'קובייה,כדור,קונוס,גליל,פירמידה,מנסרה,תיבה,משולש,ריבוע,מלבן,עיגול,מעגל,טרפז,מקבילית,מעוין,מחומש,משושה,מתומן,אליפסה,דלתון,קו,נקודה,זווית,אלכסון,קטע,קרן,ישר,רדיוס,קוטר,היקף,שטח,נפח,אנך,צלע,קודקוד,פאה,מצולע,זווית ישרה,משולש שווה צלעות,משולש שווה שוקיים,ריבוע קסם,כדור הארץ'.split(','),
+  decoy:['תפוח','כלב','פריז','כיסא','עיפרון','חיפה','אריה','בננה']}
 };
 const norm=s=>String(s||'').replace(/["'׳״`]/g,'').replace(/[-־_]+/g,' ').replace(/\s+/g,' ').trim().replace(/^ה(?=\S{3,})/,'');
 let DU=null;
 function botP(){const d=dgS(),base=clamp(.74+.04*(d.grade-6),.45,.92);return base+(d.botAdj||0)}
 function duelStart(view,catKey){
- gStop();const cat=CATS[catKey||'places'],okSet=new Map();cat.ok.forEach(x=>{const n=norm(x);if(n)okSet.set(n,x)});
- const bank=[...okSet.keys()];
- const D=DU={cat,catKey:catKey||'places',okSet,bank,used:new Set(),lives:{me:3,bot:3},log:[],over:null,turn:'me',t0:0,jokers:2,ts:Date.now()};
+ gStop();catKey=catKey||'mix';const MIX=['places','world','shapes','animals','food'];
+ const D=DU={catKey,lives:{me:3,bot:3},log:[],over:null,turn:'me',t0:0,jokers:2,ts:Date.now(),round:0,lim:20,jokerAt:5,usedBy:{}};
+ const setCat=k=>{const c=CATS[k],m=new Map();c.ok.forEach(x=>{const n=norm(x);if(n)m.set(n,x)});D.ck=k;D.cat=c;D.okSet=m;D.bank=[...m.keys()];D.used=D.usedBy[k]=D.usedBy[k]||new Set()};
+ const nextCat=()=>{if(catKey!='mix')return setCat(catKey);let k;do{k=pick(MIX)}while(k==D.ck);setCat(k)};
+ nextCat();
  const draw=()=>{
   const heart=n=>'■'.repeat(Math.max(0,n))+'□'.repeat(Math.max(0,3-n));
-  view.innerHTML=`<div class="gwrap"><div style="font:700 24px Georgia,'Times New Roman',serif;color:#fff;text-align:right">דו-קרב · ${E(cat.name)}</div><div class="mute" style="text-align:center;font-size:13px">${E(cat.hint)} · הבוט ברמת כיתה ${dgS().grade}'</div>
+  view.innerHTML=`<div class="gwrap"><div style="font:700 24px Georgia,'Times New Roman',serif;color:#fff;text-align:right">דו-קרב · ${E(D.cat.name)}</div><div class="mute" style="text-align:center;font-size:13px">${E(D.cat.hint)} · הבוט ברמת כיתה ${dgS().grade}'</div>
   <div class="dlv"><span>אתה ${heart(D.lives.me)}</span><span>${heart(D.lives.bot)} הבוט</span></div>
-  <div class="dlog" id="dlog">${D.log.map(l=>`<div class="${l.who}${l.ok?'':' bad'}">${l.who=='me'?'אתה':'הבוט'}: ${E(l.w)} ${l.ok?'✓':'✗ '+E(l.why)}</div>`).join('')||'<div class="mute">תורך! כתוב משהו מהקטגוריה</div>'}</div>
-  ${D.over?`<div class="card" style="text-align:center;font-size:22px;font-weight:800">${D.over=='me'?'ניצחת':'הבוט ניצח'}</div><button class="btn" id="drm">משחק חוזר</button>`:`<div style="display:flex;gap:8px"><input id="din" placeholder="${D.turn=='me'?'התור שלך...':'הבוט חושב...'}" ${D.turn=='me'?'':'disabled'} autocomplete="off"><button class="btn" id="dgo" style="width:auto;padding:0 18px">שלח</button></div><div class="gtm"><i id="dtb"></i></div><div class="mute" id="dtm" style="font-size:12px;margin-top:4px">יש לך 20 שניות לתור</div><button class="btn" id="djk" style="display:none;margin-top:8px">ג׳וקר: אני לא יודע (נשארו ${D.jokers})</button>`}
+  <div class="dlog" id="dlog">${D.log.map(l=>l.who=='sys'?`<div class="sys">▶ ${E(l.w)}</div>`:`<div class="${l.who}${l.ok?'':' bad'}">${l.who=='me'?'אתה':'הבוט'}: ${E(l.w)} ${l.ok?'✓':'✗ '+E(l.why)}</div>`).join('')||'<div class="mute">תורך! כתוב משהו מהקטגוריה</div>'}</div>
+  ${D.over?`<div class="card" style="text-align:center;font-size:22px;font-weight:800">${D.over=='me'?'ניצחת':'הבוט ניצח'}</div><button class="btn" id="drm">משחק חוזר</button>`:`<div style="display:flex;gap:8px"><input id="din" placeholder="${D.turn=='me'?'התור שלך...':'הבוט חושב...'}" ${D.turn=='me'?'':'disabled'} autocomplete="off"><button class="btn" id="dgo" style="width:auto;padding:0 18px">שלח</button></div><div class="gtm"><i id="dtb"></i></div><div class="mute" id="dtm" style="font-size:12px;margin-top:4px">יש לך ${Math.round(D.lim)} שניות לתור</div><button class="btn" id="djk" style="display:none;margin-top:8px">ג׳וקר: אני לא יודע (נשארו ${D.jokers})</button>`}
   <button class="btn sec" id="dbk" style="margin-top:10px">חזרה למשחקים</button></div>`;
   const lg=G$('dlog');if(lg)lg.scrollTop=1e5;
   G$('dbk').onclick=()=>{clearTimeout(D.tmr);clearInterval(D.iv);DU=null;gamesView()};
-  clearInterval(D.iv);if(G$('dtb')&&D.turn=='me'&&!D.over)D.iv=setInterval(()=>{if(DU!==D||D.over||D.turn!='me'){clearInterval(D.iv);return}const s=(Date.now()-D.ts)/1000,b=G$('dtb'),t=G$('dtm'),j=G$('djk');if(b)b.style.width=Math.max(0,100-s*5)+'%';if(t)t.textContent='נשארו '+Math.max(0,Math.ceil(20-s))+' שניות'+(s<5&&D.jokers>0?' · הג׳וקר יופיע בעוד '+Math.ceil(5-s)+' שנ׳':'');if(j)j.style.display=(s>=5&&D.jokers>0&&D.turn=='me')?'block':'none'},250);
+  clearInterval(D.iv);if(G$('dtb')&&D.turn=='me'&&!D.over)D.iv=setInterval(()=>{if(DU!==D||D.over||D.turn!='me'){clearInterval(D.iv);return}const s=(Date.now()-D.ts)/1000,b=G$('dtb'),t=G$('dtm'),j=G$('djk');if(b)b.style.width=Math.max(0,100-s*100/D.lim)+'%';if(t)t.textContent='נשארו '+Math.max(0,Math.ceil(D.lim-s))+' שניות'+(s<D.jokerAt&&D.jokers>0?' · הג׳וקר יופיע בעוד '+Math.ceil(D.jokerAt-s)+' שנ׳':'');if(j)j.style.display=(s>=D.jokerAt&&D.jokers>0&&D.turn=='me')?'block':'none'},250);
   if(G$('djk'))G$('djk').onclick=joker;
   if(G$('drm'))G$('drm').onclick=()=>duelStart(view,catKey);
   if(G$('dgo')){const go=()=>{if(D.turn!='me'||D.over)return;submit(G$('din').value)};G$('dgo').onclick=go;G$('din').onkeydown=e=>{if(e.key=='Enter')go()};if(D.turn=='me')try{G$('din').focus()}catch(e){}}
  };
  const judge=w=>{const n=norm(w);if(!n)return{ok:false,why:'כתוב משהו'};if(D.used.has(n))return{ok:false,why:'כבר נאמר'};
   if(D.okSet.has(n))return{ok:true,n};
-  if(cat.decoy.some(x=>norm(x)==n))return{ok:false,why:catKey=='places'?'"'+w+'" לא נמצא בישראל':'לא מתאים לקטגוריה'};
+  if(D.cat.decoy.some(x=>norm(x)==n))return{ok:false,why:D.ck=='places'?'"'+w+'" לא נמצא בישראל':'לא מתאים לקטגוריה'};
   return{ok:false,why:'לא מוכר ברשימה'}};
  const endCheck=()=>{if(D.lives.me<=0)D.over='bot';else if(D.lives.bot<=0)D.over='me';
   if(D.over){clearTimeout(D.tmr);const d=dgS();d.botAdj=clamp((d.botAdj||0)+(D.over=='me'?.04:-.03),-.25,.2);d.best.duel=(d.best.duel||0)+(D.over=='me'?1:0);sv()}return!!D.over};
@@ -3214,25 +3224,26 @@ function duelStart(view,catKey){
    const diff=D.lives.me-D.lives.bot,p=clamp(botP()+.07*diff,.4,.97);
    const free=D.bank.filter(n=>!D.used.has(n));let w,res;
    if(free.length&&Math.random()<p){const k=Math.max(3,Math.floor(free.length*clamp(p+.1,.4,1))),ix=Math.min(k,free.length)-1;w=D.okSet.get(free[Math.floor(Math.pow(Math.random(),1.4)*(ix+1))]);res={ok:true,n:norm(w)}}
-   else{const bad=Math.random()<.6?pick(cat.decoy):(D.used.size?D.okSet.get(pick([...D.used])):pick(cat.decoy));w=bad;res=judge(bad)}
+   else{const bad=Math.random()<.6?pick(D.cat.decoy):(D.used.size?D.okSet.get(pick([...D.used])):pick(D.cat.decoy));w=bad;res=judge(bad)}
    if(res.ok)D.used.add(res.n);else D.lives.bot--;
    D.log.push({who:'bot',w,ok:res.ok,why:res.why});
    if(endCheck()){draw();return}
-   D.turn='me';D.ts=Date.now();draw();arm();
+   D.round++;D.lim=Math.max(7,20-D.round*1.5);D.jokerAt=Math.min(5,Math.round(D.lim*.4));if(catKey=='mix'){nextCat();D.log.push({who:'sys',w:'קטגוריה חדשה: '+D.cat.name})}D.turn='me';D.ts=Date.now();draw();arm();
   },900);
  };
- const arm=()=>{clearTimeout(D.tmr);D.tmr=setTimeout(()=>{if(D.turn=='me'&&!D.over&&DU===D){D.lives.me--;D.log.push({who:'me',w:'(לא ענית)',ok:false,why:'נגמר הזמן'});if(endCheck()){draw();return}botTurn()}},20000)};
+ const arm=()=>{clearTimeout(D.tmr);D.tmr=setTimeout(()=>{if(D.turn=='me'&&!D.over&&DU===D){D.lives.me--;D.log.push({who:'me',w:'(לא ענית)',ok:false,why:'נגמר הזמן'});if(endCheck()){draw();return}botTurn()}},D.lim*1000)};
  const joker=()=>{
-  if(D.turn!='me'||D.over||D.jokers<=0||Date.now()-D.ts<5000)return;
+  if(D.turn!='me'||D.over||D.jokers<=0||Date.now()-D.ts<D.jokerAt*1000)return;
   const free=D.bank.filter(n=>!D.used.has(n));if(!free.length)return;
   clearTimeout(D.tmr);D.jokers--;const n=free[Math.floor(Math.pow(Math.random(),1.4)*Math.min(free.length,40))],w=D.okSet.get(n);D.used.add(n);
   D.log.push({who:'me',w:w+' (ג׳וקר)',ok:true});if(endCheck()){draw();return}botTurn();
  };
  const submit=w=>{
   const res=judge(w);if(res.why=='כתוב משהו')return;
-  clearTimeout(D.tmr);if(res.ok)D.used.add(res.n);else D.lives.me--;
-  D.log.push({who:'me',w:String(w).trim(),ok:res.ok,why:res.why});
-  adaptRec('game',res.ok?1:0,1,'');
+  if(!res.ok){D.log.push({who:'me',w:String(w).trim(),ok:false,why:res.why+' · נסה שוב'});adaptRec('game',0,1,'');draw();return}
+  clearTimeout(D.tmr);D.used.add(res.n);
+  D.log.push({who:'me',w:String(w).trim(),ok:true});
+  adaptRec('game',1,1,'');
   if(endCheck()){draw();return}botTurn();
  };
  window.__duel=D;window.__duelSubmit=submit;window.__duelJoker=joker;
@@ -3295,6 +3306,7 @@ body.hm #verLine{font-size:12px!important;margin:4px 0 0!important}
 `;document.head.appendChild(st);
 let last=null;const hm=()=>{try{const on=typeof tab!=='undefined'&&tab==0&&!showSet;if(on!==last){last=on;document.body.classList.toggle('hm',on);if(on&&window.homeExQuick)setTimeout(()=>{try{homeExQuick()}catch(e){}},30)}}catch(e){}};
 new MutationObserver(hm).observe(document.body,{childList:true,subtree:true});setTimeout(hm,300);hm()})();
+(function(){const st=document.createElement('style');st.textContent='body:has(#v.games) .by.byh{display:none}body:has(#v.games) main>h1{padding:6px 16px!important;font-size:22px}body:has(#v.games) main>h1 .lg{width:30px;height:30px}body:has(#v.games) #nav:not(:empty){padding:4px 16px 0;margin-bottom:4px}body:has(#v.games) #nav .navb{margin-bottom:2px}';document.head.appendChild(st)})();
 
 </script>
 <script id="zx-exq">
