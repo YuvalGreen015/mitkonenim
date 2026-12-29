@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 5.0.6 | קוד עדכון V-RYTF-SMD7 -->
+<!-- מתכוננים | גרסה 5.1.0 | קוד עדכון V-EEHZ-7CVB -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=5.0.6">
+<link rel="manifest" href="manifest.json?v=5.1.0">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -227,8 +227,8 @@ window.ZEXA_VAPID = window.ZEXA_VAPID || "BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR
 window.AI_URL = window.AI_URL || (window.ZEXA_URL + "/ai");
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-RYTF-SMD7";   /* קוד העדכון של גרסה 5.0.6. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "5.0.6";
+window.UPDATE_CODE = "V-EEHZ-7CVB";   /* קוד העדכון של גרסה 5.1.0. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "5.1.0";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -3054,8 +3054,8 @@ function nextQ(L,pool,sents,words){
 
 /* ================= 4. משחק א': יורה המפלצות ================= */
 let GM=null,raf=0;
-function gStop(){cancelAnimationFrame(raf);raf=0;if(GM){GM.dead=true}GM=null}
-window.gStop=gStop;window.gActive=()=>!!(GM||DU);
+function gStop(){cancelAnimationFrame(raf);raf=0;if(GM){GM.dead=true}GM=null;try{fStop()}catch(e){}}
+window.gStop=gStop;window.gActive=()=>!!(GM||DU||FR);
 const SPR=[['..xxxx..','.xxxxxx.','xx.xx.xx','xxxxxxxx','.x.xx.x.','x.x..x.x'],['x......x','.x....x.','xxxxxxxx','xx.xx.xx','xxxxxxxx','.x....x.'],['..x..x..','.xxxxxx.','xxxxxxxx','x.xxxx.x','x.x..x.x','...xx...']],SC=['#ff4d6d','#4cc9f0','#ffd60a'];
 function drawMon(ctx,m,tt){
  const k=(m.e|0)%3,col=SC[k],s=m.big?1.3:1,bob=Math.sin(tt*4+m.x)*2;
@@ -3250,6 +3250,85 @@ function duelStart(view,catKey){
  draw();arm();
 }
 
+/* ================= 5ב. דו-קרב עם חבר בקוד (Firebase Realtime Database) ================= */
+let FR=null;
+const FCFG={apiKey:"AIzaSyBkG0nbNYj3_cw2HJr31pu932WnfAazfPc",authDomain:"mitkonenim-c9ca8.firebaseapp.com",databaseURL:"https://mitkonenim-c9ca8-default-rtdb.europe-west1.firebasedatabase.app",projectId:"mitkonenim-c9ca8",appId:"1:1058576103430:web:a02722314f314c1582eb87"};
+async function rdb(){
+ if(window.__zxRoomsMock)return window.__zxRoomsMock;
+ if(window.__zxRdb)return window.__zxRdb;
+ const B='https://www.gstatic.com/firebasejs/13.1.0/';
+ const [A,Au,Db]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-database.js')]);
+ const app=A.initializeApp(FCFG,'rooms'),auth=Au.getAuth(app),cred=await Au.signInAnonymously(auth),db=Db.getDatabase(app);
+ return window.__zxRdb={uid:cred.user.uid,ref:p=>Db.ref(db,p),set:Db.set,get:Db.get,onValue:Db.onValue,remove:Db.remove};
+}
+const RAL='ABCDEFGHJKMNPQRSTUVWXYZ23456789',rcode=()=>Array.from({length:5},()=>RAL[Math.floor(Math.random()*RAL.length)]).join('');
+const RULES_HELP='כדי לשחק עם חבר צריך להוסיף ב-Firebase (Realtime Database ← Rules) בתוך "rules": { ... } את השורות:\n"rooms": { "$code": { ".read": "auth != null", ".write": "auth != null" } },';
+function fStop(){if(FR){if(!FR.host&&FR.st&&FR.st.status=='play'){try{const s=JSON.parse(JSON.stringify(FR.st));s.status='over';s.winner='host';s.ver=(s.ver||0)+1;FR.db.set(FR.db.ref('rooms/'+FR.code),s)}catch(e){}}try{clearInterval(FR.iv);FR.off&&FR.off()}catch(e){}if(FR.host&&FR.code&&FR.db){try{FR.db.remove(FR.db.ref('rooms/'+FR.code))}catch(e){}}}FR=null}
+function friendLobby(view,msg){
+ gStop();fStop();
+ view.innerHTML=`<div class="gwrap"><div style="font:800 26px inherit;font-family:inherit;color:#fff;text-align:right">דו-קרב עם חבר</div>
+ <div class="card"><div style="font-weight:700;margin-bottom:6px">אני פותח משחק</div><select id="fcat">${Object.keys(CATS).map(k=>`<option value="${k}">${E(CATS[k].name)}</option>`).join('')}</select><button class="btn" id="fcreate" style="margin-top:10px">צור משחק וקבל קוד</button></div>
+ <div class="card"><div style="font-weight:700;margin-bottom:6px">יש לי קוד מחבר</div><input id="fcode" maxlength="5" placeholder="הכנס קוד" autocomplete="off" style="text-align:center;font-size:30px;letter-spacing:6px;text-transform:uppercase" dir="ltr"><button class="btn" id="fjoin" style="margin-top:10px">הצטרף</button></div>
+ <div id="fmsg" class="mute" style="white-space:pre-line;text-align:center;font-size:15px">${E(msg||'')}</div>
+ <button class="btn sec" id="fback">חזרה למשחקים</button></div>`;
+ const say=t=>{const m=G$('fmsg');if(m)m.textContent=t};
+ G$('fback').onclick=()=>{fStop();gamesView()};
+ G$('fcreate').onclick=async()=>{
+  try{say('יוצר משחק...');const db=await rdb(),code=rcode(),cat=G$('fcat').value,seq=[],MIX=['places','world','shapes','animals','food'];
+   for(let i=0;i<40;i++){let k=cat=='mix'?pick(MIX):cat;if(cat=='mix'&&seq.length&&k==seq[seq.length-1])k=MIX[(MIX.indexOf(k)+1)%MIX.length];seq.push(k)}
+   const st={host:db.uid,guest:'',status:'wait',cat,seq,round:0,turn:'host',lives:{host:3,guest:3},used:[''],log:[{who:'sys',w:'המשחק התחיל'}],ver:0,lim:20,t:Date.now()};
+   await db.set(db.ref('rooms/'+code),st);friendPlay(view,db,code,'host')
+  }catch(e){say('לא הצלחתי ליצור משחק.\n'+RULES_HELP)}};
+ G$('fjoin').onclick=async()=>{
+  const code=(G$('fcode').value||'').trim().toUpperCase();if(code.length<4){say('כתוב את הקוד');return}
+  try{say('מתחבר...');const db=await rdb(),r=db.ref('rooms/'+code),s=await db.get(r),st=s.val();
+   if(!st){say('הקוד לא נמצא. בדוק שוב');return}
+   if(st.guest&&st.guest!==db.uid){say('המשחק הזה כבר מלא');return}
+   st.guest=db.uid;st.status='play';st.ver=(st.ver||0)+1;st.t=Date.now();await db.set(r,st);friendPlay(view,db,code,'guest')
+  }catch(e){say('לא הצלחתי להתחבר.\n'+RULES_HELP)}};
+}
+function friendPlay(view,db,code,role){
+ gStop();fStop();const opp=role=='host'?'guest':'host';
+ const F=FR={db,code,host:role=='host',role,st:null,recv:0,lastVer:-1};
+ const ref=db.ref('rooms/'+code),ckOf=st=>st.seq[(st.round||0)%st.seq.length];
+ const okMap=ck=>{const m=new Map();CATS[ck].ok.forEach(x=>{const n=norm(x);if(n)m.set(n,x)});return m};
+ const judgeF=(st,w)=>{const ck=ckOf(st),n=norm(w);if(!n)return{ok:false,why:'כתוב משהו'};if((st.used||[]).includes(n))return{ok:false,why:'כבר נאמר'};if(okMap(ck).has(n))return{ok:true,n};return{ok:false,why:CATS[ck].decoy.some(x=>norm(x)==n)?'לא מתאים לקטגוריה':'לא מוכר ברשימה'}};
+ const adv=(st,who)=>{st.turn=who=='host'?'guest':'host';if(who=='guest'){st.round=(st.round||0)+1;st.lim=Math.max(7,20-st.round*1.5);if(st.cat=='mix')(st.log=st.log||[]).push({who:'sys',w:'קטגוריה חדשה: '+CATS[ckOf(st)].name})}st.ver=(st.ver||0)+1;st.t=Date.now();if(st.log&&st.log.length>30)st.log=st.log.slice(-30)};
+ const write=st=>db.set(ref,st);
+ const timeout=(who)=>{const st=JSON.parse(JSON.stringify(F.st));if(st.turn!=who||st.status!='play')return;st.lives[who]--;(st.log=st.log||[]).push({who,w:'(לא ענה)',ok:false,why:'נגמר הזמן'});if(st.lives[who]<=0){st.status='over';st.winner=who=='host'?'guest':'host';st.ver=(st.ver||0)+1}else adv(st,who);write(st)};
+ const submit=w=>{
+  const st=JSON.parse(JSON.stringify(F.st));if(st.status!='play'||st.turn!=role)return;
+  const r=judgeF(st,w);if(r.why=='כתוב משהו')return;
+  if(!r.ok){const m=G$('fm');if(m)m.textContent=r.why+' · נסה שוב';const i=G$('fin');if(i){i.value='';try{i.focus()}catch(e){}}return}
+  (st.used=st.used||[]).push(r.n);(st.log=st.log||[]).push({who:role,w:String(w).trim(),ok:true});adv(st,role);write(st)};
+ const nm=who=>who==role?'אתה':'חבר';
+ const heart=n=>'■'.repeat(Math.max(0,n))+'□'.repeat(Math.max(0,3-n));
+ const draw=()=>{
+  const st=F.st;if(!st)return;
+  if(st.status=='wait'){view.innerHTML=`<div class="gwrap"><div class="gidle"><div class="gi1">שלח לחבר את הקוד</div><div class="gi2" style="font-size:58px;letter-spacing:8px" dir="ltr">${E(code)}</div><div class="gi3">מחכה שהחבר יכתוב את הקוד...</div></div><button class="btn" id="fcp">העתק קוד</button><button class="btn sec" id="fx">ביטול</button></div>`;
+   G$('fcp').onclick=()=>{try{navigator.clipboard.writeText(code);toast('הקוד הועתק')}catch(e){}};G$('fx').onclick=()=>{fStop();friendLobby(view)};return}
+  const ck=ckOf(st),mine=st.turn==role,over=st.status=='over';
+  view.innerHTML=`<div class="gwrap"><div style="font:800 22px inherit;font-family:inherit;color:#fff;text-align:right">דו-קרב עם חבר · ${E(CATS[ck].name)}</div><div class="mute" style="text-align:center;font-size:13px">${E(CATS[ck].hint)}</div>
+  <div class="dlv"><span>אתה ${heart(st.lives[role])}</span><span>${heart(st.lives[opp])} חבר</span></div>
+  <div class="dlog" id="dlog">${(st.log||[]).map(l=>l.who=='sys'?`<div class="sys">▶ ${E(l.w)}</div>`:`<div class="${l.who==role?'me':'bot'}${l.ok?'':' bad'}">${nm(l.who)}: ${E(l.w)} ${l.ok?'✓':'✗ '+E(l.why)}</div>`).join('')}</div>
+  ${over?`<div class="card" style="text-align:center;font-size:24px;font-weight:800">${st.winner==role?'ניצחת':'החבר ניצח'}</div><button class="btn" id="fx">חזרה למשחקים</button>`:`<div style="display:flex;gap:8px"><input id="fin" placeholder="${mine?'התור שלך...':'החבר חושב...'}" ${mine?'':'disabled'} autocomplete="off"><button class="btn" id="fgo" style="width:auto;padding:0 18px" ${mine?'':'disabled'}>שלח</button></div><div class="gtm"><i id="ftb"></i></div><div class="mute" id="fm" style="font-size:14px;margin-top:4px;text-align:center"></div><button class="btn sec" id="fx" style="margin-top:6px">יציאה</button>`}</div>`;
+  const lg=G$('dlog');if(lg)lg.scrollTop=1e5;
+  G$('fx').onclick=()=>{fStop();gamesView()};
+  if(!over){const go=()=>submit(G$('fin').value);G$('fgo').onclick=go;G$('fin').onkeydown=e=>{if(e.key=='Enter')go()};if(mine)try{G$('fin').focus()}catch(e){}}
+ };
+ const tick=()=>{const st=F.st;if(!st||st.status!='play')return;const rem=st.lim-(Date.now()-F.recv)/1000,b=G$('ftb'),m=G$('fm');
+  if(b)b.style.width=Math.max(0,rem/st.lim*100)+'%';
+  if(m&&st.turn==role&&!/נסה שוב/.test(m.textContent))m.textContent='נשארו '+Math.max(0,Math.ceil(rem))+' שניות';
+  if(m&&st.turn!=role)m.textContent='תור החבר: '+Math.max(0,Math.ceil(rem))+' שניות';
+  if(st.turn==role&&rem<=0&&!F.tfire){F.tfire=1;timeout(role)}
+  else if(st.turn!=role&&rem<-8&&!F.tfire){F.tfire=1;timeout(st.turn)}};
+ const on=db.onValue(ref,s=>{const st=s.val();
+  if(!st){if(F.st&&F.st.status!='over'&&!F.leftMsg){F.leftMsg=1;friendLobby(view,'החבר יצא מהמשחק')}return}
+  const first=!F.st;F.st=st;if(st.ver!==F.lastVer||first){F.lastVer=st.ver;F.recv=Date.now();F.tfire=0;draw()}});
+ F.off=typeof on=='function'?on:null;F.iv=setInterval(tick,250);
+ window.__friend=F;window.__friendSubmit=submit;
+}
+
 /* ================= 6. טאב המשחקים ================= */
 function gamesView(){
  gStop();DU&&clearTimeout(DU.tmr);DU=null;
@@ -3259,6 +3338,7 @@ function gamesView(){
  <div class="card"><label class="mute" for="gsub">רמת הקושי לפי המקצוע (השאלות מכל החומר שלך):</label><select id="gsub"><option value="">כל המקצועות</option>${subs.map(s=>`<option ${s==sel?'selected':''}>${E(s)}</option>`).join('')}</select></div>
  <button class="gbtn" id="g1"><span class="gn">1</span><span>יורה המפלצות<small>יורים במפלצות, ושאלות מהירות מקדמות אותך. שיא: ${d.best.shooter||0}</small></span></button>
  <button class="gbtn" id="g2"><span class="gn">2</span><span>דו-קרב נגד בוט<small>תור אחרי תור, מי שטועה מאבד לב. ניצחונות: ${d.best.duel||0}</small></span></button>
+ <button class="gbtn" id="g3"><span class="gn">3</span><span>דו-קרב עם חבר בקוד<small>פותחים משחק, שולחים קוד לחבר ומשחקים ביחד</small></span></button>
  <div class="card"><div style="font-weight:700;margin-bottom:6px">קטגוריה לדו-קרב</div><select id="gcat">${Object.keys(CATS).map(k=>`<option value="${k}">${E(CATS[k].name)}</option>`).join('')}</select>
  <div style="font-weight:700;margin:12px 0 6px">כיתה של הבוט</div><select id="ggr">${[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>`<option value="${n}" ${n==d.grade?'selected':''}>כיתה ${'אבגדהוזחטיבגד'.length&&['','א','ב','ג','ד','ה','ו','ז','ח','ט','י','יא','יב'][n]}'</option>`).join('')}</select></div>
  <div class="card"><div style="font-weight:700;margin-bottom:4px">רמת קושי לפי מקצוע</div><div class="mute" style="font-size:12px;margin-bottom:8px">עולה כשהציונים והמהירות טובים, יורדת כשקשה. אפשר לקבוע ידנית.</div>
@@ -3267,9 +3347,10 @@ function gamesView(){
  G$('ggr').onchange=()=>{d.grade=+G$('ggr').value;sv()};
  G$('g1').onclick=()=>shooterStart(G$('gsub').value,v);
  G$('g2').onclick=()=>duelStart(v,G$('gcat').value);
+ G$('g3').onclick=()=>friendLobby(v);
  v.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const s=subs[+b.dataset.m],l=lvS(s),k=+b.dataset.d;if(k==0)l.man=0;else l.man=clamp((l.man||l.auto)+k,1,5);sv();gamesView()});
 }
-window.gamesView=gamesView;window.__games={shooterStart,duelStart,CATS,norm,mathQ,buildPool,botP,lvS};
+window.gamesView=gamesView;window.__friendLobby=friendLobby;window.__games={shooterStart,duelStart,CATS,norm,mathQ,buildPool,botP,lvS};
 
 
 /* ============ חיבור לאפליקציה ============ */
