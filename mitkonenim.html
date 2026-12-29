@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 5.1.0 | קוד עדכון V-EEHZ-7CVB -->
+<!-- מתכוננים | גרסה 5.1.1 | קוד עדכון V-HX9K-MVRK -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=5.1.0">
+<link rel="manifest" href="manifest.json?v=5.1.1">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -227,8 +227,8 @@ window.ZEXA_VAPID = window.ZEXA_VAPID || "BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR
 window.AI_URL = window.AI_URL || (window.ZEXA_URL + "/ai");
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-EEHZ-7CVB";   /* קוד העדכון של גרסה 5.1.0. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "5.1.0";
+window.UPDATE_CODE = "V-HX9K-MVRK";   /* קוד העדכון של גרסה 5.1.1. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "5.1.1";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -3263,6 +3263,11 @@ async function rdb(){
 }
 const RAL='ABCDEFGHJKMNPQRSTUVWXYZ23456789',rcode=()=>Array.from({length:5},()=>RAL[Math.floor(Math.random()*RAL.length)]).join('');
 const RULES_HELP='כדי לשחק עם חבר צריך להוסיף ב-Firebase (Realtime Database ← Rules) בתוך "rules": { ... } את השורות:\n"rooms": { "$code": { ".read": "auth != null", ".write": "auth != null" } },';
+function fErr(e,what){const c=String((e&&(e.code||e.message))||e||'?'),low=c.toLowerCase();
+ let h='';if(/permission|denied/.test(low))h='\nחסרה הרשאה ב-Firebase.\n'+RULES_HELP+'\nואז לחץ Publish.';
+ else if(/auth/.test(low))h='\nבעיה בהתחברות האנונימית. ב-Firebase: Authentication ← Sign-in method ← Anonymous ← להפעיל.';
+ else if(/network|fetch|import|load|module|failed/.test(low))h='\nבעיית אינטרנט. בדוק חיבור ונסה שוב.';
+ return 'לא הצלחתי '+what+'.\nשגיאה: '+c.slice(0,120)+h}
 function fStop(){if(FR){if(!FR.host&&FR.st&&FR.st.status=='play'){try{const s=JSON.parse(JSON.stringify(FR.st));s.status='over';s.winner='host';s.ver=(s.ver||0)+1;FR.db.set(FR.db.ref('rooms/'+FR.code),s)}catch(e){}}try{clearInterval(FR.iv);FR.off&&FR.off()}catch(e){}if(FR.host&&FR.code&&FR.db){try{FR.db.remove(FR.db.ref('rooms/'+FR.code))}catch(e){}}}FR=null}
 function friendLobby(view,msg){
  gStop();fStop();
@@ -3278,14 +3283,14 @@ function friendLobby(view,msg){
    for(let i=0;i<40;i++){let k=cat=='mix'?pick(MIX):cat;if(cat=='mix'&&seq.length&&k==seq[seq.length-1])k=MIX[(MIX.indexOf(k)+1)%MIX.length];seq.push(k)}
    const st={host:db.uid,guest:'',status:'wait',cat,seq,round:0,turn:'host',lives:{host:3,guest:3},used:[''],log:[{who:'sys',w:'המשחק התחיל'}],ver:0,lim:20,t:Date.now()};
    await db.set(db.ref('rooms/'+code),st);friendPlay(view,db,code,'host')
-  }catch(e){say('לא הצלחתי ליצור משחק.\n'+RULES_HELP)}};
+  }catch(e){say(fErr(e,'ליצור משחק'))}};
  G$('fjoin').onclick=async()=>{
   const code=(G$('fcode').value||'').trim().toUpperCase();if(code.length<4){say('כתוב את הקוד');return}
   try{say('מתחבר...');const db=await rdb(),r=db.ref('rooms/'+code),s=await db.get(r),st=s.val();
    if(!st){say('הקוד לא נמצא. בדוק שוב');return}
    if(st.guest&&st.guest!==db.uid){say('המשחק הזה כבר מלא');return}
    st.guest=db.uid;st.status='play';st.ver=(st.ver||0)+1;st.t=Date.now();await db.set(r,st);friendPlay(view,db,code,'guest')
-  }catch(e){say('לא הצלחתי להתחבר.\n'+RULES_HELP)}};
+  }catch(e){say(fErr(e,'להתחבר'))}};
 }
 function friendPlay(view,db,code,role){
  gStop();fStop();const opp=role=='host'?'guest':'host';
