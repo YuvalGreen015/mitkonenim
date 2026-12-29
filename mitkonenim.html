@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 5.1.2 | קוד עדכון V-NDJA-5SBB -->
+<!-- מתכוננים | גרסה 5.1.3 | קוד עדכון V-HBZ8-D5WC -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=5.1.2">
+<link rel="manifest" href="manifest.json?v=5.1.3">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -227,8 +227,8 @@ window.ZEXA_VAPID = window.ZEXA_VAPID || "BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR
 window.AI_URL = window.AI_URL || (window.ZEXA_URL + "/ai");
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-NDJA-5SBB";   /* קוד העדכון של גרסה 5.1.2. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "5.1.2";
+window.UPDATE_CODE = "V-HBZ8-D5WC";   /* קוד העדכון של גרסה 5.1.3. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "5.1.3";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -3171,7 +3171,7 @@ const effLvTxt=sub=>'רמה '+effLv(sub||'')+'/5';
 
 /* ================= 5. משחק ב': דו-קרב נגד בוט ================= */
 const CATS={
- mix:{name:'מעורב (כל סבב קטגוריה אחרת)',hint:'',ok:[],decoy:[]},
+ mix:{name:'מעורב (הקטגוריה מתחלפת לפעמים)',hint:'',ok:[],decoy:[]},
  places:{name:'מקומות בארץ',hint:'ערים, יישובים ואתרים בישראל',
   ok:'ירושלים,תל אביב,חיפה,באר שבע,אילת,נתניה,אשדוד,אשקלון,גדרה,רחובות,ראשון לציון,פתח תקווה,חולון,בת ים,רמת גן,בני ברק,הרצליה,כפר סבא,רעננה,הוד השרון,מודיעין,לוד,רמלה,נצרת,עכו,נהריה,טבריה,צפת,קרית שמונה,עפולה,בית שאן,כרמיאל,מעלות,טירת הכרמל,קיסריה,זכרון יעקב,חדרה,נס ציונה,יבנה,קרית גת,שדרות,נתיבות,אופקים,דימונה,ערד,מצפה רמון,ירוחם,עין גדי,ים המלח,מצדה,הכנרת,הכינרת,הנגב,הגליל,הגולן,הכרמל,יפו,רמת השרון,גבעתיים,אור יהודה,יהוד,קרית אונו,שוהם,אלעד,בית שמש,מעלה אדומים,אריאל,קרית שמונה,קרית ביאליק,קרית מוצקין,קרית אתא,קרית טבעון,נשר,יקנעם,מגדל העמק,שפרעם,סחנין,אום אל פחם,טייבה,טירה,קלנסוואה,רהט,תל שבע,כפר קאסם,גן יבנה,גדרה,באר יעקב,מזכרת בתיה,קרית עקרון,מבשרת ציון,אבו גוש,עין כרם,עין גדי,קיבוץ דגניה,דגניה,נהלל,דגניה,בית לחם הגלילית,ראש פינה,מטולה,רמת הגולן,קצרין,מג׳דל שמס,אילת,חצור הגלילית,בית שערים,זיכרון יעקב,פרדס חנה,כרכור,אור עקיבא,בנימינה,גבעת עדה,עתלית,שפיים,כפר שמריהו,קיבוץ יגור,הר תבור,הר מירון,הר הכרמל,הר הצופים,הר הזיתים,כותל,הכותל,מערת המכפלה,נחל עמוד,נחל בשור,מכתש רמון,חוף הכרמל,עין גדי,עין בוקק,ים סוף,הים התיכון,נחל חדרה,נהר הירדן,הירדן,ערבה,הערבה,שרון,השרון,שפלה,השפלה,עמק יזרעאל,עמק החולה,החולה'.split(','),
   decoy:['פריז','לונדון','רומא','צרפת','ניו יורק','מדריד','קהיר','ברלין','אמסטרדם','אתונה','דובאי','טוקיו','מוסקבה','אמריקה','אנגליה','איטליה','ספרד','גרמניה']},
@@ -3228,7 +3228,7 @@ function duelStart(view,catKey){
    if(res.ok)D.used.add(res.n);else D.lives.bot--;
    D.log.push({who:'bot',w,ok:res.ok,why:res.why});
    if(endCheck()){draw();return}
-   D.round++;D.lim=Math.max(7,20-D.round*1.5);D.jokerAt=Math.min(5,Math.round(D.lim*.4));if(catKey=='mix'){nextCat();D.log.push({who:'sys',w:'קטגוריה חדשה: '+D.cat.name})}D.turn='me';D.ts=Date.now();draw();arm();
+   D.round++;D.lim=Math.max(7,20-D.round*1.5);D.jokerAt=Math.min(5,Math.round(D.lim*.4));D.sinceCat=(D.sinceCat||0)+1;const ls=D.lives.me+D.lives.bot;if(catKey=='mix'&&(D.sinceCat>=6||ls!=(D.lastLs==null?6:D.lastLs))){nextCat();D.sinceCat=0;D.log.push({who:'sys',w:'קטגוריה חדשה: '+D.cat.name})}D.lastLs=ls;D.turn='me';D.ts=Date.now();draw();arm();
   },900);
  };
  const arm=()=>{clearTimeout(D.tmr);D.tmr=setTimeout(()=>{if(D.turn=='me'&&!D.over&&DU===D){D.lives.me--;D.log.push({who:'me',w:'(לא ענית)',ok:false,why:'נגמר הזמן'});if(endCheck()){draw();return}botTurn()}},D.lim*1000)};
