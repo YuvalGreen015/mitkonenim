@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 5.1.3 | קוד עדכון V-HBZ8-D5WC -->
+<!-- מתכוננים | גרסה 5.1.4 | קוד עדכון V-5U9D-NXSV -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=5.1.3">
+<link rel="manifest" href="manifest.json?v=5.1.4">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -227,8 +227,8 @@ window.ZEXA_VAPID = window.ZEXA_VAPID || "BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR
 window.AI_URL = window.AI_URL || (window.ZEXA_URL + "/ai");
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-HBZ8-D5WC";   /* קוד העדכון של גרסה 5.1.3. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "5.1.3";
+window.UPDATE_CODE = "V-5U9D-NXSV";   /* קוד העדכון של גרסה 5.1.4. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "5.1.4";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -2891,9 +2891,9 @@ if(!window.__zxVib){window.__zxVib=1;document.addEventListener('click',e=>{try{i
 const sv=()=>{try{save()}catch(e){}};
 /* ================= עיצוב: משחקים וכפתורים גדולים ================= */
 (function(){const st=document.createElement('style');st.id='zx-gcss';st.textContent=`
-.btn{min-height:60px;font-size:20px;border-radius:16px;padding:16px 18px}
+.btn{min-height:46px;font-size:17px;border-radius:14px;padding:11px 14px}
 .navb{min-height:34px;font:700 15px inherit;font-family:inherit;padding:6px 14px;border-radius:10px;margin-bottom:8px}
-input,textarea,select{font-size:19px;padding:15px}
+input,textarea,select{font-size:17px;padding:11px}
 #v.games .card{background:rgba(12,16,44,.88);color:#e8ecff;border:1px solid rgba(124,92,255,.5);box-shadow:0 0 18px rgba(124,92,255,.25)}
 #v.games .mute{color:#9fb0ff}
 #v.games select{background:#0d1233;color:#fff;border-color:#4b3fd6}
@@ -2955,9 +2955,9 @@ input,textarea,select{font-size:19px;padding:15px}
 .card p,.card li,.card label{font-size:18px}
 .mute{font-size:16px!important}
 .item{padding:16px 0!important;font-size:18px}
-.opt{padding:20px 14px!important;font-size:21px!important;border-radius:16px!important;margin-bottom:12px!important}
+.opt{padding:13px 12px!important;font-size:18px!important;border-radius:14px!important;margin-bottom:10px!important}
 .big{font-size:32px!important;min-height:36vh!important;line-height:1.35}
-.chip{padding:10px 16px!important;font-size:18px;border-radius:14px!important}
+.chip{padding:7px 12px!important;font-size:15px;border-radius:12px!important}
 textarea{min-height:150px}
 /* --- משחקים: פלטת צבעים וגופן אחידים --- */
 #v.games,.gwrap,.gpop,.gidle,.glose,.dlog,.gbtn{font-family:inherit;--gA:#22d3ee;--gB:#7c5cff;--gP:#10143f;--gT:#eef2ff;--gM:#a9b4ff}
@@ -3307,6 +3307,8 @@ body.hm #verLine{font-size:12px!important;margin:4px 0 0!important}
 let last=null;const hm=()=>{try{const on=typeof tab!=='undefined'&&tab==0&&!showSet;if(on!==last){last=on;document.body.classList.toggle('hm',on);if(on&&window.homeExQuick)setTimeout(()=>{try{homeExQuick()}catch(e){}},30)}}catch(e){}};
 new MutationObserver(hm).observe(document.body,{childList:true,subtree:true});setTimeout(hm,300);hm()})();
 (function(){const st=document.createElement('style');st.textContent='body:has(#v.games) .by.byh{display:none}body:has(#v.games) main>h1{padding:6px 16px!important;font-size:22px}body:has(#v.games) main>h1 .lg{width:30px;height:30px}body:has(#v.games) #nav:not(:empty){padding:4px 16px 0;margin-bottom:4px}body:has(#v.games) #nav .navb{margin-bottom:2px}';document.head.appendChild(st)})();
+/* --- המשחקים נשארים עם כפתורים גדולים --- */
+(function(){const st=document.createElement('style');st.textContent='#v.games .btn,.gwrap .btn{min-height:60px;font-size:20px;border-radius:16px;padding:16px 18px}#v.games input,#v.games select,.gwrap input,.gwrap select{font-size:19px;padding:15px}#v.games .chip{padding:10px 16px!important;font-size:22px}';document.head.appendChild(st)})();
 
 </script>
 <script id="zx-exq">
