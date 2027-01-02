@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- מתכוננים | גרסה 5.2.0 | קוד עדכון V-Q8XZ-8RY3 -->
+<!-- מתכוננים | גרסה 5.2.1 | קוד עדכון V-3C6G-HWAM -->
 <html lang="he" dir="rtl">
 <head>
 <meta name="referrer" content="no-referrer">
@@ -9,7 +9,7 @@ window.INTRO_AUDIO=["data:audio/mpeg;base64,SUQzBAAAAAEGCFRTU0UAAAANAAADTGF2ZjYz
 
 <meta charset="utf-8">
 <title>מתכוננים</title>
-<link rel="manifest" href="manifest.json?v=5.2.0">
+<link rel="manifest" href="manifest.json?v=5.2.1">
 <meta name="theme-color" content="#052149">
 <link rel="apple-touch-icon" data-img="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" data-img="icon-192.png">
@@ -228,8 +228,8 @@ window.ZEXA_VAPID = window.ZEXA_VAPID || "BIXWzX_B656QqCOvtgFJVp4E8oZKQBkxyCLqQR
 window.AI_URL = window.AI_URL || (window.ZEXA_URL + "/ai");
 window.FB_CONFIG = null;   /* >>> כאן מדביקים את ההגדרה מ-Firebase (אני אעשה את זה איתך) <<< */
 window.APP_ID = "mitkonenim";
-window.UPDATE_CODE = "V-Q8XZ-8RY3";   /* קוד העדכון של גרסה 5.2.0. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
-window.APP_VER = "5.2.0";
+window.UPDATE_CODE = "V-3C6G-HWAM";   /* קוד העדכון של גרסה 5.2.1. בכל גרסה חדשה משנים כאן ובכללים של Firebase */
+window.APP_VER = "5.2.1";
 window.ANALYTICS_URL = "";
 (function () {
   var UK = "an_user", MK = "an_doc", ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1119,6 +1119,34 @@ function wheelInit(id,max,val,onChange){
 }
 function isOkA(q,i){return Array.isArray(q.answers)&&q.answers.length?q.answers.includes(i):i===+q.answer}
 function persistQ(q,why){try{const t=((S.tests||{})[SUBJ]||[]).find(x=>x.id==T.sid);if(t&&t.qs){const sq=t.qs.find(x=>String(x.q)==String(q.q));if(sq&&q.answers)sq.answers=q.answers.slice()}(S.reports=S.reports||[]).unshift({d:Date.now(),subj:SUBJ,grade:S.grade||'',reason:why||'user_correct',q:JSON.parse(JSON.stringify(q)),pick:T.pick});if(S.reports.length>60)S.reports.length=60;save()}catch(e){}}
+const aiTO=p=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),window.__fixTO||30000))]);
+async function claimMC(q,claim){
+ const mat=String(S.mats[SUBJ]||'').slice(0,3500);
+ const pr='אתה בודק מבחנים מקצועי ב'+SUBJ+'. תלמיד טוען שבשאלה אמריקאית התשובה שבחר נכונה או שיש יותר מתשובה נכונה אחת. הוא לא בהכרח צודק, ואסור להסכים רק כי הוא טוען. בדוק בקפידה כל אפשרות לפי עובדות ידועות ולפי חומר הלימוד (אם יש), והחזר רק אפשרויות שנכונות באמת.\nהשאלה: '+JSON.stringify({q:q.q,options:q.options})+'\nהתשובה הרשמית: '+q.answer+' (מספר מ-0)\nהתלמיד טוען שנכונות האפשרויות: '+JSON.stringify(claim)+'\n'+(mat?'חומר הלימוד: '+mat+'\n':'')+'החזר JSON בלבד: {"correct":[מספרי כל האפשרויות הנכונות באמת, מ-0],"why":"הסבר קצר בעברית"}';
+ let r=null;try{r=await aiTO(aiJson(pr))}catch(e){r=null}
+ if(!r||typeof r!='object'||Array.isArray(r)||!Array.isArray(r.correct))return null;
+ const c=[...new Set(r.correct.map(Number))].filter(i=>Number.isInteger(i)&&i>=0&&i<q.options.length);
+ if(!c.length)return null;return{correct:c,why:String(r.why||'').slice(0,300)}}
+async function claimOpen(q){
+ const mat=String(S.mats[SUBJ]||'').slice(0,3000);
+ const pr='אתה מורה מקצועי ב'+SUBJ+'. תלמיד טוען שהתשובה שלו לשאלה פתוחה נכונה, אבל המערכת לא ספרה אותה. בדוק בקפידה ובהגינות, ואל תסכים רק כי הוא טוען. השאלה: '+q.q+'\nתשובה מצופה: '+q.model+'\nתשובת התלמיד: '+(T.ans||'')+(T.way?'\nדרך פתרון: '+T.way:'')+(mat?'\nחומר הלימוד: '+mat:'')+'\nהחזר JSON בלבד: {"score":0 או 0.5 או 1,"why":"הסבר קצר בעברית"}';
+ let r=null;try{r=await aiTO(aiJson(pr))}catch(e){r=null}
+ if(!r||typeof r!='object'||Array.isArray(r)||![0,0.5,1].includes(+r.score))return null;return{score:+r.score,why:String(r.why||'').slice(0,300)}}
+async function checkNIM(q){
+ const mat=String(S.mats[SUBJ]||'').slice(0,4000);
+ const pr='אתה בודק שאלות מבחן. תלמיד טוען שהשאלה הבאה לא מופיעה בחומר הלימוד שלו. בדוק בקפידה אם אפשר לענות על השאלה (או שהנושא שלה נמצא) בחומר הלימוד שלמטה. אל תסכים רק כי התלמיד טוען.\nהשאלה: '+JSON.stringify(q.type=='open'?{q:q.q}:{q:q.q,options:q.options})+'\nחומר הלימוד:\n'+mat+'\nהחזר JSON בלבד: {"inMaterial":true או false,"why":"הסבר קצר בעברית"}';
+ let r=null;try{r=await aiTO(aiJson(pr))}catch(e){r=null}
+ if(!r||typeof r!='object'||Array.isArray(r)||typeof r.inMaterial!='boolean')return null;return{inMaterial:r.inMaterial,why:String(r.why||'').slice(0,250)}}
+async function runClaimMC(q,claim){
+ const p=T.pick,idx=T.i;T.claims=(T.claims||0)+1;q.claimed=true;T.busyClaim=true;T.multi=false;T.sel=null;render();
+ const r=await claimMC(q,claim);T.busyClaim=false;
+ if(!r)q.claimMsg='לא הצלחתי לבדוק כרגע, לכן זה לא נספר. אפשר להמשיך.';
+ else{const was=isOkA(q,p);q.answers=r.correct.slice().sort((a,b)=>a-b);const now=isOkA(q,p);
+  if(!was&&now){T.score++;q.claimMsg='✓ ה-AI בדק ואישר: התשובה שלך נכונה. '+r.why;if(T.i===idx)confetti()}
+  else if(was&&!now){T.score--;q.claimMsg='ה-AI בדק ומצא שהתשובה שבחרת לא נכונה. '+r.why}
+  else q.claimMsg=(now?'ה-AI בדק ועדכן את התשובות הנכונות. ':'ה-AI בדק ולא הסכים: התשובה שלך לא נכונה. ')+r.why;
+  persistQ(q,'claim_checked')}
+ render()}
 const RPR={repeat:'השאלה הזו חוזרת, כבר ראיתי אותה',wrong_answer:'התשובה שסומנה כנכונה שגויה',bad_question:'השאלה לא ברורה, לא נכונה או חסרה',typo:'טעות כתיב או ניסוח',not_in_material:'השאלה לא מופיעה בחומר הלימוד שלי',obvious:'התשובה הנכונה בולטת וקל לנחש',other:'בעיה אחרת'};
 /* מחשבון לשאלות חשבון: שברים, מספרים מעורבים, ÷ × + − וסוגריים */
 function calcRun(expr){
@@ -1192,6 +1220,12 @@ async function doReport(reason,detail){
  (S.reports=S.reports||[]).unshift(rep);if(S.reports.length>60)S.reports.length=60;save();
  const undo=()=>{if(q.type=='open'){if(T.fb&&!T.fb.shown)T.score-=(T.fb.score||0)}else if(T.pick!==null&&isOkA(q,T.pick))T.score-=1};
  T.fixing=true;render();
+ if(reason=='not_in_material'){
+  const mat=String(S.mats[SUBJ]||'').trim();
+  if(mat.length<40||(T.nimN||0)>=2||!hasAI()){T.fixing=false;toast(mat.length<40?'אין חומר לימוד שמור לבדיקה':(T.nimN||0)>=2?'אפשר לדווח כך רק פעמיים בכל מבחן':'אין AI לבדיקה כרגע');render();return}
+  T.nimN=(T.nimN||0)+1;const v=await checkNIM(q);rep.nim=v?v.inMaterial:null;
+  if(!v||v.inMaterial){T.fixing=false;q.claimMsg=!v?'לא הצלחתי לבדוק, השאלה נשארת.':'ה-AI בדק: השאלה כן מבוססת על החומר שלך, לכן היא נשארת. '+v.why;render();return}
+ }
  let nq=null;try{nq=await Promise.race([fixQuestion(q,reason,detail),new Promise(r=>setTimeout(()=>r(null),window.__fixTO||30000))])}catch(e){}
  T.fixing=false;undo();
  const saved=()=>{try{return ((S.tests||{})[SUBJ]||[]).find(x=>x.id==T.sid)}catch(e){return null}};
@@ -1705,12 +1739,12 @@ function testView(){
    return}
   const q=T.qs[T.i],last=T.i+1<T.qs.length?'שאלה הבאה ›':'לציון 🏆';
   const next=()=>{T.multi=false;T.sel=null;T.i++;T.pick=null;T.ans='';T.way='';T.fb=null;render();try{window.scrollTo(0,0)}catch(e){}};
-  const tag=`שאלה ${T.i+1}/${T.qs.length}`,rpb='<div style="text-align:center;margin:12px 0 0">'+(SUBJ=='מתמטיקה'?'<button class="tbtn sec" id="cb" style="width:auto;padding:8px 16px;font-size:14px;margin-left:8px">🧮 מחשבון</button>':'')+'<button class="tbtn sec" id="nm" style="width:auto;padding:8px 16px;font-size:14px;margin-left:8px">📚 לא בחומר שלי</button><button class="tbtn sec" id="rp" style="width:auto;padding:8px 16px;font-size:14px">🚩 דווח על שאלה</button></div>';
+  const tag=`שאלה ${T.i+1}/${T.qs.length}`,rpb='<div style="text-align:center;margin:12px 0 0">'+(SUBJ=='מתמטיקה'?'<button class="tbtn sec" id="cb" style="width:auto;padding:8px 16px;font-size:14px;margin-left:8px">🧮 מחשבון</button>':'')+''+((S.mats[SUBJ]||'').trim().length>40?'<button class="tbtn sec" id="nm" style="width:auto;padding:8px 16px;font-size:14px;margin-left:8px">📚 לא בחומר שלי</button>':'')+'<button class="tbtn sec" id="rp" style="width:auto;padding:8px 16px;font-size:14px">🚩 דווח על שאלה</button></div>';
   if(q.type=='open'){
    const f=T.fb,math=SUBJ=='מתמטיקה'&&/^[\d\s.,\/\-]+$/.test(String(q.model).trim()),dis=f?'disabled':'';
    let fbh='';
    if(f&&f.shown){fbh=`<div class="tmsg tneu" style="text-align:right"><b>תשובה מצופה:</b> ${mx(String(q.model))}${q.why?'<br><b>למה?</b> '+mx(String(q.why)):''}</div><p style="font-weight:700;margin:12px 0 0">איך הלך לך?</p><div class="trow nxrow"><button class="tbtn r" data-s="0">לא ידעתי</button><button class="tbtn y" data-s="0.5">חלקית</button><button class="tbtn" data-s="1">ידעתי</button></div>`}
-   else if(f){const c=f.score==1?'tok':f.score==0?'tbad':'tneu';fbh=`<div class="tmsg ${c}">${f.unchecked?'':f.score==1?'נכון! ✓ ':f.score==.5?'נכון חלקית ':(/^כמעט/.test(f.text)?'':'לא נכון ')}${mx(f.text)}</div><p class="mute" style="color:#5d6b85"><b>תשובה מצופה:</b> ${mx(String(q.model))}</p>${q.why?`<p class="mute" style="color:#5d6b85"><b>למה?</b> ${mx(String(q.why))}</p>`:''}<div class="trow nxrow">${f.score<1&&!f.unchecked?'<button class="tbtn sec" id="omine">✅ התשובה שלי נכונה</button>':''}<button class="tbtn" id="nx">${last}</button></div>`}
+   else if(f){const c=f.score==1?'tok':f.score==0?'tbad':'tneu';fbh=`<div class="tmsg ${c}">${f.unchecked?'':f.score==1?'נכון! ✓ ':f.score==.5?'נכון חלקית ':(/^כמעט/.test(f.text)?'':'לא נכון ')}${mx(f.text)}</div><p class="mute" style="color:#5d6b85"><b>תשובה מצופה:</b> ${mx(String(q.model))}</p>${q.why?`<p class="mute" style="color:#5d6b85"><b>למה?</b> ${mx(String(q.why))}</p>`:''}<div class="trow nxrow">${(f.score<1&&!f.unchecked&&hasAI()&&!q.claimed&&!T.busyClaim&&(T.claims||0)<3)?'<button class="tbtn sec" id="omine">✅ התשובה שלי נכונה (ה-AI יבדוק)</button>':''}${T.busyClaim?'<div class="tmsg tneu">🔎 ה-AI בודק את הטענה שלך…</div>':''}${q.claimMsg?'<div class="tmsg tneu" style="text-align:right">'+mx(q.claimMsg)+'</div>':''}<button class="tbtn" id="nx" ${T.busyClaim?'disabled':''}>${last}</button></div>`}
    v.innerHTML=`<div class="tcard">${hdr(tag)}<div class="tbd"><div class="tq">${mx(String(q.q))}</div>
    <label>✏️ דרך הפתרון (לא חובה)</label><textarea id="ow" rows="2" placeholder="אפשר להשאיר ריק" ${dis}>${esc(T.way||'')}</textarea>
    <label>🎯 תשובה</label>${math?`<input id="oa" class="ta" inputmode="none" readonly placeholder="לדוגמה 1/2" value="${esc(T.ans)}">${f?'':'<div class="tkp" id="kp"></div>'}`:`<textarea id="oa" rows="3" placeholder="כתוב את תשובתך" ${dis}>${esc(T.ans)}</textarea>`}
@@ -1718,7 +1752,7 @@ function testView(){
   if(math&&!f){const KP=['1','2','3','4','5','6','7','8','9','/','0','.','-','⌫'];$('kp').innerHTML=KP.map(k=>`<button class="${k=='/'?'op':k=='⌫'?'del':''}" data-k="${k}">${k}</button>`).join('');
     $('kp').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=$('oa');a.value=b.dataset.k=='⌫'?a.value.slice(0,-1):a.value+b.dataset.k}}
    if(f&&f.shown)v.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=+b.dataset.s;T.score+=s;if(s==1)confetti();next()});
-   else if(f){$('nx').onclick=next;if($('omine'))$('omine').onclick=()=>{T.score+=1-(T.fb.score||0);T.fb.score=1;T.fb.text='סומן כנכון על ידך';persistQ(q,'user_correct_open');toast('✓ נספרה כנכונה');confetti();render()}}
+   else if(f){$('nx').onclick=next;if($('omine'))$('omine').onclick=async()=>{const idx=T.i,fb=T.fb;T.claims=(T.claims||0)+1;q.claimed=true;T.busyClaim=true;render();const r=await claimOpen(q);T.busyClaim=false;if(!r)q.claimMsg='לא הצלחתי לבדוק כרגע, לכן זה לא נספר.';else if(r.score>(fb.score||0)){T.score+=r.score-(fb.score||0);fb.score=r.score;q.claimMsg='✓ ה-AI בדק ועדכן את הציון. '+r.why;persistQ(q,'claim_open_ok');if(T.i===idx)confetti()}else q.claimMsg='ה-AI בדק ולא הסכים. '+r.why;render()}}
    else{$('gr').onclick=()=>gradeOpen(q);$('sk').onclick=()=>{T.skipped=(T.skipped||0)+1;next()}}
   if($('nm'))$('nm').onclick=()=>doReport('not_in_material','השאלה לא מופיעה בחומר הלימוד שלי');
   if($('rp'))$('rp').onclick=openReport;if($('cb'))$('cb').onclick=openCalc;
@@ -1726,18 +1760,18 @@ function testView(){
   const ans=+q.answer,p=T.pick;
   if(T.multi&&p!==null){
    const sel=T.sel||(T.sel=new Set([].concat(Array.isArray(q.answers)&&q.answers.length?q.answers:[ans],[p])));
-   v.innerHTML=`<div class="tcard">${hdr(tag)}<div class="tbd"><div class="tq">${mx(String(q.q))}</div><div class="tmsg tneu" style="text-align:right">סמן את כל התשובות הנכונות (אפשר יותר מאחת) ואז לחץ אישור</div><div class="topts">${q.options.map((o,i)=>`<button class="topt ${sel.has(i)?'sel':''}" data-m="${i}"><span class="tl">${'אבגד'[i]||i+1}</span>${mx(String(o))}</button>`).join('')}</div><div class="trow nxrow"><button class="tbtn" id="mok">אישור</button><button class="tbtn sec" id="mno">ביטול</button></div></div></div>`;
+   v.innerHTML=`<div class="tcard">${hdr(tag)}<div class="tbd"><div class="tq">${mx(String(q.q))}</div><div class="tmsg tneu" style="text-align:right">סמן את כל התשובות שנראות לך נכונות. ה-AI יבדוק אם אתה צודק ורק אז זה יספר</div><div class="topts">${q.options.map((o,i)=>`<button class="topt ${sel.has(i)?'sel':''}" data-m="${i}"><span class="tl">${'אבגד'[i]||i+1}</span>${mx(String(o))}</button>`).join('')}</div><div class="trow nxrow"><button class="tbtn" id="mok">שלח ל-AI לבדיקה</button><button class="tbtn sec" id="mno">ביטול</button></div></div></div>`;
    v.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const i=+b.dataset.m;if(sel.has(i))sel.delete(i);else sel.add(i);render()});
    $('mno').onclick=()=>{T.multi=false;T.sel=null;render()};
-   $('mok').onclick=()=>{if(!sel.size){toast('סמן לפחות תשובה אחת');return}const was=isOkA(q,p);q.answers=[...sel].sort((a,b)=>a-b);const now=isOkA(q,p);if(!was&&now){T.score++;confetti()}else if(was&&!now)T.score--;persistQ(q,'multi_correct');T.multi=false;T.sel=null;toast('✓ נשמר. התשובות הנכונות עודכנו');render()};
+   $('mok').onclick=()=>{if(!sel.size){toast('סמן לפחות תשובה אחת');return}runClaimMC(q,[...sel].sort((a,b)=>a-b))};
    return}
   const okp=p!==null&&isOkA(q,p),okl=q.options.map((o,i)=>isOkA(q,i)?mx(String(o)):'').filter(Boolean).join(' / ');
   v.innerHTML=`<div class="tcard">${hdr(tag)}<div class="tbd"><div class="tq">${mx(String(q.q))}</div><div class="topts">
   ${q.options.map((o,i)=>`<button class="topt ${p!==null?(isOkA(q,i)?'right':i===p?'wrong':''):''}" data-i="${i}" ${p!==null?'disabled':''}><span class="tl">${'אבגד'[i]||i+1}</span>${mx(String(o))}</button>`).join('')}</div>
-  ${p!==null?`<div class="tmsg ${okp?'tok':'tbad'}">${okp?'נכון! ✓':'לא נכון. התשובה הנכונה: '+okl}</div><div class="trow" style="margin-top:8px">${okp?'':'<button class="tbtn sec" id="mine">✅ התשובה שלי נכונה</button>'}<button class="tbtn sec" id="multi">☑️ יש כמה תשובות נכונות</button></div>${q.why?`<div class="tmsg tneu" style="text-align:right"><b>למה?</b> ${mx(String(q.why))}</div>`:''}${(Array.isArray(q.exp)&&q.exp.length==q.options.length)?`<div class="texp">${q.options.map((o,i)=>`<div class="te ${isOkA(q,i)?'r':i===p?'w':''}"><b>${'אבגד'[i]||i+1}. ${isOkA(q,i)?'✓ נכונה':'✗ שגויה'}${i===p?' (בחרת)':''}:</b> ${mx(String(q.exp[i]))}</div>`).join('')}</div>`:''}<div class="trow nxrow"><button class="tbtn" id="nx">${last}</button></div>`:''}${rpb}</div></div>`;
+  ${p!==null?`<div class="tmsg ${okp?'tok':'tbad'}">${okp?'נכון! ✓':'לא נכון. התשובה הנכונה: '+okl}</div>${T.busyClaim?'<div class="tmsg tneu">🔎 ה-AI בודק את הטענה שלך…</div>':''}${q.claimMsg?'<div class="tmsg tneu" style="text-align:right">'+mx(q.claimMsg)+'</div>':''}${(hasAI()&&!q.claimed&&!T.busyClaim&&(T.claims||0)<3)?'<div class="trow" style="margin-top:8px">'+(okp?'':'<button class="tbtn sec" id="mine">✅ התשובה שלי נכונה (ה-AI יבדוק)</button>')+'<button class="tbtn sec" id="multi">☑️ יש כמה תשובות נכונות (ה-AI יבדוק)</button></div>':''}${q.why?`<div class="tmsg tneu" style="text-align:right"><b>למה?</b> ${mx(String(q.why))}</div>`:''}${(Array.isArray(q.exp)&&q.exp.length==q.options.length)?`<div class="texp">${q.options.map((o,i)=>`<div class="te ${isOkA(q,i)?'r':i===p?'w':''}"><b>${'אבגד'[i]||i+1}. ${isOkA(q,i)?'✓ נכונה':'✗ שגויה'}${i===p?' (בחרת)':''}:</b> ${mx(String(q.exp[i]))}</div>`).join('')}</div>`:''}<div class="trow nxrow"><button class="tbtn" id="nx" ${T.busyClaim?'disabled':''}>${last}</button></div>`:''}${rpb}</div></div>`;
   v.querySelectorAll('.topt').forEach(b=>b.onclick=()=>{T.pick=+b.dataset.i;const ok=isOkA(q,T.pick);if(ok)T.score++;render();if(ok)confetti()});
   if(p!==null)$('nx').onclick=next;
-  if($('mine'))$('mine').onclick=()=>{q.answers=[...new Set([ans,p])].sort((a,b)=>a-b);T.score++;persistQ(q,'user_correct');toast('✓ נספרה כנכונה');confetti();render()};
+  if($('mine'))$('mine').onclick=()=>runClaimMC(q,[p]);
   if($('multi'))$('multi').onclick=()=>{T.multi=true;T.sel=null;render()};
   if($('nm'))$('nm').onclick=()=>doReport('not_in_material','השאלה לא מופיעה בחומר הלימוד שלי');
   if($('rp'))$('rp').onclick=openReport;if($('cb'))$('cb').onclick=openCalc;
